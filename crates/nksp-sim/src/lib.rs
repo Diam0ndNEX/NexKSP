@@ -1,0 +1,80 @@
+//! `nksp-sim` — the deterministic simulation core of NexKSP.
+//!
+//! No Bevy, no rendering, no window: orbits, atmosphere, vessels, staging.
+//! Everything here is headless and unit-testable. The Bevy shell lives in
+//! `nksp-app` and only reads from / writes to this crate.
+//!
+//! Ground rules (see PLAN.md §5):
+//! - All positions/velocities in `f64`, SI units (meters, seconds).
+//! - Fixed-timestep integration; no frame-rate dependence.
+//! - Determinism: no HashMap iteration in physics paths, seeded RNG only.
+
+/// Kerbin — the starter body. Constants per the KSP wiki.
+///
+/// NOTE: secondary-body values (Mun, Minmus, Duna, ...) get verified against
+/// the wiki when M4 starts; anything not listed here is TODO at this phase.
+pub mod kerbin {
+    /// Mean radius, meters.
+    pub const RADIUS_M: f64 = 600_000.0;
+    /// Standard gravitational parameter (GM), m^3/s^2.
+    pub const MU: f64 = 3.5316e12;
+    /// Surface gravity, m/s^2 (consistent with MU / RADIUS_M^2).
+    pub const SURFACE_G: f64 = 9.81;
+    /// Exponential atmosphere scale height, meters.
+    pub const ATMO_SCALE_HEIGHT_M: f64 = 5_000.0;
+    /// Sea-level air density, kg/m^3.
+    pub const ATMO_SEA_LEVEL_DENSITY: f64 = 1.225;
+    /// Top of atmosphere, meters — KSP hard-caps drag above this.
+    pub const ATMO_TOP_M: f64 = 70_000.0;
+    /// Sidereal day, seconds (Kerbin spins a 6-hour day).
+    pub const DAY_S: f64 = 21_600.0;
+    /// Sphere-of-influence radius, meters (patched-conic boundary).
+    pub const SOI_M: f64 = 84_159_286.0;
+}
+
+/// Air density at altitude `alt_m` using KSP's exponential atmosphere model.
+///
+/// Returns 0.0 above the top of atmosphere (Kerbin: 70 km).
+pub fn atmosphere_density(alt_m: f64) -> f64 {
+    if alt_m >= kerbin::ATMO_TOP_M {
+        0.0
+    } else {
+        kerbin::ATMO_SEA_LEVEL_DENSITY * (-(alt_m / kerbin::ATMO_SCALE_HEIGHT_M)).exp()
+    }
+}
+
+/// Circular orbital speed at radius `r_m` around a body with parameter `mu`.
+pub fn circular_speed(r_m: f64, mu: f64) -> f64 {
+    (mu / r_m).sqrt()
+}
+
+/// Orbital period of a circular orbit at radius `r_m` around body `mu`.
+pub fn circular_period(r_m: f64, mu: f64) -> f64 {
+    2.0 * std::f64::consts::PI * (r_m.powi(3) / mu).sqrt()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kerbin_low_orbit_speed_is_about_2_3_km_s() {
+        // KSP rule of thumb: ~2.2-2.3 km/s for low Kerbin orbit.
+        let v = circular_speed(kerbin::RADIUS_M + 70_000.0, kerbin::MU);
+        assert!((v - 2_260.0).abs() < 60.0, "got {v} m/s");
+    }
+
+    #[test]
+    fn surface_gravity_matches_mu_over_r_squared() {
+        let g = kerbin::MU / kerbin::RADIUS_M.powi(2);
+        assert!((g - kerbin::SURFACE_G).abs() < 0.02, "got {g} m/s^2");
+    }
+
+    #[test]
+    fn atmosphere_fades_with_altitude_and_caps_at_top() {
+        assert!(atmosphere_density(0.0) > 1.2);
+        assert!(atmosphere_density(20_000.0) < atmosphere_density(5_000.0));
+        assert_eq!(atmosphere_density(kerbin::ATMO_TOP_M), 0.0);
+        assert_eq!(atmosphere_density(kerbin::ATMO_TOP_M + 1.0), 0.0);
+    }
+}

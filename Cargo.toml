@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/nksp-sim", "crates/nksp-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+# Bevy debug builds are painfully slow; opt-level 1 keeps iteration usable.
+[profile.dev]
+opt-level = 1
+
+# Dependencies (Bevy etc.) compile best at opt-level 3 even in dev.
+[profile.dev.package."*"]
+opt-level = 3

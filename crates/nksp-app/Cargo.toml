@@ -1,0 +1,10 @@
+[package]
+name = "nksp-app"
+description = "Bevy shell for NexKSP: rendering, input, UI. Reads/writes nksp-sim state."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nksp-sim = { path = "../nksp-sim" }
+bevy = "0.20"

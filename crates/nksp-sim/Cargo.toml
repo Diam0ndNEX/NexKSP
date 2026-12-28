@@ -1,0 +1,9 @@
+[package]
+name = "nksp-sim"
+description = "Deterministic KSP-faithful simulation core for NexKSP (no rendering, headless-testable)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

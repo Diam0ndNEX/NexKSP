@@ -1,0 +1,185 @@
+# PLAN — Nex Kerbal Space Program (NexKSP)
+
+A one-to-one clone of **Kerbal Space Program** (Squad, 2011 — "KSP1") in Rust.
+Created 2026-12-28. Status: **M0 scaffold in place.**
+
+---
+
+## 1. Goal
+
+Recreate the KSP1 experience: assemble rockets/planes in the VAB/SPH, launch,
+reach orbit, fly to the Mun/Minmus/Duna, land, return, recover — with the same
+mechanics, numbers and game feel as KSP1. "One to one" means:
+
+- Same **mechanics and constants** (patched conics, atmospheres, part stats, Δv budgets).
+- Same **content structure** (stock part catalog, stock Kerbol system, career/tech tree).
+- Art starts procedural/simple and is upgraded later — KSP1's actual art is
+  proprietary, so pixel-perfect visuals are not the target; feel is.
+
+Reference game: **KSP1** (not KSP2). Mode order: sandbox/science first, full
+career later (matches how KSP1 itself is played and tested).
+
+## 2. Research summary — what KSP1 actually is
+
+Sources: KSP wiki & community guides, TV Tropes, and three recent Rust/Bevy
+reimplementation design docs (see §3).
+
+**Game structure**
+- Three modes: Sandbox, Science, **Career** (funds + reputation + tech tree + contracts).
+- Facilities: Space Center (tracking station), VAB (rockets), SPH (planes/boats),
+  Launch Pad, Runway, Astronaut Center, Admin.
+- Stock system: Kerbol — SUN, Moho, Eve, **Kerbin** (+ Mun, Minmus), Duna (+ Ike),
+  Jool (+ five moons), Eeloo, plus comets/asteroids. Kerbin is the Earth-analog
+  starter; Mun/Minmus are the Moon-analogs.
+
+**Parts (8 categories)**
+1. Command pods (manned/unmanned; crew capacity, electricity).
+2. Fuel tanks: liquid fuel + oxidizer, monopropellant (RCS), xenon (ion), solid fuel.
+3. Engines: throttle, gimbal, Isp differs sea-level vs vacuum, pressure-dependent Isp.
+4. Solid boosters (cannot throttle/restart).
+5. Control: RCS thrusters, reaction wheels, SAS, control surfaces, avionics.
+6. Structural: decouplers, adapters, struts, fuel lines, service tunnels.
+7. Aerodynamic: nose cones, fins, wings, body lift.
+8. Utility: landing gear, parachutes, batteries, solar panels, RTGs, radiators,
+   crew, science experiments, antennas.
+
+**Physics model (the heart of KSP)**
+- **Patched conics / "on rails"**: a vessel in space follows an analytic Keplerian
+  orbit around its *dominant* body (the body whose sphere of influence, SOI, it is
+  inside). Only ONE gravity source acts at a time — this is why KSP orbits are so
+  stable and why SOI transitions feel sudden.
+- **Full 6-DOF rigid-body physics** only when: in atmosphere, near surface, or the
+  player is actively watching (physics warp collapses to 1x near the ground).
+- **Atmosphere**: exponential density model. Kerbin: scale height 5 km, sea-level
+  density ≈1.225 kg/m³, hard top at 70 km. Drag = ½·ρ·v²·Cd·A summed per part.
+- **Re-entry heating**: heat accumulates with ρ·v³; parts overheat/explode;
+  heat shields ablate.
+- Staging, throttling, gimballing, RCS, reaction wheels all act through the
+  physics layer; part joints have force limits and can fail (vessel splits).
+
+**Flight fundamentals (the skill curve KSP is famous for)**
+- Gravity turn: straight up ~10 km → pitch over ~45° → horizontal by ~70 km →
+  circularize at apoapsis. Low Kerbin orbit needs ≈ **2.2–2.3 km/s** of Δv
+  (≈3.4–4 km/s total from pad incl. gravity/drag losses).
+- Navball, apoapsis/periapsis + time-to-apoapsis readouts, maneuver nodes,
+  map view with SOI/encounter markers, time warp 1x → 100,000x.
+- Hohmann transfers to Mun/Minmus/Duna, plane changes, gravity assists,
+  aerobraking, inclined-orbit matching (Minmus).
+
+**Progression**: science from experiments/biomes → tech tree unlocks parts;
+contracts pay funds; reputation gates. Save system: persistent DB + per-save
+folders; `.craft` vessel files; `.sfs`/`persistent` saves.
+
+## 3. Prior art — what we borrow
+
+| Project | Stack | Lesson taken |
+|---|---|---|
+| **Kraken Space Program** (2026, Bevy+Rapier) | decompiled KSP1's 9,400-line `Part.cs` god class | Parts = focused ECS components, never a god class. f64 sim + **origin shifting** ("Krakensbane") for planet scale. One module (`render_sync`) owns the f64→f32 boundary. Fixed-timestep determinism; events between systems; systems communicate via events, never hidden coupling. |
+| **Open Space Program** (Rust/Bevy) | realism-focused KSP-like | `osp_sim` (headless sim core, SI units, tested without Bevy) / `osp_app` (Bevy shell) split. Real engine behavior: pressure-dependent Isp, ullage, gimbal. |
+| **Space Agency** (Rust/Bevy) | sim-first KSP-like | Same `sim_core`/`app` split; deterministic gameplay core separate from rendering. |
+
+**Adopted decisions**
+1. Workspace split: `nksp-sim` (headless, deterministic, unit-tested) + `nksp-app` (Bevy shell).
+2. f64 simulation coordinates; origin-shift before rendering; single f64→f32 conversion point.
+3. Parts are data (components/structs), behavior lives in systems.
+4. Fixed 50 Hz physics tick; no frame-rate-dependent math; seeded RNG only.
+5. Custom physics (like KSP itself) — **no Rapier in v1**. Rapier only as a later
+   option for debris/impacts. Orbital mechanics are analytic (Kepler), not integrated.
+
+## 4. Tech stack
+
+- **Rust** stable (this box: 1.100.1, x86_64-pc-windows-msvc), **Bevy 0.20** for
+  rendering/ECS/input/UI/audio (wgpu → DX12/Vulkan; cross-platform for free).
+- **nksp-sim**: custom deterministic physics — semi-implicit Euler for 6-DOF
+  flight, analytic Kepler propagation on rails, RK4 where accuracy demands.
+- **serde + TOML/JSON** for saves and the data-driven part catalog (KSP's part
+  `.cfg` files are data; ours will be too). Lua modding API = later "maybe".
+- **Assets**: procedural meshes + generated textures first; CC0 planet textures
+  (e.g. Solar System Scope) later. Nothing external required to run.
+- Windows-first target (this laptop); Bevy keeps Linux/macOS possible later.
+
+## 5. Architecture
+
+### 5.1 Crate layout
+
+```
+Nex Kerbal Space Program/
+├── PLAN.md            ← this file
+├── Cargo.toml         ← workspace
+├── crates/
+│   ├── nksp-sim/      ← lib: orbital/, physics/, vessel/, staging/,
+│   │                    part_defs/, celestial/, atmosphere/, save/
+│   └── nksp-app/      ← bin: Bevy shell — render_sync, camera, UI, input
+```
+
+### 5.2 Coordinate spaces (from Kraken's DESIGN.md — adopted verbatim in spirit)
+
+```
+SOLAR INERTIAL (f64)  →  BODY-FIXED (f64)  →  SIM WORLD (f64, origin-shifted)
+                                                      ↓  render_sync.rs ONLY
+                                             RENDER WORLD (f32, camera-centered)
+```
+
+Rule: **only `render_sync.rs` casts f64→f32**, and only after subtracting the
+local origin. Everything else stays f64.
+
+### 5.3 Module rules
+
+- `orbital/` knows nothing about rendering or physics integration.
+- Forces flow through a `PendingForces`-style accumulation interface; the
+  integrator is the only writer of position/velocity.
+- Cross-system communication via events; vessel identity via components, not
+  hierarchy at runtime (hierarchy only in save files).
+- Unit tests required for anything in `orbital/` (known-answer Kepler tests).
+
+## 6. Roadmap — milestones with exit criteria
+
+| # | Milestone | Exit criterion (playable proof) |
+|---|---|---|
+| **M0** | Scaffold ✅ | Workspace compiles; window renders Kerbin stand-in + orbit cam; sim-core tests pass. |
+| **M1** | **Flight** | A hardcoded 3-stage rocket launches from a pad: 6-DOF physics (thrust, drag, gravity), staging, throttle, basic SAS, crashes/explosions, reaches ~50 km suborbital. |
+| **M2** | **Orbit & beyond** | Orbital elements + on-rails propagation; navball + apo/peri display; map view + time warp; SOI transitions; maneuver nodes; **Hohmann to the Mun, land on the Mun, return**. |
+| **M3** | **VAB** | Real vehicle assembly: part catalog (~20 stock-equivalent parts), attach nodes + snap, symmetry, mass/TWR/Δv estimates, `.craft`-style save/load, launch from pad with player-built rockets. |
+| **M4** | **The world** | Kerbin+Mun+Minmus (+Duna/Ike) with per-body atmospheres, re-entry heating + heat shields, parachutes, landing legs, science collection + vessel recovery, sandbox mode complete. |
+| **M5** | **Career-lite** | Tech tree, contracts/mission chain, funds/reputation, Kerbals as crew, tracking station. |
+| **M6** | **1:1 polish** | Space planes (per-part lift/drag), docking/rendezvous, SPH + runways, EVA, comets/asteroids, full stock system, audio/music, saves polish. |
+
+Each milestone ends with: `cargo test` green, a playable demo, and a short
+dev-log entry in this file (status updates below).
+
+### Status log
+- 2026-12-28 — M0 scaffold created (workspace, sim-core skeleton with Kerbin
+  constants + atmosphere model + tests, Bevy M0 scene). Research + plan written.
+
+## 7. Constants (Kerbin, KSP wiki values)
+
+| Constant | Value |
+|---|---|
+| Radius | 600,000 m |
+| μ (GM) | 3.5316×10¹² m³/s² |
+| Surface gravity | 9.81 m/s² |
+| Atmosphere | exponential, scale height 5,000 m, ρ₀ ≈ 1.225 kg/m³, top 70 km |
+| Day | 21,600 s (6 h) |
+| SOI radius | 84,159,286 m |
+
+TODO at M2/M4: verify Mun/Minmus/Duna/Jool constants against the wiki
+(KSP wiki fetch was flaky today; values in code are marked accordingly).
+
+## 8. What we need (from the user)
+
+**Nothing blocking.** Everything in M0–M4 is code + procedural art.
+Optional inputs that would help:
+1. Any assets you want used (3D models, textures, music) — otherwise all procedural/CC0.
+2. Whether to push the repo to GitHub (e.g. `Diam0ndNEX/NexKSP`) or keep it local.
+3. If you have KSP1 installed and want exact part-stat cross-checks, point me at
+   the install (GameData folder) — otherwise wiki values suffice.
+
+## 9. Risks
+
+- **Bevy 0.20 API churn** — pinned in Cargo.toml; upgrade deliberately, not transitively.
+- **Physics feel** — KSP's feel comes from tuned constants; budget time for tuning passes in M1/M2.
+- **VAB UI complexity** — the editor is half the game; M3 is the biggest single chunk.
+- **f32/f64 boundary bugs** — mitigated by the single-conversion-point rule (§5.2).
+- **Scope** — full 1:1 (career, contracts, EVA, space planes, all bodies) is
+  KSP1's 15-year content depth; the roadmap reaches 1:1 *feel* incrementally,
+  sandbox-first.
