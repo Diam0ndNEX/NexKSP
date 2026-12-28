@@ -9,6 +9,9 @@
 //! - Fixed-timestep integration; no frame-rate dependence.
 //! - Determinism: no HashMap iteration in physics paths, seeded RNG only.
 
+pub mod flight;
+pub mod vessel;
+
 /// Kerbin — the starter body. Constants per the KSP wiki.
 ///
 /// NOTE: secondary-body values (Mun, Minmus, Duna, ...) get verified against
@@ -31,6 +34,9 @@ pub mod kerbin {
     /// Sphere-of-influence radius, meters (patched-conic boundary).
     pub const SOI_M: f64 = 84_159_286.0;
 }
+
+/// Standard gravity, m/s².
+pub const G0: f64 = 9.80665;
 
 /// Air density at altitude `alt_m` using KSP's exponential atmosphere model.
 ///

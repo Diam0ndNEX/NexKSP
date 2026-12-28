@@ -150,6 +150,16 @@ dev-log entry in this file (status updates below).
 ### Status log
 - 2026-12-28 — M0 scaffold created (workspace, sim-core skeleton with Kerbin
   constants + atmosphere model + tests, Bevy M0 scene). Research + plan written.
+- 2026-12-28 — **M1 sim core built & tested**: planar 6-DOF flight physics
+  (gravity, exponential-atmosphere drag with CoP/CoM stability torque,
+  thrust, reaction-wheel control, ground contact), vessel/part model with
+  staging + KSP-style bottom-up fuel feed and flameout, template 3-stage
+  launcher. 6/6 tests green; demo flight apex ≈ 340 km.
+  Decisions (user): push to GitHub once M1 is demoable; user will supply KSP1
+  game files (exe/GameData) for stat cross-reference; continue through M1–M2
+  without pausing. Fuel drain order confirmed against KSP community sources
+  (stacked tanks drain bottom-first by default; flow-priority/crossfeed
+  tweaks deferred to M3).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
