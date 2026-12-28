@@ -160,6 +160,11 @@ dev-log entry in this file (status updates below).
   without pausing. Fuel drain order confirmed against KSP community sources
   (stacked tanks drain bottom-first by default; flow-priority/crossfeed
   tweaks deferred to M3).
+- 2026-12-28 — **M1 app integrated**: Bevy launch scene runs the sim core at
+  a fixed 50 Hz — rocket visuals with staging rebuilds + engine flames, chase
+  camera, HUD (alt/speed/mass/fuel/stage/throttle/SAS), controls (Space stage,
+  W/S SAS pitch, Shift/Ctrl throttle, T SAS). `cargo check --workspace` clean,
+  6/6 sim tests green, app launched on the laptop.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

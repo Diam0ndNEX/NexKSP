@@ -167,7 +167,7 @@ fn setup(
         .id();
     let hint = commands
         .spawn((
-            mk("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS"),
+            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS"),
             TextFont {
                 font_size: FontSize::Px(14.0),
                 ..default()
@@ -325,14 +325,16 @@ fn update_rocket_visuals(
 fn render_sync(
     sim: Res<Sim>,
     rendered: Res<RenderedState>,
-    mut root_q: Single<&mut Transform, With<RocketRoot>>,
-    mut visuals: Query<&mut Transform, With<PartVisual>>,
+    mut roots: Query<&mut Transform, (With<RocketRoot>, Without<PartVisual>)>,
+    mut visuals: Query<&mut Transform, (With<PartVisual>, Without<RocketRoot>)>,
 ) {
     let s = &sim.state;
     let pos = render_pos(s);
     let rot = Quat::from_rotation_z(-s.pitch as f32);
-    root_q.translation = pos;
-    root_q.rotation = rot;
+    if let Ok(mut root_t) = roots.single_mut() {
+        root_t.translation = pos;
+        root_t.rotation = rot;
+    }
     // Parts are unparented; place them from the root transform every frame.
     for (e, off) in rendered.visuals.iter().zip(rendered.offsets.iter()) {
         if let Ok(mut t) = visuals.get_mut(*e) {
