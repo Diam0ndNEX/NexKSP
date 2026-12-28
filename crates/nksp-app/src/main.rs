@@ -1,31 +1,92 @@
-//! NexKSP — M0 app shell.
+//! NexKSP — M1: launch demo.
 //!
-//! Renders a stand-in Kerbin with an orbit camera. The simulation core lives
-//! in `nksp-sim`; this crate only draws and feeds it input.
+//! Runs the deterministic sim core (`nksp_sim`) at a fixed 50 Hz tick and
+//! renders the template rocket on the pad. Controls:
 //!
-//! Render scale for M0: 1 world unit = 1 km (planet radius 600 units).
-//! From M1 on, rendering uses origin-shifted f64 -> f32 (see PLAN.md §5.2).
+//! - `Space`  fire next stage
+//! - `W`/`S`  SAS pitch target up/down
+//! - `Shift`/`Ctrl` throttle up/down
+//! - `T`      toggle SAS
+//!
+//! Render mapping (M1 planar simplification): sim (downrange, radial,
+//! crossrange) -> render (X, Y, Z); altitude is `pos[0] - R`. The single
+//! f64->f32 crossing lives in `render_sync` (PLAN.md §5.2).
 
 use bevy::prelude::*;
+use nksp_sim::flight::{self, ControlInput, VesselState};
+use nksp_sim::vessel::{template_rocket, Vessel};
 
-const KERBIN_RADIUS_KM: f32 = 600.0;
+const DT: f64 = flight::DT;
+
+#[derive(Resource)]
+struct Sim {
+    vessel: Vessel,
+    state: VesselState,
+    accumulator: f64,
+}
+
+#[derive(Resource)]
+struct FlightControl {
+    throttle: f64,
+    sas_target: f64,
+    sas_on: bool,
+}
+
+#[derive(Component)]
+struct RocketRoot;
+
+#[derive(Component)]
+struct PartVisual;
+
+#[derive(Resource, Default)]
+struct RenderedState {
+    part_count: usize,
+    ignition_sig: u64,
+    visuals: Vec<Entity>,
+    /// Local Y offset (m) of each visual along the rocket axis, parallel to
+    /// `visuals`. World transforms are computed in `render_sync`.
+    offsets: Vec<f32>,
+}
+
+#[derive(Resource)]
+struct HudTexts {
+    altitude: Entity,
+    speed: Entity,
+    mass: Entity,
+    fuel: Entity,
+    stage: Entity,
+    control: Entity,
+}
+
+/// Sim state -> render position (the only f64->f32 crossing).
+fn render_pos(s: &VesselState) -> Vec3 {
+    Vec3::new(
+        s.pos[1] as f32, // downrange -> X
+        (s.pos[0] - nksp_sim::kerbin::RADIUS_M) as f32, // altitude -> Y
+        s.pos[2] as f32, // crossrange -> Z
+    )
+}
 
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
+        .insert_resource(Sim {
+            vessel: template_rocket("Nex-1"),
+            state: VesselState::on_pad(),
+            accumulator: 0.0,
+        })
+        .insert_resource(FlightControl {
+            throttle: 1.0,
+            sas_target: 0.0,
+            sas_on: true,
+        })
+        .insert_resource(RenderedState::default())
         .add_systems(Startup, setup)
-        .add_systems(Update, (spin_planet, orbit_camera))
+        .add_systems(
+            Update,
+            (simulate, update_rocket_visuals, render_sync, follow_camera, update_hud).chain(),
+        )
         .run();
-}
-
-#[derive(Component)]
-struct Planet;
-
-#[derive(Component)]
-struct OrbitCam {
-    yaw: f32,
-    pitch: f32,
-    distance: f32,
 }
 
 fn setup(
@@ -33,94 +94,290 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    // Planet stand-in — real Kerbin (texture, terrain, atmosphere) comes in M4.
+    commands.insert_resource(ClearColor(Srgba::hex("#87b5e5").unwrap().into()));
+
+    // Ground (top face at y = 0).
     commands.spawn((
-        Planet,
-        Mesh3d(meshes.add(Sphere::new(KERBIN_RADIUS_KM).mesh().uv(64, 32))),
+        Mesh3d(meshes.add(Cuboid::new(8000.0, 1.0, 8000.0))),
         MeshMaterial3d(materials.add(StandardMaterial {
-            base_color: Srgba::hex("#3b6fd4").unwrap().into(),
-            perceptual_roughness: 0.9,
+            base_color: Srgba::hex("#5a7247").unwrap().into(),
+            perceptual_roughness: 1.0,
             ..default()
         })),
-        Transform::default(),
+        Transform::from_xyz(0.0, -0.5, 0.0),
     ));
 
-    // Sun stand-in.
+    // Launch pad mark.
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(6.0, 0.2, 6.0))),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            base_color: Srgba::hex("#444444").unwrap().into(),
+            ..default()
+        })),
+        Transform::from_xyz(0.0, 0.1, 0.0),
+    ));
+
+    // Sun.
     commands.spawn((
         DirectionalLight {
             illuminance: 4_000.0,
             ..default()
         },
-        Transform::from_xyz(5_000.0, 2_000.0, 3_000.0).looking_at(Vec3::ZERO, Vec3::Y),
+        Transform::from_xyz(300.0, 500.0, 200.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+
+    // Rocket root (part visuals are children, rebuilt on staging).
+    commands.spawn((RocketRoot, Transform::default()));
 
     // Camera.
     commands.spawn((
         Camera3d::default(),
-        OrbitCam {
-            yaw: 0.6,
-            pitch: 0.35,
-            distance: 2_500.0,
-        },
-        Transform::default(),
+        Transform::from_xyz(60.0, 25.0, 90.0).looking_at(Vec3::Y * 8.0, Vec3::Y),
     ));
 
     // HUD.
-    commands.spawn((
-        Text::new("NexKSP — M0 scaffold\nA/D yaw · W/S pitch · Q/E zoom"),
-        TextFont {
-            font_size: FontSize::Px(20.0),
-            ..default()
-        },
-        Node {
-            position_type: PositionType::Absolute,
-            left: px(16.0),
-            top: px(16.0),
-            ..default()
-        },
-    ));
+    let mk = |s: &'static str| {
+        (
+            Text::new(s),
+            TextFont {
+                font_size: FontSize::Px(18.0),
+                ..default()
+            },
+        )
+    };
+    let hud = |top: f32| {
+        (
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(16.0),
+                top: px(top),
+                ..default()
+            },
+        )
+    };
+    let altitude = commands
+        .spawn((mk("Altitude: 0 m"), hud(16.0)))
+        .id();
+    let speed = commands.spawn((mk("Speed: 0 m/s"), hud(40.0))).id();
+    let mass = commands.spawn((mk("Mass: 0 t"), hud(64.0))).id();
+    let fuel = commands.spawn((mk("Fuel: 0 t"), hud(88.0))).id();
+    let stage = commands.spawn((mk("Stage: 1"), hud(112.0))).id();
+    let control = commands
+        .spawn((mk("Throttle 100% · SAS 0°"), hud(136.0)))
+        .id();
+    let hint = commands
+        .spawn((
+            mk("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS"),
+            TextFont {
+                font_size: FontSize::Px(14.0),
+                ..default()
+            },
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(16.0),
+                bottom: px(16.0),
+                ..default()
+            },
+        ))
+        .id();
+    let _ = hint;
+    commands.insert_resource(HudTexts {
+        altitude,
+        speed,
+        mass,
+        fuel,
+        stage,
+        control,
+    });
 }
 
-fn spin_planet(time: Res<Time>, mut q: Query<&mut Transform, With<Planet>>) {
-    for mut t in &mut q {
-        // Kerbin's real 6 h day would be a blur; slow it for looks.
-        t.rotate_y(time.delta_secs() * 0.02);
+fn simulate(
+    time: Res<Time>,
+    mut sim: ResMut<Sim>,
+    mut ctrl: ResMut<FlightControl>,
+    keys: Res<ButtonInput<KeyCode>>,
+) {
+    // Per-frame input (once per frame, not per tick).
+    if keys.just_pressed(KeyCode::Space) {
+        sim.vessel.fire_stage();
+    }
+    if keys.just_pressed(KeyCode::KeyT) {
+        ctrl.sas_on = !ctrl.sas_on;
+    }
+    let dt = time.delta_secs().min(0.25) as f64;
+    if keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight) {
+        ctrl.throttle = (ctrl.throttle + dt).clamp(0.0, 1.0);
+    }
+    if keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight) {
+        ctrl.throttle = (ctrl.throttle - dt).clamp(0.0, 1.0);
+    }
+    if keys.pressed(KeyCode::KeyW) {
+        ctrl.sas_target = (ctrl.sas_target + 0.8 * dt).clamp(-1.3, 1.3);
+    }
+    if keys.pressed(KeyCode::KeyS) {
+        ctrl.sas_target = (ctrl.sas_target - 0.8 * dt).clamp(-1.3, 1.3);
+    }
+
+    // Fixed-timestep simulation. Single mutable borrow, disjoint field access.
+    let sim_ref = &mut *sim;
+    sim_ref.accumulator += dt;
+    while sim_ref.accumulator >= DT {
+        let input = ControlInput {
+            throttle: ctrl.throttle,
+            pitch_cmd: 0.0,
+            sas_target: if ctrl.sas_on {
+                Some(ctrl.sas_target)
+            } else {
+                None
+            },
+        };
+        flight::step(&mut sim_ref.vessel, &mut sim_ref.state, &input);
+        sim_ref.accumulator -= DT;
     }
 }
 
-fn orbit_camera(
-    keys: Res<ButtonInput<KeyCode>>,
-    time: Res<Time>,
-    mut q: Query<(&mut OrbitCam, &mut Transform)>,
+fn update_rocket_visuals(
+    mut commands: Commands,
+    sim: Res<Sim>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut rendered: ResMut<RenderedState>,
 ) {
-    let dt = time.delta_secs();
-    for (mut cam, mut transform) in &mut q {
-        if keys.pressed(KeyCode::KeyA) {
-            cam.yaw -= 1.2 * dt;
-        }
-        if keys.pressed(KeyCode::KeyD) {
-            cam.yaw += 1.2 * dt;
-        }
-        if keys.pressed(KeyCode::KeyW) {
-            cam.pitch += 0.9 * dt;
-        }
-        if keys.pressed(KeyCode::KeyS) {
-            cam.pitch -= 0.9 * dt;
-        }
-        cam.pitch = cam.pitch.clamp(-1.4, 1.4);
-        if keys.pressed(KeyCode::KeyQ) {
-            cam.distance *= 1.0 + dt;
-        }
-        if keys.pressed(KeyCode::KeyE) {
-            cam.distance = (cam.distance * (1.0 - dt)).max(700.0);
-        }
-        cam.distance = cam.distance.clamp(700.0, 20_000.0);
+    let v = &sim.vessel;
+    let sig: u64 = v
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.ignited)
+        .map(|(i, _)| 1u64 << i)
+        .sum();
+    if rendered.part_count == v.parts.len() && rendered.ignition_sig == sig {
+        return;
+    }
+    rendered.part_count = v.parts.len();
+    rendered.ignition_sig = sig;
 
-        transform.translation = Vec3::new(
-            cam.distance * cam.pitch.cos() * cam.yaw.sin(),
-            cam.distance * cam.pitch.sin(),
-            cam.distance * cam.pitch.cos() * cam.yaw.cos(),
+    for e in rendered.visuals.drain(..) {
+        commands.entity(e).despawn();
+    }
+    rendered.offsets.clear();
+
+    let mut y = 0.0f32;
+    for p in v.parts.iter() {
+        let len = p.def.length_m as f32;
+        let rad = p.def.radius_m as f32;
+        let (mesh, color) = if p.def.engine.is_some() {
+            (
+                meshes.add(Cylinder::new(rad, len / 2.0)),
+                Srgba::hex("#3a3a3a").unwrap(),
+            )
+        } else if p.def.name.contains("Tank") {
+            (
+                meshes.add(Cylinder::new(rad, len / 2.0)),
+                Srgba::hex("#e8e8e8").unwrap(),
+            )
+        } else if p.def.name.contains("Pod") {
+            (
+                meshes.add(Sphere::new(rad.max(len / 2.0))),
+                Srgba::hex("#d94f2b").unwrap(),
+            )
+        } else {
+            (
+                meshes.add(Cylinder::new(rad, len / 2.0)),
+                Srgba::hex("#9a9a9a").unwrap(),
+            )
+        };
+        let mat = materials.add(StandardMaterial {
+            base_color: color.into(),
+            perceptual_roughness: 0.7,
+            ..default()
+        });
+        let part_entity = commands
+            .spawn((
+                PartVisual,
+                Mesh3d(mesh),
+                MeshMaterial3d(mat),
+                Transform::default(),
+            ))
+            .id();
+        rendered.visuals.push(part_entity);
+        rendered.offsets.push(y + len / 2.0);
+        if p.ignited {
+            let flame_mat = materials.add(StandardMaterial {
+                base_color: Srgba::hex("#ff8c1a").unwrap().into(),
+                ..default()
+            });
+            let flame_entity = commands
+                .spawn((
+                    PartVisual,
+                    Mesh3d(meshes.add(Cone::new(rad * 0.8, 2.0))),
+                    MeshMaterial3d(flame_mat),
+                    Transform::default(),
+                ))
+                .id();
+            rendered.visuals.push(flame_entity);
+            rendered.offsets.push(y - 2.0);
+        }
+        y += len;
+    }
+}
+
+fn render_sync(
+    sim: Res<Sim>,
+    rendered: Res<RenderedState>,
+    mut root_q: Single<&mut Transform, With<RocketRoot>>,
+    mut visuals: Query<&mut Transform, With<PartVisual>>,
+) {
+    let s = &sim.state;
+    let pos = render_pos(s);
+    let rot = Quat::from_rotation_z(-s.pitch as f32);
+    root_q.translation = pos;
+    root_q.rotation = rot;
+    // Parts are unparented; place them from the root transform every frame.
+    for (e, off) in rendered.visuals.iter().zip(rendered.offsets.iter()) {
+        if let Ok(mut t) = visuals.get_mut(*e) {
+            t.translation = pos + rot * (Vec3::Y * *off);
+            t.rotation = rot;
+        }
+    }
+}
+
+fn follow_camera(sim: Res<Sim>, mut cam: Single<&mut Transform, With<Camera>>) {
+    let target = render_pos(&sim.state) + Vec3::Y * 8.0;
+    cam.translation = target + Vec3::new(45.0, 18.0, 75.0);
+    cam.look_at(target, Vec3::Y);
+}
+
+fn update_hud(
+    sim: Res<Sim>,
+    ctrl: Res<FlightControl>,
+    hud: Res<HudTexts>,
+    mut q: Query<&mut Text>,
+) {
+    let v = &sim.vessel;
+    let s = &sim.state;
+    let speed = (s.vel[0] * s.vel[0] + s.vel[1] * s.vel[1] + s.vel[2] * s.vel[2]).sqrt();
+    if let Ok(mut t) = q.get_mut(hud.altitude) {
+        t.0 = format!("Altitude: {:.0} m", s.altitude_m());
+    }
+    if let Ok(mut t) = q.get_mut(hud.speed) {
+        t.0 = format!("Speed: {:.0} m/s", speed);
+    }
+    if let Ok(mut t) = q.get_mut(hud.mass) {
+        t.0 = format!("Mass: {:.1} t", v.mass_kg() / 1000.0);
+    }
+    if let Ok(mut t) = q.get_mut(hud.fuel) {
+        t.0 = format!("Fuel: {:.1} t", v.total_fuel() / 1000.0);
+    }
+    if let Ok(mut t) = q.get_mut(hud.stage) {
+        t.0 = format!("Stage: {} (next)", v.next_stage.min(9));
+    }
+    if let Ok(mut t) = q.get_mut(hud.control) {
+        t.0 = format!(
+            "Throttle {:.0}% · SAS {} · target {:.0}°",
+            ctrl.throttle * 100.0,
+            if ctrl.sas_on { "ON" } else { "OFF" },
+            ctrl.sas_target.to_degrees()
         );
-        transform.look_at(Vec3::ZERO, Vec3::Y);
     }
 }

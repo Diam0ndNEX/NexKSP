@@ -1,4 +1,5 @@
 [workspace]
+resolver = "3"
 members = ["crates/nksp-sim", "crates/nksp-app"]
 
 [workspace.package]
