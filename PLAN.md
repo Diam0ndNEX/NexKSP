@@ -439,6 +439,20 @@ dev-log entry in this file (status updates below).
   action groups, not a fixed key; documented in the header). Hint
   line updated. Verified by the workspace gate (nksp-app compiles
   under `cargo test --workspace`).
+- 2026-12-29 — **M4 chunk 6: per-body atmosphere polish (wiki
+  bodies).** `bodies.rs` gains **Kerbol** (root: μ 1.1723328e18, SOI ∞),
+  **Eve** (μ 8.171730229211e12, atmo 90 km), **Duna** (μ 3.0136321e11,
+  atmo 50 km, +PROGRESSION) and **Jool** (μ 2.82528004209995e14 —
+  verified via escape velocity 9704.4 m/s — atmo 200 km), all
+  wiki-sourced and cross-checked (fandom/kerbalpowers/KSPConstants/
+  ksptot agree on μ, surface gravity, SOI, escape velocity); Eve's
+  90 km depth uses the game value (the fandom's 96 708.6 m is the
+  5e-6-atm tail cutoff); Jool's rotation period is contradictory
+  between wikis (noted). 3 new tests (heliocentric Laplace SOI within
+  0.5%, atmosphere depths, μ/r² consistency) → **85/85 green**.
+  Atmosphere *curve models* for these bodies stay `atmo: None`
+  (sharedassets9 decode is PC-only — documented); Laythe and the
+  remaining inner-system bodies are a follow-up.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

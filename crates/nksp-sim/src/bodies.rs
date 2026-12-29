@@ -45,7 +45,8 @@ pub struct Body {
     /// Top of atmosphere, meters. 0 => airless. Stock: Kerbin 70_000.
     pub atmo_top_m: f64,
     /// Decoded stock atmosphere model (sharedassets9.assets);
-    /// `None` => airless body.
+    /// `None` => airless **or** the curve model is not decoded yet
+    /// (Duna/Eve/Jool — wiki-sourced depths, PC-only decode pending).
     pub atmo: Option<&'static AtmoSpec>,
 }
 
@@ -91,7 +92,7 @@ pub const MINMUS: Body = Body {
     mu: 1.7658e9,
     soi_m: 2_247_428.4,
     rotation_period_s: 40_400.0,
-    // 0.05001708099187999 · 9.80665 = 0.4905 (decoded surface gravity).
+    // 0.05001708099187999 · 9.80665 (decoded surface gravity).
     surface_g: 0.4905,
     orbit_a_m: 47_000_000.0,
     orbit_inc_rad: 0.10471975511965977, // 6 degrees
@@ -100,8 +101,96 @@ pub const MINMUS: Body = Body {
     atmo: None,
 };
 
+// ---------------------------------------------------------------------------
+// Wiki-sourced bodies (2026-12-29; the sharedassets9 decode of their blobs is
+// PC-only — replace with decoded values when the asset reaches the iPad).
+// Sources cross-checked: fandom wiki, kerbalpowers wiki, the KSPConstants
+// pastebin dump, and Arrowstar/ksptot's bodies.ini — mu/surface-gravity/
+// escape-velocity/SOI all consistent between them.
+// ---------------------------------------------------------------------------
+
+/// Kerbol — the system's star. The root of the heliocentric frame: its own
+/// orbit/SOI are undefined (SOI = ∞; nothing orbits "inside" it in the
+/// patched-conic sense — every planet's SOI is computed against its μ).
+pub const KERBOL: Body = Body {
+    name: "Kerbol", // displayed "Kerbol"; the serialized internal name may
+    // differ (PC decode) — marked wiki-sourced.
+    radius_m: 261_600_000.0,
+    mu: 1.1723328e18,     // KSPConstants/ksptot-consistent 1.17233E+18.
+    soi_m: f64::INFINITY, // root — stock lists "Inf".
+    // Unused until lat/long modelling: stock value unverified.
+    rotation_period_s: 0.0,
+    // μ/r² = 17.13 (KSPConstants "surfaceGrav" 17.1 ✓).
+    surface_g: 17.13,
+    orbit_a_m: 0.0, // root
+    orbit_inc_rad: 0.0,
+    orbit_m0_rad: 0.0,
+    atmo_top_m: 0.0, // the Sun's "atmosphere" is not modelled
+    atmo: None,
+};
+
+/// Eve — the thick-atmosphere Venus analog. Atmosphere depth 90 km
+/// (steam guide 1.12.2 / huijiwiki / namu agree; the fandom's 96 708.6 m is
+/// the exponential-tail cutoff at 5e-6 atm, not the game's atmosphere
+/// height). Curve model not decoded (PC-only) — pressure unavailable until
+/// then; `atmo: None` with a non-zero `atmo_top_m` marks that gap.
+pub const EVE: Body = Body {
+    name: "Eve",
+    radius_m: 700_000.0,
+    mu: 8.171730229211e12, // ksptot 8171.730229211 km³/s²; fandom/pastebin ✓.
+    soi_m: 85_109_365.0,   // fandom + pastebin agree.
+    rotation_period_s: 80_500.0, // fandom (22 h 21 m 40 s).
+    // μ/r² = 16.68 (wiki 16.7 ✓).
+    surface_g: 16.68,
+    orbit_a_m: 9_832_684_544.0, // pastebin + ksptot (heliocentric).
+    orbit_inc_rad: 0.0366519,   // ksptot 2.099999905°.
+    orbit_m0_rad: 3.1399972,    // ksptot 179.908753682° at UT 0.
+    atmo_top_m: 90_000.0,
+    atmo: None, // curve model PC-decode-gated (documented).
+};
+
+/// Duna — the thin-atmosphere Mars analog. Atmosphere 50 km deep, surface
+/// pressure 6.755 kPa (0.0667 atm — kerbalpowers), ~20% of Kerbin's density
+/// (fandom). Curve model not decoded (PC-only).
+pub const DUNA: Body = Body {
+    name: "Duna",
+    radius_m: 320_000.0,
+    mu: 3.0136321e11,    // fandom + pastebin + ksptot (301.36321 km³/s²) ✓.
+    soi_m: 47_921_949.0, // fandom + pastebin agree.
+    rotation_period_s: 65_517.859, // fandom + kerbal.wiki (18 h 11 m 57.9 s).
+    // μ/r² = 2.943 (wiki 2.94 ✓).
+    surface_g: 2.943,
+    orbit_a_m: 20_726_155_264.0, // fandom + pastebin (heliocentric).
+    orbit_inc_rad: 0.0010472,    // fandom 0.06°.
+    orbit_m0_rad: 3.14,          // fandom, explicitly at 0 s UT.
+    atmo_top_m: 50_000.0,
+    atmo: None, // curve model PC-decode-gated (documented).
+};
+
+/// Jool — the gas giant. No solid surface; atmosphere 200 km deep
+/// (steam guide / namu / ksptot agree). Curve model not decoded (PC-only).
+/// Rotation period is contradictory between wikis (21 549.425 s kerbalpowers
+/// vs 36 000 s avans) — the former chosen (its 5 h 59 m 9.4 s breakdown is
+/// internally consistent and its solar day 21 600 s matches KSP's 6 h day);
+/// unused until lat/long modelling either way.
+pub const JOOL: Body = Body {
+    name: "Jool",
+    radius_m: 6_000_000.0,
+    mu: 2.82528004209995e14, // ksptot 282528.004209995 km³/s²; escape
+    // velocity sqrt(2μ/r) = 9704.4 m/s matches the steam guide exactly.
+    soi_m: 2_455_985_200.0,        // kerbalpowers + avans 2.4559852e9.
+    rotation_period_s: 21_549.425, // kerbalpowers (contradiction noted above).
+    // μ/r² = 7.848 (wiki 7.85 ✓).
+    surface_g: 7.848,
+    orbit_a_m: 68_773_560_320.0, // pastebin + kerbalpowers (heliocentric).
+    orbit_inc_rad: 0.0227611,    // ksptot 1.304°.
+    orbit_m0_rad: 0.1,           // ksptot 5.729578037° at UT 0.
+    atmo_top_m: 200_000.0,
+    atmo: None, // curve model PC-decode-gated (documented).
+};
+
 /// All bodies relevant so far, in order of progression.
-pub const PROGRESSION: [&Body; 3] = [&KERBIN, &MUN, &MINMUS];
+pub const PROGRESSION: [&Body; 4] = [&KERBIN, &MUN, &MINMUS, &DUNA];
 
 #[cfg(test)]
 mod tests {
@@ -139,5 +228,53 @@ mod tests {
         assert!(MUN.atmo.is_none() && MINMUS.atmo.is_none());
         assert_eq!(MUN.atmo_top_m, 0.0);
         assert_eq!(MINMUS.atmo_top_m, 0.0);
+    }
+
+    #[test]
+    fn wiki_bodies_carry_documented_atmosphere_depths() {
+        // Eve 90 km / Duna 50 km / Jool 200 km (cross-checked wiki sources).
+        // Curves are PC-decode-gated, so `atmo` stays None while the depth
+        // is recorded (documented convention on Body::atmo).
+        assert_eq!(EVE.atmo_top_m, 90_000.0);
+        assert_eq!(DUNA.atmo_top_m, 50_000.0);
+        assert_eq!(JOOL.atmo_top_m, 200_000.0);
+        assert!(EVE.atmo.is_none() && DUNA.atmo.is_none() && JOOL.atmo.is_none());
+        // Kerbol is the root: infinite SOI, no orbit.
+        assert_eq!(KERBOL.soi_m, f64::INFINITY);
+        assert_eq!(KERBOL.orbit_a_m, 0.0);
+    }
+
+    #[test]
+    fn heliocentric_sois_match_the_laplace_formula() {
+        // KSP computes SOI = a * (mu_sec/mu_prim)^(2/5) against Kerbol's μ.
+        // Wiki values for Duna/Jool agree within 0.5% (wiki μ/SMA rounding);
+        // the moons' 0.1% checks above are against decoded values.
+        let duna_soi = DUNA.orbit_a_m * (DUNA.mu / KERBOL.mu).powf(0.4);
+        assert!(
+            (duna_soi - DUNA.soi_m).abs() / DUNA.soi_m < 0.005,
+            "Duna SOI: formula {duna_soi} vs wiki {}",
+            DUNA.soi_m
+        );
+        let jool_soi = JOOL.orbit_a_m * (JOOL.mu / KERBOL.mu).powf(0.4);
+        assert!(
+            (jool_soi - JOOL.soi_m).abs() / JOOL.soi_m < 0.005,
+            "Jool SOI: formula {jool_soi} vs wiki {}",
+            JOOL.soi_m
+        );
+        let eve_soi = EVE.orbit_a_m * (EVE.mu / KERBOL.mu).powf(0.4);
+        assert!((eve_soi - EVE.soi_m).abs() / EVE.soi_m < 0.005);
+    }
+
+    #[test]
+    fn wiki_bodies_surface_gravity_matches_mu_and_radius() {
+        for b in [EVE, DUNA, JOOL] {
+            let g = b.mu / (b.radius_m * b.radius_m);
+            assert!(
+                (g - b.surface_g).abs() / b.surface_g < 0.001,
+                "{}: computed {g} vs wiki {}",
+                b.name,
+                b.surface_g
+            );
+        }
     }
 }
