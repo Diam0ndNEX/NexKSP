@@ -11,6 +11,7 @@
 
 pub mod atmo;
 pub mod bodies;
+pub mod catalog;
 pub mod flight;
 pub mod maneuver;
 pub mod orbit;
