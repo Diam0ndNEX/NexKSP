@@ -176,6 +176,17 @@ dev-log entry in this file (status updates below).
   format references. User reports ~223 files missing vs a full install; nothing
   critical appears absent. Stock body orbital constants not found as .cfg under
   GameData (likely Unity assets) — locate during M2.
+- 2026-12-29 — **M2 started: orbital mechanics core**. Added `nksp-sim::orbit`
+  (Kepler equation solver, elements <-> state vectors, propagation, apo/peri/
+  period, SOI formula) and `nksp-sim::bodies` (Kerbin/Mun/Minmus constants).
+  14/14 sim tests green. Mun SMA resolved: the fandom infobox "11 400 000 m"
+  contradicts its own period/velocity/SOI; 12 000 000 m is confirmed by all
+  three (v = 542.5 m/s, T = 138 984 s, r_SOI = 2 429 559 m reproduce within
+  0.1%). Minmus: a = 47 Mm, i = 6°, μ = 1.7658e9. Two transcription bugs
+  caught by the roundtrip test: `f64::sin_cos()` returns (sin, cos), and
+  clamping an acos *result* to [-1,1] truncates angles > 1 rad.
+  Next M2 chunk: 3D orbit/vessel integration (surface flight <-> orbital
+  flight), map view, maneuver planning (Hohmann + node UI).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

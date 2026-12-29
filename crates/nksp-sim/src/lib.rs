@@ -9,7 +9,9 @@
 //! - Fixed-timestep integration; no frame-rate dependence.
 //! - Determinism: no HashMap iteration in physics paths, seeded RNG only.
 
+pub mod bodies;
 pub mod flight;
+pub mod orbit;
 pub mod vessel;
 
 /// Kerbin — the starter body. Constants per the KSP wiki.
