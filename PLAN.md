@@ -88,7 +88,10 @@ folders; `.craft` vessel files; `.sfs`/`persistent` saves.
 
 ## 4. Tech stack
 
-- **Rust** stable (this box: 1.100.1, x86_64-pc-windows-msvc), **Bevy 0.20** for
+- **Rust** stable — **iPad ARM64 is the primary dev/build machine** (aarch64-unknown-linux-gnu,
+  1.101.0, LinuxRunner Ubuntu 24.04; repo at `~/nexksp`); the Windows PC (1.100.1,
+  x86_64-pc-windows-msvc, `C:/AI/Projects/Nex Kerbal Space Program`) is a dormant
+  backup kept idle to protect basalt. **Bevy 0.20** for
   rendering/ECS/input/UI/audio (wgpu → DX12/Vulkan; cross-platform for free).
 - **nksp-sim**: custom deterministic physics — semi-implicit Euler for 6-DOF
   flight, analytic Kepler propagation on rails, RK4 where accuracy demands.
@@ -96,7 +99,7 @@ folders; `.craft` vessel files; `.sfs`/`persistent` saves.
   `.cfg` files are data; ours will be too). Lua modding API = later "maybe".
 - **Assets**: procedural meshes + generated textures first; CC0 planet textures
   (e.g. Solar System Scope) later. Nothing external required to run.
-- Windows-first target (this laptop); Bevy keeps Linux/macOS possible later.
+- iPad-first target (LinuxRunner ARM64); Bevy keeps Windows/macOS possible later.
 
 ## 5. Architecture
 
@@ -304,6 +307,22 @@ dev-log entry in this file (status updates below).
   Smoke-run: window up, 20 s stable, no panic. 53/53 (49 sim + 4 UI).
   Next: M3 step 4 — drag-attach + 3D craft preview (needs .mu meshes),
   then EVA/docking.
+- 2026-12-29 — **Dev environment moved to the iPad.** User decision:
+  everything (edits, builds, tests, git) runs on the iPad (LinuxRunner
+  Ubuntu 24.04 ARM64, 8 GB RAM, 9 cores) so the PC stays idle and
+  basalt (22 GB) is never RAM-starved again. Installed on the iPad:
+  passwordless sudo, curl, python3.12, gcc 13/make, Rust 1.101.0 +
+  rustfmt/clippy. Primary repo copy: `~/nexksp`; the PC copy
+  (`C:/AI/Projects/Nex Kerbal Space Program`) is a dormant backup.
+  Pitfalls: iOS suspends LinuxRunner when the app is backgrounded →
+  SSH and ALL tools go dark (disk persists; cargo resumes
+  incrementally) — keep the app foregrounded during long builds.
+  LinuxRunner under-reports RAM to sysinfo → `RUSTUP_IO_THREADS=8`
+  (set in ~/.bashrc). Pushes from the iPad need a GitHub token (not
+  set up yet) — local commits accumulate on the iPad until then.
+  The KSP install (`C:\games\kerbal space program`) and the decompiled
+  dump are PC-only; art-stage extraction (.mu meshes, textures) needs
+  PC access or assets committed into the repo.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
@@ -312,7 +331,7 @@ dev-log entry in this file (status updates below).
 | Radius | 600,000 m |
 | μ (GM) | 3.5316×10¹² m³/s² |
 | Surface gravity | 9.81 m/s² |
-| Atmosphere | exponential, scale height 5,000 m, ρ₀ ≈ 1.225 kg/m³, top 70 km |
+| Atmosphere | curve-driven (decoded from the install's sharedassets9): 21 pressure keys + 9 temperature keys, ideal-gas density chain; ρ(0) = 1.22498 kg/m³, top 70 km — see machine-generated `atmo.rs` |
 | Day | 21,600 s (6 h) |
 | SOI radius | 84,159,286 m |
 
