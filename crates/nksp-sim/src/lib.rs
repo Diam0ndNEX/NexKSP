@@ -22,6 +22,8 @@ pub mod parachutes;
 pub mod part_stats;
 pub mod rails;
 pub mod save;
+pub mod science;
+pub mod science_defs;
 pub mod sfs;
 pub mod thermal;
 pub mod vab;

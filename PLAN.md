@@ -399,8 +399,26 @@ dev-log entry in this file (status updates below).
   `legState` (NEXPART extension). 11 new tests (6 landing + 4 gear
   embedded + 1 save round-trip) → **75/75 green**. Also: one-off
   `cargo fmt` across the tree (the repo was never formatted; the
-  landing commit carries it). Remaining M4: science collection, vessel
-  recovery, app-side chute/leg indicators.
+  landing commit carries it). Remaining M4: vessel recovery,
+  app-side chute/leg indicators.
+- 2026-12-29 — **M4 chunk 3: science data layer.**
+  `tools/gen_science.py` → `science_defs.rs`: all 18 stock
+  `EXPERIMENT_DEFINITION`s from the install's `ScienceDefs.cfg`
+  (id, resolved English title from the #autoLOC comment, baseValue,
+  scienceCap, dataScale, requireAtmosphere/requireNoAtmosphere,
+  situationMask, biomeMask). New `science.rs`: situation bits
+  (SrfLanded=1 … InSpaceHigh=32, cfg header authoritative),
+  `situation_mask()` implementing the stock corridors — FlyingLow/High
+  split at `flyingAltitudeThreshold` 18 km, InSpaceLow/High at
+  `spaceAltitudeThreshold` 250 km (both `CelestialBodyScienceParams`
+  class defaults, wiki-verified 2026-12-29), plus the wiki escape-rule
+  (atmospheric flight on an escape trajectory ⇒ In Space Low);
+  `available()` (stock `situationMask & mask != 0`); `ScienceStore`
+  with a simplified award (base × multiplier, capped at scienceCap —
+  the full data/transmission pipeline needs the PC-only decompile).
+  Biomes unmodelled until M6; per-body multipliers default 1.0
+  (overrides PC-only); persistence deferred to the science UI/economy
+  chunk. 5 new tests → **80/80 green**.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
