@@ -453,6 +453,34 @@ dev-log entry in this file (status updates below).
   Atmosphere *curve models* for these bodies stay `atmo: None`
   (sharedassets9 decode is PC-only — documented); Laythe and the
   remaining inner-system bodies are a follow-up.
+- 2026-12-29 — **M4 exit criteria met.** Remaining M4 follow-ups
+  (documented, non-blocking): (a) **Ike** skipped — the KSPConstants
+  dump is internally inconsistent for it (Laplace SOI with Minmus as
+  primary gives ~8.2e6 m vs the dump's 1.05e6 m; μ/surface-gravity
+  cross-check fine) — needs the PC decode or a better source;
+  (b) curve models for Eve/Duna/Jool (PC-only); (c) science
+  *behaviour* (experiment parts awarding through `ScienceStore`) is
+  M5-adjacent; (d) M6 terrain/ocean mask for splashdown.
+- 2026-12-29 — **M5 chunk 1: tech tree (data + domain logic).**
+  `tools/gen_techtree.py` parses the stock `TechTree.cfg` (63 RDNodes;
+  `#autoLOC` titles/descriptions resolved) → `tech_tree.rs` (id/title/
+  description/cost/parents/any_to_unlock/pos/scale; 3 embedded tests:
+  shape, any/all distribution 39/24, reachability from start). Stock
+  unlock semantics verified (Fog-Of-Tech docs + KSPDocsSite):
+  `anyToUnlock=true` (stock default) = ANY parent suffices (stock
+  example: Stability needs Basic Rocketry OR Engineering 101);
+  `false` = ALL parents (e.g. nuclearPropulsion). `tech.rs`:
+  `TechState` (start unlocked at fresh career), `researchable()`
+  (any/all rule), `research()` spends node cost from `ScienceStore`
+  (new `spend()`), typed `TechError` (UnknownNode/AlreadyUnlocked/
+  NotResearchable/InsufficientScience), `researchable_ids()` for the
+  R&D UI. 5 new tests using real stock node pairs → **93/93 green**.
+  Part gating (`TechRequired`) is the M5 chunk-2 candidate and is
+  fully data-backed: **353/359 part cfgs carry it** (the only ones
+  missing it are the 5 Prebuilt EVA/flag parts — available from the
+  start — and VariantThemes.cfg, not a part). *(An earlier "8 files"
+  note was a glob artifact: two-level glob vs the three-level
+  Parts/<Category>/<Part>/<file>.cfg layout.)*
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

@@ -116,6 +116,18 @@ impl ScienceStore {
         Self::default()
     }
 
+    /// Spend science (tech research — M5). Returns false when the bank
+    /// cannot cover `amount` (the caller checks first; this is the
+    /// enforcing variant).
+    pub fn spend(&mut self, amount: f64) -> bool {
+        if amount <= self.points {
+            self.points -= amount;
+            true
+        } else {
+            false
+        }
+    }
+
     /// Award one completed experiment: `baseValue × multiplier`,
     /// capped at the stock `scienceCap` (simplified — documented in the
     /// module header). Returns the points gained.

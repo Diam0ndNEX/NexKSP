@@ -26,6 +26,8 @@ pub mod save;
 pub mod science;
 pub mod science_defs;
 pub mod sfs;
+pub mod tech;
+pub mod tech_tree;
 pub mod thermal;
 pub mod vab;
 pub mod vessel;
