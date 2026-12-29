@@ -4,7 +4,8 @@ game-data/) into machine-readable indexes for the NexKSP 1:1 clone.
 
 Outputs (into game-data-index/):
   parts.json    — every PART config: name, category, tech node, cost,
-                  mass, modules, resources, English title.
+                  mass, modules WITH their nested blocks (atmosphereCurve,
+                  propellants, ...), resources, English title.
   techtree.json — RD nodes (id, English title, cost, position) + edges
                   derived from the Parent blocks.
 
@@ -55,9 +56,22 @@ def to_num(value):
         return None
 
 
+def _set(d, key, val):
+    """Assign a field; repeated keys (atmosphereCurve 'key' lines) become
+    a list preserving order."""
+    if key in d:
+        if isinstance(d[key], list):
+            d[key].append(val)
+        else:
+            d[key] = [d[key], val]
+    else:
+        d[key] = val
+
+
 def parse_cfg(path):
     """Line-based KSP CONFIG parser (braces on their own lines, the stock
-    convention). Returns (root_type, depth-1 fields, flattened children) or
+    convention). Builds a block tree. Returns (root_type, root_fields,
+    root_children) where each child is {'type', 'fields', 'children'}.
     None on read failure."""
     try:
         with open(path, encoding="utf-8-sig", errors="replace") as fh:
@@ -66,10 +80,10 @@ def parse_cfg(path):
         return None
     root_type = None
     depth = 0
-    fields = {}
-    children = []
+    root_fields = {}
+    root_children = []
+    stack = []
     pending = None
-    child_stack = []
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
@@ -82,14 +96,18 @@ def parse_cfg(path):
             if depth == 1:
                 root_type = pending or root_type
             else:
-                ctype = pending or (child_stack[-1][0] if child_stack else "BLOCK")
-                child_stack.append((ctype, {}))
+                node = {
+                    "type": pending or (stack[-1]["type"] if stack else "BLOCK"),
+                    "fields": {},
+                    "children": [],
+                }
+                (stack[-1]["children"] if stack else root_children).append(node)
+                stack.append(node)
             pending = None
             continue
         if line.startswith("}"):
-            if depth >= 2 and child_stack:
-                ctype, cfields = child_stack.pop()
-                children.append({"type": ctype, "fields": cfields})
+            if stack:
+                stack.pop()
             depth -= 1
             pending = None
             continue
@@ -104,11 +122,11 @@ def parse_cfg(path):
         else:
             stored = strip_comment(val).strip()
         if depth == 1:
-            fields[key] = stored
-        elif child_stack:
-            child_stack[-1][1][key] = stored
+            _set(root_fields, key, stored)
+        elif stack:
+            _set(stack[-1]["fields"], key, stored)
         pending = None
-    return root_type, fields, children
+    return root_type, root_fields, root_children
 
 
 def parse_parts(root):
@@ -130,6 +148,20 @@ def parse_parts(root):
                 if c["type"] == "MODULE" and c["fields"].get("name")
             ]
             resources = [c["fields"] for c in children if c["type"] == "RESOURCE"]
+            # Full field sets for behavior modules — engine thrust curves,
+            # propellant ratios, RCS thrust, etc. Nested blocks (e.g.
+            # atmosphereCurve) ride along under "_blocks". This is the 1:1
+            # modeling data; names alone are not enough.
+            module_fields = {}
+            for c in children:
+                if c["type"] in ("MODULE", "RESOURCE") and c["fields"].get("name"):
+                    entry = dict(c["fields"])
+                    if c["children"]:
+                        entry["_blocks"] = [
+                            {"type": b["type"], "fields": b["fields"]}
+                            for b in c["children"]
+                        ]
+                    module_fields[c["fields"]["name"]] = entry
             parts.append(
                 {
                     "name": fields["name"],
@@ -142,6 +174,7 @@ def parse_parts(root):
                     "maxTemp": to_num(fields.get("maxTemp")),
                     "title": english(fields.get("title")),
                     "modules": mods,
+                    "module_fields": module_fields,
                     "resources": resources,
                 }
             )
