@@ -1,3 +1,5 @@
 target/
 *.sdb
 save/
+# Extracted Unity art (regenerable from the KSP1 install via tools/extract_textures.py)
+assets-extracted/

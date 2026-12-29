@@ -214,6 +214,23 @@ dev-log entry in this file (status updates below).
      residual e ~ 0.02 misses the Mun entirely.
   Next M2 chunk: Mun landing + return (surface flight near moons), navball/
   map-view UI + time warp in the app, then M3 (VAB).
+- 2026-12-29 — **1:1 scope + stage 3 (exact data) started.** User clarified
+  the goal: a true one-to-one copy of KSP1, everything the same — the install
+  is the spec, nothing invented. (a) Stock config layer copied verbatim into
+  `game-data/` (1,033 text files: 753 part cfgs, TechTree.cfg, contracts,
+  science, Physics.cfg, PartDatabase.cfg; binary art stays in the install).
+  (b) `tools/parse_gamedata.py` indexes them: `game-data-index/parts.json`
+  (564 PART configs — name, category, tech node, cost, mass, modules,
+  resources, English titles; spot-checked: noseCone 240, LV-T45 1200/1.5t)
+  and `techtree.json` (63 nodes, 81 edges; graph validated: all nodes
+  reachable from start, 19 multi-parent nodes = KSP's tech web).
+  (c) Art pipeline proven: `tools/extract_textures.py` (UnityPy) —
+  2,201 Texture2D objects inventoried; Kerbin 8K ScaledSpace maps, Mun
+  4K surface map, 4K GalaxyTex skybox extract to PNG cleanly. Planet art
+  layout: Kerbin ScaledSpace300/301, NewMunSurfaceMap*, per-body PQS
+  terrain materials, GalaxyTex_* skybox. (d) .NET SDK installing (winget)
+  for ilspycmd — next: decompile Assembly-CSharp.dll for exact body
+  constants + part behaviors, replacing wiki-derived values.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
