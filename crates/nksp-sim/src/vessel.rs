@@ -77,6 +77,9 @@ impl Part {
 #[derive(Clone, Debug)]
 pub struct Vessel {
     pub name: String,
+    /// KSP-style vessel id (32 hex chars), generated at creation and
+    /// persisted across saves (KSP's `pid` field).
+    pub pid: String,
     /// Parts, bottom-to-top along the body axis.
     pub parts: Vec<Part>,
     /// Next stage to fire (KSP-style: stage 1 fires first).
@@ -93,6 +96,7 @@ impl Vessel {
     pub fn new(name: &str, parts: Vec<Part>) -> Self {
         Self {
             name: name.to_string(),
+            pid: crate::save::new_pid(),
             parts,
             next_stage: 1,
             throttle: 1.0,

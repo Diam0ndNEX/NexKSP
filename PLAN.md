@@ -231,6 +231,39 @@ dev-log entry in this file (status updates below).
   terrain materials, GalaxyTex_* skybox. (d) .NET SDK installing (winget)
   for ilspycmd — next: decompile Assembly-CSharp.dll for exact body
   constants + part behaviors, replacing wiki-derived values.
+- 2026-12-29 — **Stage 4: real stock parts** (commit 1ab5b47). Demo
+  rockets rebuilt from real GameData stats via `tools/gen_part_stats.py`
+  → `part_stats.rs` (564-part catalog): Mainsail/Wolfhound/Cheetah
+  engines, S3-14400/7200/3600 tanks, TD-18 decouplers, Mk1 pod. Dual-Isp
+  `EngineDef` (atmosphereCurve key 0 = vacuum / key 1 = sea level —
+  confirmed across 20+ stock cfgs); per-stage TWR optimization; Mun SOI
+  mission test green. 25/25.
+- 2026-12-29 — **Stage 5: real stock atmosphere + 4-stage Mun stack**
+  (commit de11086). Kerbin's curve-driven atmosphere decoded from
+  sharedassets9 (21-key pressure + 9-key temperature FloatCurves, Unity
+  Hermite evaluation, ideal-gas density chain) → machine-generated
+  `atmo.rs` via `tools/gen_atmo_rs.py`; replaced the 5 km exponential
+  approximation (real air is 1.4-2.5x denser at 5-40 km). `atm_ratio`
+  is now pressure-driven per the decompiled `ModuleEngine`. The denser
+  air cost the 3-stage E5 ~160 m/s of circularization margin (measured
+  428 available vs 584 required) → added a dedicated 4th stage
+  (Cheetah + S3-3600, ~2.2 km/s, ~3.5x margin), parking orbit 100→80
+  km. Full mission green: launch → orbit → circularize → Hohmann → Mun
+  SOI capture. 31/31.
+- 2026-12-29 — **Stage 6: save/load in KSP's ConfigNode format.**
+  `sfs.rs`: faithful ConfigNode parser/serializer, verified 1:1 against
+  the user's install (reference files copied to `testdata/`: scenario
+  save + craft file); implements the decompiled `PreFormatConfig`
+  comment/trim/brace rules, CRLF + tab layout, KSP G9 float formatting,
+  and the loose-header craft-file model (implicit anonymous root).
+  `save.rs`: `RailsFlight` ↔ KSP vocabulary (`pid`/`sit`/`met`/
+  `ORBIT{SMA,ECC,INC,LPE,LAN,MNA,EPH,REF}`/`PART` blocks with
+  `istg`/`dstg` staging + `RESOURCE`), plus two documented extension
+  blocks (`NEXSTATE` = exact resume state, `NEXPART` = inline part defs
+  until the M3 catalog). `Vessel` gains a persisted KSP-style `pid`.
+  Tests: parses both real KSP reference files; exact round-trip;
+  save → load → resume bit-identical through 100 s of autopilot flight.
+  40/40. Next: M3 VAB — part placement UI on top of this save layer.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
