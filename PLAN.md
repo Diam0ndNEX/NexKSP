@@ -541,6 +541,22 @@ dev-log entry in this file (status updates below).
   GetContractCounts`) waits for the PC-only `GameVariables` code;
   objective parameters (waypoints, survey ranges) wire into the
   template extras in a later chunk.
+- 2026-12-30 — **M5 chunk 6: Kerbal crew (traits + roster).**
+  `tools/gen_traits.py` → `trait_defs.rs` (machine-generated, tests
+  embedded): the 4 stock EXPERIENCE_TRAITs from
+  `game-data/Squad/Experience/Traits.cfg` (Pilot/Engineer/Scientist/
+  Tourist) with #autoLOC-resolved titles/descriptions and their full
+  EFFECT lists (19 effects; per-level `modifiers` + `level` captured).
+  `kerbal.rs`: `START_ROSTER` (Jebediah/Bill/Bob/Valentina Kerman —
+  wiki-verified; the roster is code-side, not cfg), `Kerbal` with
+  per-trait levels, and the pure-data effect helpers
+  `gee_tolerance()` / `science_return_multiplier()` (five cfg values
+  map to levels 1–5, level 0 ⇒ base 1.0 — documented assumption,
+  PC decode will confirm). 5 new tests → **110/110 green**.
+  Documented scope: the experience→level curve and effect
+  application semantics live in PC-only code (`KerbalExperience`);
+  experience gain, level-ups, training and tourist funds behaviour
+  are follow-ups.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

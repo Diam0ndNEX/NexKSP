@@ -18,6 +18,7 @@ pub mod contracts;
 pub mod flight;
 pub mod gear;
 pub mod heating;
+pub mod kerbal;
 pub mod landing;
 pub mod maneuver;
 pub mod orbit;
@@ -32,6 +33,7 @@ pub mod sfs;
 pub mod tech;
 pub mod tech_tree;
 pub mod thermal;
+pub mod trait_defs;
 pub mod vab;
 pub mod vessel;
 
