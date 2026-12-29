@@ -14,6 +14,7 @@ pub mod bodies;
 pub mod career;
 pub mod catalog;
 pub mod contract_defs;
+pub mod contracts;
 pub mod flight;
 pub mod gear;
 pub mod heating;

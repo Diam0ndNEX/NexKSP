@@ -523,6 +523,24 @@ dev-log entry in this file (status updates below).
   (random planets/orbits/difficulty from templates) is the next
   chunk; SFS persistence of active contracts follows the career
   chunk.
+- 2026-12-30 — **M5 chunk 5: runtime contract generation.**
+  `contracts.rs`: stock semantics verified against KSPDocsSite
+  (`Contracts.ContractSystem`, `Contracts.Contract`) + the stock
+  multiplier table (DMagic forum post via ContractConfigurator wiki):
+  `Prestige` (Trivial/Significant/Exceptional = 1.00/1.25/1.50 —
+  the cfg's own comments confirm the easy/medium/hard mapping), the
+  full 17-body reward multiplier table (Kerbin 1.0 … Eeloo 10.0),
+  the stock 10-state machine, `generate()` (template × prestige ×
+  body multipliers; seeded offer-expiry draw within the template's
+  [expire_min, expire_max]), `WeightBook` (int weights per stock
+  `ContractWeights`, +12/−8/−2/−1 outcome adjustments clamped to
+  [10, 90], `WeightedContractChoice`-style pick), and a seeded
+  xorshift64* (stock `GenerateContract` is seed-driven; no `rand`
+  dependency). 5 new tests → **105/105 green**. Documented scope:
+  the reputation-driven offer-count curve (`GameVariables.
+  GetContractCounts`) waits for the PC-only `GameVariables` code;
+  objective parameters (waypoints, survey ranges) wire into the
+  template extras in a later chunk.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
