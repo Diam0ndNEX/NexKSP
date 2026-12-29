@@ -490,6 +490,18 @@ dev-log entry in this file (status updates below).
   parts (mk1pod/fuelTankSmallFlat/PotatoRoid/Decoupler_1) →
   **95/95 green**. App-side VAB wiring waits for the career-state
   chunk (the app has no TechState resource yet).
+- 2026-12-29 — **M5 chunk 3: career economy state.** `career.rs`:
+  `CareerState` with the stock `GameParameters.CareerParams` defaults
+  (KSPDocsSite + persistent.sfs samples verified: StartingFunds
+  25 000, StartingReputation 0, all multipliers 1, TechTreeUrl =
+  our TechTree.cfg path). `earn_funds`/`spend_funds` (gain/loss
+  multipliers, zero floor, refusal on insufficient funds),
+  `change_reputation` (separate gain/loss multipliers, clamped
+  ±1000 per the wiki). 3 new tests → **98/98 green**. Documented
+  scope: SFS persistence follows when the stock persistent.sfs
+  career keys are verified (PC/online); recovery payouts wait for
+  the M6 distance model (stock refund scales with distance from the
+  recovery site: pad/runway 100%, KSC 98%, else distance-based).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
