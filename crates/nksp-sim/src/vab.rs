@@ -166,7 +166,11 @@ pub fn build_vessel(vessel_name: &str, specs: &[VabPartSpec]) -> Result<Vessel, 
         let (length, radius, cd, area) = dimensions_for(cp);
         let def = PartDef {
             // KSP's display title; fall back to the internal name.
-            name: if cp.title.is_empty() { cp.name } else { cp.title },
+            name: if cp.title.is_empty() {
+                cp.name
+            } else {
+                cp.title
+            },
             mass_dry_kg: cp.mass_kg,
             fuel_kg: cp.fuel_kg,
             length_m: length,
@@ -234,8 +238,7 @@ pub fn summarize(specs: &[VabPartSpec], vessel: &Vessel) -> BuildSummary {
         .iter()
         .filter_map(|s| {
             catalog::by_name(s.name).and_then(|cp| {
-                (s.stage >= 0 && (cp.engine.is_some() || cp.is_decoupler))
-                    .then_some(s.stage)
+                (s.stage >= 0 && (cp.engine.is_some() || cp.is_decoupler)).then_some(s.stage)
             })
         })
         .collect();
@@ -274,21 +277,21 @@ mod tests {
     fn e5_specs() -> Vec<VabPartSpec> {
         let s = |name, stage| VabPartSpec { name, stage };
         vec![
-            s("mk1pod_v2", PASSIVE),          // top
+            s("mk1pod_v2", PASSIVE), // top
             s("parachuteSingle", PASSIVE),
-            s("Size3SmallTank", PASSIVE),     // Cheetah stage tank
-            s("LiquidEngineLV-T91", 0),       // Cheetah: press 4
-            s("Decoupler_1p5", 0),            // decoupler_3: press 4
-            s("Size3MediumTank", PASSIVE),    // Wolfhound stage tank
-            s("LiquidEngineRE-J10", 1),       // Wolfhound: press 3
-            s("Decoupler_1p5", 1),            // decoupler_2: press 3
-            s("Size3LargeTank", PASSIVE),     // tank_2
-            s("LiquidEngineRE-J10", 2),       // cluster Wolfhound A: press 2
-            s("LiquidEngineRE-J10", 2),       // cluster Wolfhound B: press 2
-            s("Decoupler_1p5", 2),            // decoupler_1: press 2
-            s("Size3LargeTank", PASSIVE),     // tank_1
+            s("Size3SmallTank", PASSIVE),  // Cheetah stage tank
+            s("LiquidEngineLV-T91", 0),    // Cheetah: press 4
+            s("Decoupler_1p5", 0),         // decoupler_3: press 4
+            s("Size3MediumTank", PASSIVE), // Wolfhound stage tank
+            s("LiquidEngineRE-J10", 1),    // Wolfhound: press 3
+            s("Decoupler_1p5", 1),         // decoupler_2: press 3
+            s("Size3LargeTank", PASSIVE),  // tank_2
+            s("LiquidEngineRE-J10", 2),    // cluster Wolfhound A: press 2
+            s("LiquidEngineRE-J10", 2),    // cluster Wolfhound B: press 2
+            s("Decoupler_1p5", 2),         // decoupler_1: press 2
+            s("Size3LargeTank", PASSIVE),  // tank_1
             s("tailfin", PASSIVE),
-            s("liquidEngineMainsail_v2", 3),  // Mainsail: press 1
+            s("liquidEngineMainsail_v2", 3), // Mainsail: press 1
         ]
     }
 
@@ -329,7 +332,12 @@ mod tests {
                 .map(|e| e.thrust_n)
                 .sum::<f64>()
         };
-        assert!((mass(&v) - mass(&t)).abs() < 1e-9, "{} vs {}", mass(&v), mass(&t));
+        assert!(
+            (mass(&v) - mass(&t)).abs() < 1e-9,
+            "{} vs {}",
+            mass(&v),
+            mass(&t)
+        );
         assert!((fuel(&v) - fuel(&t)).abs() < 1e-9);
         assert!((thrust(&v) - thrust(&t)).abs() < 1e-9);
         assert_eq!(fuel(&v), 39_600.0); // 2x14400 + 7200 + 3600
@@ -390,7 +398,15 @@ mod tests {
             .map(|s| catalog::by_name(s.name).unwrap().cost)
             .sum();
         assert!((sum.total_cost - expected_cost).abs() < 1e-9);
-        assert!((sum.total_mass_kg - v.parts.iter().map(|p| p.def.mass_dry_kg + p.fuel_kg).sum::<f64>()).abs() < 1e-9);
+        assert!(
+            (sum.total_mass_kg
+                - v.parts
+                    .iter()
+                    .map(|p| p.def.mass_dry_kg + p.fuel_kg)
+                    .sum::<f64>())
+            .abs()
+                < 1e-9
+        );
         // E5 lifts off with TWR well above 1.
         assert!(sum.liftoff_twr > 1.2, "twr = {}", sum.liftoff_twr);
     }
@@ -399,20 +415,36 @@ mod tests {
     fn passive_top_section_never_drops() {
         // No decouplers: nothing separates; every part is passive.
         let specs = vec![
-            VabPartSpec { name: "mk1pod_v2", stage: PASSIVE },
-            VabPartSpec { name: "parachuteSingle", stage: PASSIVE },
-            VabPartSpec { name: "Size3SmallTank", stage: PASSIVE },
+            VabPartSpec {
+                name: "mk1pod_v2",
+                stage: PASSIVE,
+            },
+            VabPartSpec {
+                name: "parachuteSingle",
+                stage: PASSIVE,
+            },
+            VabPartSpec {
+                name: "Size3SmallTank",
+                stage: PASSIVE,
+            },
         ];
         let v = build_vessel("Nex-SOLID", &specs).unwrap();
         assert_eq!(v.parts.len(), 3);
-        assert!(v.parts.iter().all(|p| p.burn_stage.is_none() && p.drop_stage.is_none()));
+        assert!(
+            v.parts
+                .iter()
+                .all(|p| p.burn_stage.is_none() && p.drop_stage.is_none())
+        );
         // The small tank carries its fuel full.
         assert!(v.parts.iter().any(|p| p.fuel_kg == 3600.0));
     }
 
     #[test]
     fn unknown_part_is_an_error() {
-        let specs = vec![VabPartSpec { name: "notAPart", stage: PASSIVE }];
+        let specs = vec![VabPartSpec {
+            name: "notAPart",
+            stage: PASSIVE,
+        }];
         let err = build_vessel("Nex-BAD", &specs).unwrap_err();
         assert!(err.to_string().contains("notAPart"), "{err}");
     }
@@ -423,13 +455,30 @@ mod tests {
         // (fires second -> internal 2). A gap (no stage 3/4) must not
         // shift the numbering: only DISTINCT stages create presses.
         let specs = vec![
-            VabPartSpec { name: "mk1pod_v2", stage: PASSIVE },
-            VabPartSpec { name: "LiquidEngineLV-T91", stage: 2 },
-            VabPartSpec { name: "liquidEngineMainsail_v2", stage: 5 },
+            VabPartSpec {
+                name: "mk1pod_v2",
+                stage: PASSIVE,
+            },
+            VabPartSpec {
+                name: "LiquidEngineLV-T91",
+                stage: 2,
+            },
+            VabPartSpec {
+                name: "liquidEngineMainsail_v2",
+                stage: 5,
+            },
         ];
         let v = build_vessel("Nex-GAP", &specs).unwrap();
-        let mainsail = v.parts.iter().find(|p| p.def.name.contains("Mainsail")).unwrap();
-        let cheetah = v.parts.iter().find(|p| p.def.name.contains("Cheetah")).unwrap();
+        let mainsail = v
+            .parts
+            .iter()
+            .find(|p| p.def.name.contains("Mainsail"))
+            .unwrap();
+        let cheetah = v
+            .parts
+            .iter()
+            .find(|p| p.def.name.contains("Cheetah"))
+            .unwrap();
         assert_eq!(mainsail.burn_stage, Some(1)); // KSP 5 = first press
         assert_eq!(cheetah.burn_stage, Some(2)); // KSP 2 = second press
     }

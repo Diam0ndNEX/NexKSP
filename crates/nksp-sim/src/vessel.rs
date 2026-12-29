@@ -74,6 +74,9 @@ pub struct Part {
     /// arm at runtime when their stage activates below the deploy
     /// altitude (`parachutes::step_parachutes`).
     pub chute_state: Option<crate::parachutes::ChuteState>,
+    /// Stock leg/gear deployment state; `None` for non-wheel-family
+    /// parts (`landing::step_legs` advances the transients).
+    pub leg_state: Option<crate::landing::LegState>,
 }
 
 impl Part {
@@ -97,9 +100,18 @@ pub struct Vessel {
     /// Current throttle command, 0..=1.
     pub throttle: f64,
     /// Ambient air density / sea-level density (1.0 = sea level, 0.0 =
-    /// vacuum or airless body). Set each tick by `flight::step`; drives the
-    /// SL↔vacuum Isp interpolation in `consume_fuel`.
+    /// vacuum or airless body). Set each tick by `flight::step`; drives
+    /// the SL↔vacuum Isp interpolation in `consume_fuel`.
     pub atm_ratio: f64,
+    /// KSP `landed`: the vessel rests on the surface (M4 landing chunk;
+    /// liftoff when engine thrust exceeds local weight).
+    pub landed: bool,
+    /// KSP `splashed`: the vessel rests in water (recovery is a future
+    /// M4 chunk).
+    pub splashed: bool,
+    /// The vessel was destroyed by an impact explosion (per-part
+    /// heating destruction does not set this).
+    pub destroyed: bool,
 }
 
 impl Vessel {
@@ -111,6 +123,9 @@ impl Vessel {
             next_stage: 1,
             throttle: 1.0,
             atm_ratio: 1.0,
+            landed: false,
+            splashed: false,
+            destroyed: false,
         }
     }
 
@@ -288,8 +303,17 @@ pub fn part(def: PartDef, drop_stage: Option<u32>, burn_stage: Option<u32>) -> P
     // Heat shields carry ablator: half the dry mass (documented
     // approximation — the real ablator fraction lives in the decompiled
     // Part code / material configs, which are PC-only).
-    let shield_mass_kg = if is_shield { def.mass_dry_kg * 0.5 } else { 0.0 };
+    let shield_mass_kg = if is_shield {
+        def.mass_dry_kg * 0.5
+    } else {
+        0.0
+    };
     let chute_state = None; // chutes arm at runtime (parachutes::step_parachutes)
+    let leg_state = if crate::gear::by_name(&def.name).is_some() {
+        Some(crate::landing::LegState::Retracted)
+    } else {
+        None
+    };
     Part {
         def,
         fuel_kg,
@@ -300,6 +324,7 @@ pub fn part(def: PartDef, drop_stage: Option<u32>, burn_stage: Option<u32>) -> P
         damage: 0.0,
         shield_mass_kg,
         chute_state,
+        leg_state,
     }
 }
 
@@ -329,7 +354,12 @@ fn engine_part(
 
 /// Tank PartDef from generated stock stats. Geometry is approximate;
 /// radius drives the drag cross-section (Size3 tanks are 3.75 m class).
-fn tank_part(name: &'static str, s: part_stats::TankStats, length_m: f64, radius_m: f64) -> PartDef {
+fn tank_part(
+    name: &'static str,
+    s: part_stats::TankStats,
+    length_m: f64,
+    radius_m: f64,
+) -> PartDef {
     PartDef {
         name,
         mass_dry_kg: s.dry_mass_t * 1000.0,
@@ -389,7 +419,12 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         drag_cd: 1.0,
         drag_area_m2: 2.0,
     };
-    let tank_1 = tank_part("Kerbodyne S3-14400 Fuel Tank", part_stats::S3_14400, 6.0, 1.875);
+    let tank_1 = tank_part(
+        "Kerbodyne S3-14400 Fuel Tank",
+        part_stats::S3_14400,
+        6.0,
+        1.875,
+    );
     let decoupler_1 = PartDef {
         name: "TD-18 Decoupler",
         mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
@@ -416,7 +451,12 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         drag_cd: 0.8,
         drag_area_m2: std::f64::consts::PI * 0.55 * 0.55,
     };
-    let tank_2 = tank_part("Kerbodyne S3-14400 Fuel Tank (2)", part_stats::S3_14400, 6.0, 1.875);
+    let tank_2 = tank_part(
+        "Kerbodyne S3-14400 Fuel Tank (2)",
+        part_stats::S3_14400,
+        6.0,
+        1.875,
+    );
     let decoupler_2 = PartDef {
         name: "TD-18 Decoupler",
         mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
@@ -429,7 +469,12 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
     };
     // Stage 3: ascent orbital stage. Dropped at stage 4.
     let engine_3 = engine_part("RE-J10 \"Wolfhound\"", part_stats::WOLFHOUND, 1.6, 0.55);
-    let tank_3 = tank_part("Kerbodyne S3-7200 Fuel Tank", part_stats::S3_7200, 3.0, 1.875);
+    let tank_3 = tank_part(
+        "Kerbodyne S3-7200 Fuel Tank",
+        part_stats::S3_7200,
+        3.0,
+        1.875,
+    );
     let decoupler_3 = PartDef {
         name: "TD-18 Decoupler",
         mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
@@ -444,7 +489,12 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
     // (Cheetah + S3-3600) so the ~0.6 km/s apoapsis round-out keeps a
     // ~3.5x margin even after the real-atmosphere ascent penalty.
     let engine_4 = engine_part("LV-T91 \"Cheetah\"", part_stats::CHEETAH, 1.2, 0.45);
-    let tank_4 = tank_part("Kerbodyne S3-3600 Fuel Tank", part_stats::S3_3600, 3.0, 1.125);
+    let tank_4 = tank_part(
+        "Kerbodyne S3-3600 Fuel Tank",
+        part_stats::S3_3600,
+        3.0,
+        1.125,
+    );
     let pod = PartDef {
         name: "Mk1 Command Pod",
         mass_dry_kg: part_stats::MK1_POD.dry_mass_t * 1000.0,

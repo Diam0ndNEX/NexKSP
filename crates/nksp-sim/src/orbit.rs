@@ -181,11 +181,13 @@ pub fn propagate(el: &Elements, mu: f64, t_s: f64) -> StateVec {
 /// argp/lan arbitrary (0); equatorial i ~ 0 leaves lan arbitrary (0).
 pub fn elements_from_state(pos: [f64; 3], vel: [f64; 3], mu: f64) -> Elements {
     let dot = |a: &[f64; 3], b: &[f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    let cross = |a: &[f64; 3], b: &[f64; 3]| [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ];
+    let cross = |a: &[f64; 3], b: &[f64; 3]| {
+        [
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0],
+        ]
+    };
     let norm = |v: &[f64; 3]| dot(v, v).sqrt();
 
     let r = norm(&pos);
@@ -219,9 +221,7 @@ pub fn elements_from_state(pos: [f64; 3], vel: [f64; 3], mu: f64) -> Elements {
     // Argument of periapsis.
     let argp_rad = if e > 1e-9 {
         if n_norm > 1e-9 {
-            let mut w = (dot(&n_vec, &e_vec) / (n_norm * e))
-                .clamp(-1.0, 1.0)
-                .acos();
+            let mut w = (dot(&n_vec, &e_vec) / (n_norm * e)).clamp(-1.0, 1.0).acos();
             if e_vec[2] < 0.0 {
                 w = TWO_PI - w;
             }
@@ -295,8 +295,7 @@ mod tests {
         let e = 0.6;
         for m in [-2.5, -0.3, 0.7, 2.9] {
             let big_e = solve_kepler(m, e);
-            let residual =
-                big_e - e * big_e.sin() - m.rem_euclid(TWO_PI);
+            let residual = big_e - e * big_e.sin() - m.rem_euclid(TWO_PI);
             assert!(
                 residual.abs() < 1e-9 || (residual.abs() - TWO_PI).abs() < 1e-9,
                 "m={m} residual={residual}"
@@ -312,10 +311,7 @@ mod tests {
         let s1 = propagate(&el, kerbin::MU, t_period);
         for i in 0..3 {
             assert!((s0.pos[i] - s1.pos[i]).abs() < 1.0, "pos[{i}] drifted");
-            assert!(
-                (s0.vel[i] - s1.vel[i]).abs() < 1e-3,
-                "vel[{i}] drifted"
-            );
+            assert!((s0.vel[i] - s1.vel[i]).abs() < 1e-3, "vel[{i}] drifted");
         }
     }
 
@@ -349,8 +345,14 @@ mod tests {
         el2.epoch_s = 5_000.0; // recovered m0 is referenced to this state
         let state2 = propagate(&el2, kerbin::MU, 5_000.0);
         if std::env::var("NKSP_DEBUG").is_ok() {
-            println!("orig  lan={} argp={} m0={}", el.lan_rad, el.argp_rad, el.m0_rad);
-            println!("recov lan={} argp={} m0={}", recovered.lan_rad, recovered.argp_rad, recovered.m0_rad);
+            println!(
+                "orig  lan={} argp={} m0={}",
+                el.lan_rad, el.argp_rad, el.m0_rad
+            );
+            println!(
+                "recov lan={} argp={} m0={}",
+                recovered.lan_rad, recovered.argp_rad, recovered.m0_rad
+            );
             println!("state  {:?} {:?}", state.pos, state.vel);
             println!("state2 {:?} {:?}", state2.pos, state2.vel);
         }

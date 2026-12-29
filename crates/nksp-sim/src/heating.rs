@@ -97,13 +97,11 @@ pub fn step_thermal(
         if shielded {
             let t_clamp = max_t * ABLATION_TEMP_FRAC;
             // Can radiation at the clamp temperature shed the convective flux?
-            let q_rad_clamp =
-                eps * STEFAN_BOLTZMANN * (t_clamp.powi(4) - t_amb_k.powi(4));
+            let q_rad_clamp = eps * STEFAN_BOLTZMANN * (t_clamp.powi(4) - t_amb_k.powi(4));
             if q_conv > q_rad_clamp && t >= t_clamp - 1.0 {
                 // Pinned at the clamp: the excess flux ablates shield mass.
                 let excess = q_conv - q_rad_clamp;
-                let dm =
-                    (ABLATION_RATE * excess * 1.0e-6 * dt).min(p.shield_mass_kg);
+                let dm = (ABLATION_RATE * excess * 1.0e-6 * dt).min(p.shield_mass_kg);
                 p.shield_mass_kg -= dm;
                 rep.ablated_kg += dm;
                 p.temperature_k = t_clamp;
@@ -167,7 +165,10 @@ mod tests {
         }
         let t = parts[0].temperature_k;
         let err = (t - t_eq).abs() / t_eq;
-        assert!(err < 0.01, "T = {t:.1} K, equilibrium {t_eq:.1} K (err {err:.3})");
+        assert!(
+            err < 0.01,
+            "T = {t:.1} K, equilibrium {t_eq:.1} K (err {err:.3})"
+        );
         // ...and the equilibrium must sit below the default maxTemp, i.e. no damage.
         assert!(parts[0].damage == 0.0, "unexpected damage at equilibrium");
     }
@@ -184,7 +185,10 @@ mod tests {
         let dta = a[0].temperature_k - AMBIENT_K;
         let dtb = b[0].temperature_k - AMBIENT_K;
         let ratio = dtb / dta;
-        assert!((ratio - 8.0).abs() < 0.01, "dT ratio = {ratio:.4}, expected 8");
+        assert!(
+            (ratio - 8.0).abs() < 0.01,
+            "dT ratio = {ratio:.4}, expected 8"
+        );
     }
 
     /// Re-entry at 20 km (ρ ≈ 0.1, v ≈ 1700 m/s): an unshielded part burns
@@ -211,7 +215,10 @@ mod tests {
         // Shielded: HeatShield1 (real cfg maxTemp/emissivity from thermal.rs).
         let th = thermal::by_name("HeatShield1").expect("HeatShield1 in table");
         let mut shielded = vec![test_part("HeatShield1", 500.0)];
-        assert!(shielded[0].shield_mass_kg > 0.0, "shield initialised with ablator");
+        assert!(
+            shielded[0].shield_mass_kg > 0.0,
+            "shield initialised with ablator"
+        );
         let mut any_ablation = false;
         for _ in 0..3000 {
             let rep = step_thermal(&mut shielded, rho, v, t_amb, 0.02);

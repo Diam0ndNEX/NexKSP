@@ -19,7 +19,7 @@ mod vab_ui;
 use bevy::prelude::*;
 use nksp_sim::bodies::KERBIN;
 use nksp_sim::flight::{self, ControlInput, VesselState};
-use nksp_sim::vessel::{template_rocket, Vessel};
+use nksp_sim::vessel::{Vessel, template_rocket};
 use vab_ui::{GameMode, VabState};
 
 const DT: f64 = flight::DT;
@@ -67,9 +67,9 @@ struct HudTexts {
 /// Sim state -> render position (the only f64->f32 crossing).
 fn render_pos(s: &VesselState) -> Vec3 {
     Vec3::new(
-        s.pos[1] as f32, // downrange -> X
+        s.pos[1] as f32,                                // downrange -> X
         (s.pos[0] - nksp_sim::kerbin::RADIUS_M) as f32, // altitude -> Y
-        s.pos[2] as f32, // crossrange -> Z
+        s.pos[2] as f32,                                // crossrange -> Z
     )
 }
 
@@ -106,9 +106,7 @@ fn main() {
         .run();
 }
 
-fn setup(
-    mut commands: Commands,
-) {
+fn setup(mut commands: Commands) {
     commands.insert_resource(ClearColor(Srgba::hex("#87b5e5").unwrap().into()));
     vab_ui::setup_vab(&mut commands);
 }
@@ -169,18 +167,14 @@ fn setup_flight(
         )
     };
     let hud = |top: f32| {
-        (
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(16.0),
-                top: px(top),
-                ..default()
-            },
-        )
+        (Node {
+            position_type: PositionType::Absolute,
+            left: px(16.0),
+            top: px(top),
+            ..default()
+        },)
     };
-    let altitude = commands
-        .spawn((mk("Altitude: 0 m"), hud(16.0)))
-        .id();
+    let altitude = commands.spawn((mk("Altitude: 0 m"), hud(16.0))).id();
     let speed = commands.spawn((mk("Speed: 0 m/s"), hud(40.0))).id();
     let mass = commands.spawn((mk("Mass: 0 t"), hud(64.0))).id();
     let fuel = commands.spawn((mk("Fuel: 0 t"), hud(88.0))).id();
@@ -401,7 +395,9 @@ fn update_hud(
     mode: Res<GameMode>,
     mut q: Query<&mut Text>,
 ) {
-    let Some(hud) = hud else { return; };
+    let Some(hud) = hud else {
+        return;
+    };
     if *mode != GameMode::Flight {
         return;
     }

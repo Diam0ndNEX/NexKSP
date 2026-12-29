@@ -150,10 +150,7 @@ impl RailsFlight {
         self.t += flight::DT;
         // An engine burn takes the vessel off rails (KSP-like): thrust
         // demands integration; analytic propagation cannot express it.
-        if self.mode == FlightMode::Rails
-            && self.vessel.has_thrust()
-            && input.throttle > 0.0
-        {
+        if self.mode == FlightMode::Rails && self.vessel.has_thrust() && input.throttle > 0.0 {
             self.mode = FlightMode::Physics;
         }
         match self.mode {
@@ -176,7 +173,12 @@ impl RailsFlight {
     /// skipped — safe only while the orbit stays clear of both. In physics
     /// mode this ticks through at DT.
     pub fn jump_to(&mut self, t_target: f64) {
-        assert!(t_target >= self.t, "jump backwards: {} -> {}", self.t, t_target);
+        assert!(
+            t_target >= self.t,
+            "jump backwards: {} -> {}",
+            self.t,
+            t_target
+        );
         if self.mode == FlightMode::Rails {
             self.t = t_target;
             let st = orbit::propagate(&self.elements, self.dominant.mu, self.t);
@@ -208,8 +210,7 @@ impl RailsFlight {
         if self.vessel.thrusting() {
             return;
         }
-        let el =
-            orbit::elements_from_state(self.state.pos, self.state.vel, self.dominant.mu);
+        let el = orbit::elements_from_state(self.state.pos, self.state.vel, self.dominant.mu);
         if el.e >= 1.0 - 1e-9 || el.a_m <= 0.0 {
             return; // unbound: stay on physics (hyperbolic rails later)
         }
@@ -264,8 +265,7 @@ impl RailsFlight {
         }
 
         // Exit the dominant moon's SOI -> back to Kerbin.
-        if self.dominant.orbit_a_m > 0.0 && dist3(self.state.pos, [0.0; 3]) > self.dominant.soi_m
-        {
+        if self.dominant.orbit_a_m > 0.0 && dist3(self.state.pos, [0.0; 3]) > self.dominant.soi_m {
             self.switch_dominant(
                 &KERBIN,
                 [
@@ -335,7 +335,11 @@ mod tests {
         assert_eq!(f.mode, FlightMode::Rails);
         assert_eq!(f.dominant.name, "Kerbin");
         // Altitude stable (circular, no drag on rails).
-        assert!((f.altitude_m() - 100_000.0).abs() < 1.0, "alt = {}", f.altitude_m());
+        assert!(
+            (f.altitude_m() - 100_000.0).abs() < 1.0,
+            "alt = {}",
+            f.altitude_m()
+        );
     }
 
     #[test]
@@ -417,9 +421,7 @@ mod tests {
         assert!(cap_d < MUN.soi_m, "capture dist {cap_d}");
         // Hyperbolic excess at Mun is modest (sub-km/s).
         assert!(cap_v < 1_500.0, "v_rel = {cap_v}");
-        eprintln!(
-            "Mun capture: t = {cap_t:.0} s, dist = {cap_d:.0} m, v_rel = {cap_v:.1} m/s"
-        );
+        eprintln!("Mun capture: t = {cap_t:.0} s, dist = {cap_d:.0} m, v_rel = {cap_v:.1} m/s");
     }
 
     /// Fuel of the (still attached) part named `name`, 0 if dropped.
@@ -457,8 +459,7 @@ mod tests {
             let el = orbit::elements_from_state(s.pos, s.vel, KERBIN.mu);
             let apo_alt = orbit::apoapsis_alt_m(&el, &KERBIN);
             let peri_alt = orbit::periapsis_alt_m(&el, &KERBIN);
-            let radial_vel =
-                s.vel[0] * s.pos[0] + s.vel[1] * s.pos[1] + s.vel[2] * s.pos[2];
+            let radial_vel = s.vel[0] * s.pos[0] + s.vel[1] * s.pos[1] + s.vel[2] * s.pos[2];
             let fuel = f.vessel.total_fuel();
             let vel = s.vel; // Copy before the mutable tick borrow
 
@@ -483,8 +484,7 @@ mod tests {
                 );
                 f.vessel.fire_stage(); // drop stage 2, light the orbital Wolfhound
             }
-            if fuel_of(&f.vessel, "Kerbodyne S3-7200 Fuel Tank") <= 50.0
-                && f.vessel.next_stage == 4
+            if fuel_of(&f.vessel, "Kerbodyne S3-7200 Fuel Tank") <= 50.0 && f.vessel.next_stage == 4
             {
                 eprintln!(
                     "[diag] t={t:.1} STAGE4 alt={alt:.0} v={:.0} apo={apo_alt:.0} peri={peri_alt:.0}",
@@ -550,10 +550,8 @@ mod tests {
                     // running away — measured: the 3 km window was missed
                     // by 500 m at one 0.2 s sample, apo then ran to 347 km
                     // while peri stalled at 100 km.)
-                    let r = (s.pos[0] * s.pos[0]
-                        + s.pos[1] * s.pos[1]
-                        + s.pos[2] * s.pos[2])
-                        .sqrt();
+                    let r =
+                        (s.pos[0] * s.pos[0] + s.pos[1] * s.pos[1] + s.pos[2] * s.pos[2]).sqrt();
                     let v_circ = (KERBIN.mu / r).sqrt();
                     if norm3(vel) >= v_circ {
                         eprintln!(
@@ -632,7 +630,11 @@ mod tests {
             let t_chk = f.t + plan.transfer_time_s;
             let st = orbit::propagate(&f.elements, KERBIN.mu, t_chk);
             let mun = orbit::propagate(&orbit::moon_elements(&MUN), KERBIN.mu, t_chk);
-            let d = [st.pos[0] - mun.pos[0], st.pos[1] - mun.pos[1], st.pos[2] - mun.pos[2]];
+            let d = [
+                st.pos[0] - mun.pos[0],
+                st.pos[1] - mun.pos[1],
+                st.pos[2] - mun.pos[2],
+            ];
             eprintln!(
                 "post-burn: a = {:.0}, e = {:.4}, apo = {:.0}, peri = {:.0}, argp = {:.3}; \
                  predicted arrival: vessel r = {:.0} ang = {:.3}, Mun r = {:.0} ang = {:.3}, \

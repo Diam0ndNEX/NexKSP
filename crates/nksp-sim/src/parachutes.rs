@@ -93,12 +93,7 @@ pub fn chute_cda(spec: &ChuteSpec, state: ChuteState) -> f64 {
 /// `pressure_atm`: local static pressure, atm. `altitude_m`: altitude above
 /// the surface, m. `speed`: airspeed, m/s. Part temperatures (thermal cut)
 /// are read from the parts themselves (`heating.rs` keeps them current).
-pub fn step_parachutes(
-    v: &mut Vessel,
-    pressure_atm: f64,
-    altitude_m: f64,
-    speed: f64,
-) -> usize {
+pub fn step_parachutes(v: &mut Vessel, pressure_atm: f64, altitude_m: f64, speed: f64) -> usize {
     let mut changes = 0;
     for p in v.parts.iter_mut() {
         let Some(spec) = thermal::chute_by_name(&p.def.name) else {
@@ -193,7 +188,7 @@ pub fn deploy_all(v: &mut Vessel) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vessel::{part, PartDef};
+    use crate::vessel::{PartDef, part};
 
     fn chute_part() -> crate::vessel::Part {
         part(

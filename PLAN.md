@@ -364,6 +364,43 @@ dev-log entry in this file (status updates below).
   Templates keep their chutes unstage-tagged (`preferredStage
   PARACHUTESTAGE` analogue: they arm only when the player stages to
   them). 6 chute tests updated/extended.
+- 2026-12-29 — atmosphere curve keys eyeballed (closes the carried
+  "tail 14 pressure keys never checked" item): all 21 pressure keys
+  strictly decreasing 101.325 → 0 kPa with smooth exponential decay
+  (sea-level scale height ~6.7–8.5 km, consistent with N₂/O₂ at 288 K)
+  and widening key spacing; temperature curve Earth-like (288.15 K SL →
+  216.65 K tropopause at 8.8 km → 270.65 K stratopause region →
+  186.95 K mesopause at 68.8 km). `t_sl_k` 287 vs the curve's 288.15 K
+  first key is expected: 287 feeds the analytic lapse-rate branch
+  (287/70000, asserted in tests) which Kerbin never takes. No anomalies;
+  the embedded monotonicity/keyframe-exact tests already guard both
+  curves.
+- 2026-12-29 — **M4 chunk 2: landing (sim side).** Machine-generated
+  `tools/gen_gear.py` → `gear.rs`: every stock part with a
+  `ModuleWheelBase` (14 parts — LT-1/2/5 legs, 6 wheel families, 5
+  rover wheels) with wheelType, ModuleWheelDamage impact/stress
+  tolerances, ModuleWheelSuspension maxLoad/springRatio/damperRatio and
+  the part-level `crashTolerance` read from the raw cfgs (the recorded
+  `path` is repo-root-relative — generator bug fixed before emitting;
+  note stock file names ≠ internal part names: `GearMedium.cfg`
+  declares `GearSmall`). New `landing.rs`: `LegState` machine
+  (`toggle_legs`/`step_legs`, 1 s transients — documented
+  approximation, clips are PC-only art), `resolve_touchdown`
+  (deployed legs absorb impacts up to a documented 20 m/s tunable;
+  otherwise the strictest attached part's `crashTolerance` governs,
+  default 8 m/s when the cfg omits it — stock values cluster 6–15);
+  `alt < 0` → Splashdown — **unreachable on the bare sphere until the
+  M6 terrain/ocean mask exists** (branch unit-tested, documented).
+  Wiring: `Part.leg_state` (gear-family parts start Retracted),
+  `Vessel.{landed,splashed,destroyed}`; `flight::step` resolves contact
+  in the ground-constraint block at the inward radial speed (before the
+  constraint cancels it), landed vessels rest and lift off when engine
+  thrust exceeds local weight; `save.rs` round-trips the flags +
+  `legState` (NEXPART extension). 11 new tests (6 landing + 4 gear
+  embedded + 1 save round-trip) → **75/75 green**. Also: one-off
+  `cargo fmt` across the tree (the repo was never formatted; the
+  landing commit carries it). Remaining M4: science collection, vessel
+  recovery, app-side chute/leg indicators.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

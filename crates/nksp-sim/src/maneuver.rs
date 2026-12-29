@@ -106,11 +106,13 @@ pub fn next_departure_time(
 /// center. The three form a right-handed orthonormal triad.
 pub fn velocity_frame(pos: [f64; 3], vel: [f64; 3]) -> ([f64; 3], [f64; 3], [f64; 3]) {
     let dot = |a: &[f64; 3], b: &[f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    let cross = |a: &[f64; 3], b: &[f64; 3]| [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ];
+    let cross = |a: &[f64; 3], b: &[f64; 3]| {
+        [
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0],
+        ]
+    };
     let norm = |v: &[f64; 3]| dot(v, v).sqrt();
     let v_n = norm(&vel);
     let prograde = [vel[0] / v_n, vel[1] / v_n, vel[2] / v_n];
@@ -252,7 +254,11 @@ mod tests {
         );
         // Arrival speed relative to Mun is small (that gap is the insertion
         // burn, dv2).
-        let dv = [st.vel[0] - mun.vel[0], st.vel[1] - mun.vel[1], st.vel[2] - mun.vel[2]];
+        let dv = [
+            st.vel[0] - mun.vel[0],
+            st.vel[1] - mun.vel[1],
+            st.vel[2] - mun.vel[2],
+        ];
         let v_rel = (dv[0] * dv[0] + dv[1] * dv[1] + dv[2] * dv[2]).sqrt();
         assert!(v_rel < 500.0, "v_rel = {v_rel}");
     }

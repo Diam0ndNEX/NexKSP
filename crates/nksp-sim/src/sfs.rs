@@ -142,11 +142,7 @@ pub fn find_node<'a>(node: &'a ConfigNode, name: &str) -> Option<&'a ConfigNode>
 
 /// KSP boolean literal.
 pub fn fmt_bool(b: bool) -> &'static str {
-    if b {
-        "True"
-    } else {
-        "False"
-    }
+    if b { "True" } else { "False" }
 }
 
 /// KSP's "G9" f32 formatting: 9 significant digits, `0` for zero, decimal
@@ -235,11 +231,7 @@ pub fn parse(text: &str) -> Result<Vec<ConfigNode>, SfsError> {
                 // Collect into an implicit anonymous root (KSP's model).
                 stack.push(ConfigNode::new(""));
             }
-            stack
-                .last_mut()
-                .unwrap()
-                .values
-                .push((key, val));
+            stack.last_mut().unwrap().values.push((key, val));
         } else {
             pending_name = Some(line);
         }
@@ -329,10 +321,7 @@ mod tests {
         assert_eq!(root.get("type"), Some("SPH"));
         let parts = root.nodes_named("PART");
         assert!(!parts.is_empty());
-        assert_eq!(
-            parts[0].get("part"),
-            Some("probeCoreSphere.v2_4294225728")
-        );
+        assert_eq!(parts[0].get("part"), Some("probeCoreSphere.v2_4294225728"));
         assert!(parts[0].node("MODULE").is_some());
         assert!(parts.iter().all(|p| p.get("pos").is_some()));
     }

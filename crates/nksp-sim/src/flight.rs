@@ -115,11 +115,28 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
     if m <= 0.0 {
         return;
     }
+    // --- M4 landing: a landed/splashdown/destroyed vessel rests. Legs
+    // keep animating; a landed vessel lifts off when its engines
+    // out-thrust local weight (KSP behaviour); splashdown vessels rest
+    // until recovered (future M4 chunk). Destroyed vessels stay gone.
+    if v.landed || v.splashed || v.destroyed {
+        crate::landing::step_legs(v, DT);
+        if v.landed {
+            let weight = m * body.mu / (r_len * r_len);
+            if v.thrust_n() * v.throttle <= weight {
+                return;
+            }
+            v.landed = false; // liftoff
+        } else {
+            return;
+        }
+    }
     let com = v.com_y();
     let cop = v.cop_y();
     // --- M4 parachutes: advance the deployment state machine before drag
     // is summed (deployed chutes override their part's drag in `cda()`).
     crate::parachutes::step_parachutes(v, v.atm_ratio, alt, norm3(s.vel));
+    crate::landing::step_legs(v, DT);
     let cda = v.cda();
     let inertia = v.inertia_pitch();
     if inertia <= 0.0 {
@@ -141,7 +158,11 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
     if rho > 0.0 && v_len > 1e-6 {
         let drag_mag = 0.5 * rho * v_len * v_len * cda;
         let v_hat = [s.vel[0] / v_len, s.vel[1] / v_len, s.vel[2] / v_len];
-        let f_drag = [-drag_mag * v_hat[0], -drag_mag * v_hat[1], -drag_mag * v_hat[2]];
+        let f_drag = [
+            -drag_mag * v_hat[0],
+            -drag_mag * v_hat[1],
+            -drag_mag * v_hat[2],
+        ];
         force[0] += f_drag[0];
         force[1] += f_drag[1];
         force[2] += f_drag[2];
@@ -173,8 +194,9 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
             let t = inertia * (SAS_KP * (target - s.pitch) - SAS_KD * s.pitch_rate);
             t.clamp(-CONTROL_TORQUE_MAX, CONTROL_TORQUE_MAX)
         }
-        None => (input.pitch_cmd * CONTROL_TORQUE_MAX)
-            .clamp(-CONTROL_TORQUE_MAX, CONTROL_TORQUE_MAX),
+        None => {
+            (input.pitch_cmd * CONTROL_TORQUE_MAX).clamp(-CONTROL_TORQUE_MAX, CONTROL_TORQUE_MAX)
+        }
     };
     torque += tau_ctrl;
 
@@ -210,6 +232,19 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
         ];
         // Cancel inward radial velocity, apply tangential pad friction.
         let vr = dot3(s.vel, uh);
+        // M4 landing: resolve contact at the impact speed (the inward
+        // radial velocity) before the constraint cancels it. Ocean
+        // detection (alt < 0 → Splashdown) needs the M6 terrain/ocean
+        // mask — on the bare sphere every contact resolves as
+        // Landed/Exploded (landing.rs documents this).
+        if !(v.landed || v.splashed || v.destroyed) {
+            let impact = (-vr).max(0.0);
+            match crate::landing::resolve_touchdown(v, 0.0, impact) {
+                crate::landing::Touchdown::Landed => v.landed = true,
+                crate::landing::Touchdown::Splashdown => v.splashed = true,
+                crate::landing::Touchdown::Exploded => v.destroyed = true,
+            }
+        }
         let vr_out = vr.max(0.0);
         let fric = (1.0 - 5.0 * DT).max(0.0);
         for i in 0..3 {
@@ -287,7 +322,11 @@ mod tests {
             let input = ControlInput {
                 throttle: 1.0,
                 pitch_cmd: 0.0,
-                sas_target: Some(if s.altitude_m(&KERBIN) > 10_000.0 { 0.5 } else { 0.0 }),
+                sas_target: Some(if s.altitude_m(&KERBIN) > 10_000.0 {
+                    0.5
+                } else {
+                    0.0
+                }),
             };
             step(&mut v, &mut s, &input, &KERBIN);
             max_alt = max_alt.max(s.altitude_m(&KERBIN));

@@ -18,9 +18,9 @@
 
 use bevy::prelude::*;
 use nksp_sim::catalog::{self, CatalogPart};
-use nksp_sim::vab::{self, VabPartSpec, PASSIVE};
+use nksp_sim::vab::{self, PASSIVE, VabPartSpec};
 
-use super::{setup_flight, Sim};
+use super::{Sim, setup_flight};
 use nksp_sim::flight::VesselState;
 
 /// Rows per page in the parts catalog list.
@@ -265,14 +265,44 @@ pub fn setup_vab(commands: &mut Commands) {
     // Parts catalog panel.
     commands.spawn(panel(16.0, 400.0));
     commands.spawn(label("PARTS CATALOG", 28.0, 26.0, 17.0, Color::WHITE));
-    commands.spawn(button("◀", ActionKind::CategoryPrev, 24.0, 54.0, 36.0, 30.0, BUTTON));
-    let category_label = commands
-        .spawn(label("", 68.0, 58.0, 13.0, STAGE))
-        .id();
-    commands.spawn(button("▶", ActionKind::CategoryNext, 352.0, 54.0, 48.0, 30.0, BUTTON));
+    commands.spawn(button(
+        "◀",
+        ActionKind::CategoryPrev,
+        24.0,
+        54.0,
+        36.0,
+        30.0,
+        BUTTON,
+    ));
+    let category_label = commands.spawn(label("", 68.0, 58.0, 13.0, STAGE)).id();
+    commands.spawn(button(
+        "▶",
+        ActionKind::CategoryNext,
+        352.0,
+        54.0,
+        48.0,
+        30.0,
+        BUTTON,
+    ));
     let page_label = commands.spawn(label("", 150.0, 530.0, 13.0, SUB)).id();
-    commands.spawn(button("◀ page", ActionKind::PagePrev, 24.0, 524.0, 80.0, 30.0, BUTTON));
-    commands.spawn(button("page ▶", ActionKind::PageNext, 312.0, 524.0, 80.0, 30.0, BUTTON));
+    commands.spawn(button(
+        "◀ page",
+        ActionKind::PagePrev,
+        24.0,
+        524.0,
+        80.0,
+        30.0,
+        BUTTON,
+    ));
+    commands.spawn(button(
+        "page ▶",
+        ActionKind::PageNext,
+        312.0,
+        524.0,
+        80.0,
+        30.0,
+        BUTTON,
+    ));
     commands.spawn(label(
         "ADD places the part below everything placed so far\n(root-first, like the KSP VAB). Stage ± on the\nright panel assigns KSP stages.",
         24.0,
@@ -283,13 +313,41 @@ pub fn setup_vab(commands: &mut Commands) {
 
     // Vehicle panel.
     commands.spawn(panel(432.0, 430.0));
-    commands.spawn(label("VEHICLE — placement order (top first)", 444.0, 26.0, 15.0, Color::WHITE));
-    let build_page_label = commands
-        .spawn(label("", 444.0, 616.0, 13.0, SUB))
-        .id();
-    commands.spawn(button("◀ page", ActionKind::BuildPagePrev, 660.0, 610.0, 80.0, 30.0, BUTTON));
-    commands.spawn(button("page ▶", ActionKind::BuildPageNext, 756.0, 610.0, 80.0, 30.0, BUTTON));
-    commands.spawn(button("CLEAR", ActionKind::Clear, 444.0, 652.0, 90.0, 34.0, BUTTON));
+    commands.spawn(label(
+        "VEHICLE — placement order (top first)",
+        444.0,
+        26.0,
+        15.0,
+        Color::WHITE,
+    ));
+    let build_page_label = commands.spawn(label("", 444.0, 616.0, 13.0, SUB)).id();
+    commands.spawn(button(
+        "◀ page",
+        ActionKind::BuildPagePrev,
+        660.0,
+        610.0,
+        80.0,
+        30.0,
+        BUTTON,
+    ));
+    commands.spawn(button(
+        "page ▶",
+        ActionKind::BuildPageNext,
+        756.0,
+        610.0,
+        80.0,
+        30.0,
+        BUTTON,
+    ));
+    commands.spawn(button(
+        "CLEAR",
+        ActionKind::Clear,
+        444.0,
+        652.0,
+        90.0,
+        34.0,
+        BUTTON,
+    ));
 
     // Summary panel.
     commands.spawn(panel(878.0, 386.0));
@@ -435,11 +493,7 @@ pub fn vab_ui_system(
                             state: VesselState::on_pad(),
                             accumulator: 0.0,
                         };
-                        setup_flight(
-                            commands.reborrow(),
-                            meshes.as_mut(),
-                            materials.as_mut(),
-                        );
+                        setup_flight(commands.reborrow(), meshes.as_mut(), materials.as_mut());
                         for e in vab_entities.iter() {
                             commands.entity(e).despawn_children();
                             commands.entity(e).despawn();
@@ -456,17 +510,14 @@ pub fn vab_ui_system(
         return;
     }
     vab.dirty = false;
-    rebuild(
-        &mut commands,
-        vab.as_mut(),
-        hud.as_mut(),
-        &mut texts,
-        &rows,
-    );
+    rebuild(&mut commands, vab.as_mut(), hud.as_mut(), &mut texts, &rows);
 }
 
 fn filtered(category: &str) -> Vec<&'static CatalogPart> {
-    catalog::CATALOG.iter().filter(|p| p.category == category).collect()
+    catalog::CATALOG
+        .iter()
+        .filter(|p| p.category == category)
+        .collect()
 }
 
 fn filtered_idx(idx: usize) -> Vec<&'static CatalogPart> {
@@ -660,15 +711,39 @@ fn spawn_build_row(commands: &mut Commands, y: f32, i: usize, spec: &VabPartSpec
         },
     ));
     commands.spawn((
-        button("−", ActionKind::StageDown(i), 748.0, y - 4.0, 32.0, 30.0, BUTTON),
+        button(
+            "−",
+            ActionKind::StageDown(i),
+            748.0,
+            y - 4.0,
+            32.0,
+            30.0,
+            BUTTON,
+        ),
         BuildRow,
     ));
     commands.spawn((
-        button("+", ActionKind::StageUp(i), 784.0, y - 4.0, 32.0, 30.0, BUTTON),
+        button(
+            "+",
+            ActionKind::StageUp(i),
+            784.0,
+            y - 4.0,
+            32.0,
+            30.0,
+            BUTTON,
+        ),
         BuildRow,
     ));
     commands.spawn((
-        button("×", ActionKind::Remove(i), 820.0, y - 4.0, 32.0, 30.0, BUTTON),
+        button(
+            "×",
+            ActionKind::Remove(i),
+            820.0,
+            y - 4.0,
+            32.0,
+            30.0,
+            BUTTON,
+        ),
         BuildRow,
     ));
 }

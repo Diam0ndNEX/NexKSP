@@ -73,7 +73,11 @@ pub fn new_pid() -> String {
 /// without storing extra state.
 fn part_uid(vessel_name: &str, index: usize) -> i64 {
     let mut hash: u64 = 0xcbf29ce484222325;
-    for b in vessel_name.as_bytes().iter().chain(format!(":{index}").as_bytes()) {
+    for b in vessel_name
+        .as_bytes()
+        .iter()
+        .chain(format!(":{index}").as_bytes())
+    {
         hash ^= *b as u64;
         hash = hash.wrapping_mul(0x100000001b3);
     }
@@ -172,9 +176,10 @@ fn vessel_to_node(f: &RailsFlight) -> ConfigNode {
     n.set("type", "Ship");
     let sit = situation(f);
     n.set("sit", sit);
-    n.set_bool("landed", sit == "LANDED");
+    n.set_bool("landed", v.landed);
     n.set("landedAt", "");
-    n.set("splashed", "False");
+    n.set_bool("splashed", v.splashed);
+    n.set_bool("destroyed", v.destroyed);
     n.set_f64("met", f.t);
     n.set("lct", "0");
     n.set_f64("lastUT", f.t);
@@ -189,7 +194,10 @@ fn vessel_to_node(f: &RailsFlight) -> ConfigNode {
     n.set_f64("lon", lon);
     n.set_f64("alt", r - f.dominant.radius_m);
     n.set("hgt", "-1");
-    n.set("nrm", &g9_triple([f.state.pos[0] / r, f.state.pos[1] / r, f.state.pos[2] / r]));
+    n.set(
+        "nrm",
+        &g9_triple([f.state.pos[0] / r, f.state.pos[1] / r, f.state.pos[2] / r]),
+    );
 
     // Attitude quaternion (KSP `rot`, x,y,z,w). The 2D pitch model has no
     // exact counterpart; this is the rotation about the orbit normal by
@@ -339,6 +347,17 @@ fn part_to_node(p: &Part, index: usize, vessel_name: &str, base_y: f64) -> Confi
     np.set_f64("dragCd", p.def.drag_cd);
     np.set_f64("dragAreaM2", p.def.drag_area_m2);
     np.set_bool("ignited", p.ignited);
+    if let Some(ls) = p.leg_state {
+        np.set_i64(
+            "legState",
+            match ls {
+                crate::landing::LegState::Retracted => 0,
+                crate::landing::LegState::Deploying => 1,
+                crate::landing::LegState::Deployed => 2,
+                crate::landing::LegState::Retracting => 3,
+            },
+        );
+    }
     if let Some(e) = &p.def.engine {
         let mut en = ConfigNode::new("ENGINE");
         en.set_f64("thrustN", e.thrust_n);
@@ -370,7 +389,9 @@ fn flight_from_vessel_node(n: &ConfigNode) -> Result<RailsFlight, SfsError> {
         .get(usize::try_from(ref_idx).map_err(|_| SfsError("bad 'ref' index".to_string()))?)
         .ok_or_else(|| SfsError("bad 'ref' index".to_string()))?;
 
-    let t = n.get_f64("met").ok_or_else(|| SfsError("VESSEL missing 'met'".to_string()))?;
+    let t = n
+        .get_f64("met")
+        .ok_or_else(|| SfsError("VESSEL missing 'met'".to_string()))?;
     let next_stage = u32::try_from(
         n.get_i64("stg")
             .ok_or_else(|| SfsError("VESSEL missing 'stg'".to_string()))?,
@@ -398,6 +419,11 @@ fn flight_from_vessel_node(n: &ConfigNode) -> Result<RailsFlight, SfsError> {
     let atm_ratio = nex
         .get_f64("atmRatio")
         .ok_or_else(|| SfsError("NEXSTATE missing 'atmRatio'".to_string()))?;
+    // M4 landing state (documented extension — KSP carries `landed` /
+    // `splashed` at the VESSEL level too; old saves default to false).
+    let landed = n.get_bool("landed").unwrap_or(false);
+    let splashed = n.get_bool("splashed").unwrap_or(false);
+    let destroyed = n.get_bool("destroyed").unwrap_or(false);
 
     let orb = n
         .node("ORBIT")
@@ -444,6 +470,9 @@ fn flight_from_vessel_node(n: &ConfigNode) -> Result<RailsFlight, SfsError> {
         next_stage,
         throttle,
         atm_ratio,
+        landed,
+        splashed,
+        destroyed,
     };
 
     Ok(RailsFlight {
@@ -523,6 +552,13 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
     let leaked_name: &'static str = Box::leak(name.into_boxed_str());
     let is_shield = crate::thermal::by_name(leaked_name).map_or(false, |t| t.is_heat_shield);
     let chute_state = None; // chutes arm at runtime (parachutes::step_parachutes)
+    let leg_state = np.get_i64("legState").and_then(|s| match s {
+        0 => Some(crate::landing::LegState::Retracted),
+        1 => Some(crate::landing::LegState::Deploying),
+        2 => Some(crate::landing::LegState::Deployed),
+        3 => Some(crate::landing::LegState::Retracting),
+        _ => None,
+    });
 
     Ok(Part {
         def: PartDef {
@@ -545,6 +581,7 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
         damage: 0.0,
         shield_mass_kg: if is_shield { mass * 0.5 } else { 0.0 },
         chute_state,
+        leg_state,
     })
 }
 
@@ -593,7 +630,11 @@ mod tests {
 
     #[test]
     fn flight_round_trip_on_pad_is_exact() {
-        let f = RailsFlight::new(template_rocket_orbital("Nex-2"), VesselState::on_pad(), &KERBIN);
+        let f = RailsFlight::new(
+            template_rocket_orbital("Nex-2"),
+            VesselState::on_pad(),
+            &KERBIN,
+        );
         let text = flight_to_sfs(&f);
         let roots = sfs::parse(&text).unwrap();
         let g = flight_from_nodes(&roots).unwrap();
@@ -660,14 +701,11 @@ mod tests {
         let alt = s.altitude_m(&KERBIN);
         let el = orbit::elements_from_state(s.pos, s.vel, KERBIN.mu);
         let apo_alt = orbit::apoapsis_alt_m(&el, &KERBIN);
-        let radial_vel =
-            s.vel[0] * s.pos[0] + s.vel[1] * s.pos[1] + s.vel[2] * s.pos[2];
+        let radial_vel = s.vel[0] * s.pos[0] + s.vel[1] * s.pos[1] + s.vel[2] * s.pos[2];
         let vel = s.vel;
         let v = norm3(vel);
 
-        if fuel_of(&f.vessel, "Kerbodyne S3-14400 Fuel Tank") <= 50.0
-            && f.vessel.next_stage == 2
-        {
+        if fuel_of(&f.vessel, "Kerbodyne S3-14400 Fuel Tank") <= 50.0 && f.vessel.next_stage == 2 {
             f.vessel.fire_stage();
         }
         if fuel_of(&f.vessel, "Kerbodyne S3-14400 Fuel Tank (2)") <= 50.0
@@ -675,9 +713,7 @@ mod tests {
         {
             f.vessel.fire_stage();
         }
-        if fuel_of(&f.vessel, "Kerbodyne S3-7200 Fuel Tank") <= 50.0
-            && f.vessel.next_stage == 4
-        {
+        if fuel_of(&f.vessel, "Kerbodyne S3-7200 Fuel Tank") <= 50.0 && f.vessel.next_stage == 4 {
             f.vessel.fire_stage();
         }
 
@@ -731,7 +767,11 @@ mod tests {
         // lives outside the KSP-format save (KSP has no scripted
         // autopilot); the test carries it, as a game would carry its own
         // guidance state.
-        let mut f = RailsFlight::new(template_rocket_orbital("Nex-SAVE"), VesselState::on_pad(), &KERBIN);
+        let mut f = RailsFlight::new(
+            template_rocket_orbital("Nex-SAVE"),
+            VesselState::on_pad(),
+            &KERBIN,
+        );
         f.vessel.fire_stage(); // stage 1 ignition at liftoff
         let mut phase: u8 = 0;
         let mut t = 0.0;
@@ -773,5 +813,57 @@ mod tests {
         // so reference equality does not hold across modules.
         assert_eq!(g.dominant.name, f.dominant.name);
         assert_eq!(g.elements, f.elements);
+    }
+
+    /// M4 landing: the landed/splashed/destroyed flags and per-part leg
+    /// deployment state round-trip through the save (documented
+    /// extensions — KSP carries `landed`/`splashed` on the vessel too;
+    /// `legState` is a NEXPART extension like the other sim fields).
+    #[test]
+    fn landing_state_round_trips() {
+        let mut parts: Vec<Part> = Vec::new();
+        parts.push(crate::vessel::part(
+            PartDef {
+                name: "Mk1 Command Pod",
+                mass_dry_kg: 4000.0,
+                fuel_kg: 0.0,
+                length_m: 1.0,
+                radius_m: 0.6,
+                engine: None,
+                drag_cd: 0.8,
+                drag_area_m2: 1.13,
+            },
+            None,
+            None,
+        ));
+        parts.push(crate::vessel::part(
+            PartDef {
+                name: "landingLeg1",
+                mass_dry_kg: 50.0,
+                fuel_kg: 0.0,
+                length_m: 0.5,
+                radius_m: 0.2,
+                engine: None,
+                drag_cd: 0.8,
+                drag_area_m2: 0.3,
+            },
+            None,
+            None,
+        ));
+        let mut v = Vessel::new("Nex-LAND", parts);
+        v.landed = true;
+        v.parts[1].leg_state = Some(crate::landing::LegState::Deployed);
+        let f = RailsFlight::new(v, VesselState::on_pad(), &KERBIN);
+        let text = flight_to_sfs(&f);
+        let roots = sfs::parse(&text).unwrap();
+        let g = flight_from_nodes(&roots).unwrap();
+        assert!(g.vessel.landed);
+        assert!(!g.vessel.splashed);
+        assert!(!g.vessel.destroyed);
+        assert_eq!(
+            g.vessel.parts[1].leg_state,
+            Some(crate::landing::LegState::Deployed)
+        );
+        assert_eq!(g.vessel.parts[0].leg_state, None); // non-wheel part untouched
     }
 }
