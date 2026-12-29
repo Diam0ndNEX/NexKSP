@@ -2,6 +2,14 @@
 //!
 //! M1 scope: rigid-body vessel, parts stacked bottom-to-top along the body
 //! axis. Per-part joints/flex arrive with the VAB milestone (M3).
+//!
+//! Since the 1:1 scope switch (2026-12-29) the demo templates are built from
+//! real stock KSP1 parts: masses, thrust and Isp come from `part_stats`
+//! (generated from the user's GameData by tools/gen_part_stats.py). Part
+//! geometry (length/radius/drag) is still approximate — exact values come
+//! with the .mu model extraction in the art stage.
+
+use crate::part_stats;
 
 /// Static definition of a part — the data-driven equivalent of a KSP part `.cfg`.
 #[derive(Clone, Debug)]
@@ -24,14 +32,23 @@ pub struct PartDef {
     pub drag_area_m2: f64,
 }
 
-/// Engine characteristics. Sea-level values for M1; vacuum variants and
-/// pressure-dependent Isp come in M2.
+/// Engine characteristics from the stock GameData (see part_stats).
+///
+/// KSP engine model (M2 approximation, to be verified against the
+/// decompiled Assembly-CSharp): thrust is `maxThrust` at every altitude;
+/// specific impulse varies with atmospheric pressure along the part's
+/// `atmosphereCurve` (key 0 = vacuum Isp, key 1 = sea-level Isp — the
+/// convention confirmed empirically across 20+ stock engines). The linear
+/// SL↔vacuum interpolation below is the faithful 2-point stand-in for the
+/// full curve until the exact evaluation code is recovered.
 #[derive(Clone, Debug)]
 pub struct EngineDef {
-    /// Sea-level thrust, N.
+    /// Maximum thrust, N (KSP `maxThrust`, kN→N). Constant with altitude.
     pub thrust_n: f64,
-    /// Sea-level specific impulse, s.
+    /// Sea-level specific impulse, s (atmosphereCurve key 1).
     pub isp_s: f64,
+    /// Vacuum specific impulse, s (atmosphereCurve key 0).
+    pub vac_isp_s: f64,
 }
 
 /// Runtime instance of a part.
@@ -66,6 +83,10 @@ pub struct Vessel {
     pub next_stage: u32,
     /// Current throttle command, 0..=1.
     pub throttle: f64,
+    /// Ambient air density / sea-level density (1.0 = sea level, 0.0 =
+    /// vacuum or airless body). Set each tick by `flight::step`; drives the
+    /// SL↔vacuum Isp interpolation in `consume_fuel`.
+    pub atm_ratio: f64,
 }
 
 impl Vessel {
@@ -75,6 +96,7 @@ impl Vessel {
             parts,
             next_stage: 1,
             throttle: 1.0,
+            atm_ratio: 1.0,
         }
     }
 
@@ -189,14 +211,17 @@ impl Vessel {
     /// (KSP feed priority: tanks feed through the stack). Returns kg consumed.
     pub fn consume_fuel(&mut self, dt: f64) -> f64 {
         let g0 = crate::G0;
-        // Demand from every lit engine at the current throttle.
+        // Demand from every lit engine at the current throttle. Isp is
+        // interpolated SL↔vacuum by the ambient density ratio (see
+        // EngineDef); airless bodies carry atm_ratio = 0 → vacuum Isp.
         let mut demand_kg = 0.0;
         for p in self.parts.iter() {
             if !p.ignited {
                 continue;
             }
             if let Some(e) = p.def.engine.as_ref() {
-                demand_kg += e.thrust_n * self.throttle / (e.isp_s * g0) * dt;
+                let isp = e.vac_isp_s + (e.isp_s - e.vac_isp_s) * self.atm_ratio;
+                demand_kg += e.thrust_n * self.throttle / (isp * g0) * dt;
             }
         }
         if demand_kg <= 0.0 {
@@ -239,35 +264,78 @@ pub fn part(def: PartDef, drop_stage: Option<u32>, burn_stage: Option<u32>) -> P
     }
 }
 
-/// The M2 orbital demo launcher: the M1 template plus a fourth stage
-/// (vacuum engine + small tank) that survives staging and provides the
-/// Δv for circularization and the Hohmann transfer to Mun.
+/// Engine PartDef from generated stock stats. Geometry is approximate
+/// (exact values with the .mu extraction); drag follows the part class.
+fn engine_part(
+    name: &'static str,
+    s: part_stats::EngineStats,
+    length_m: f64,
+    radius_m: f64,
+) -> PartDef {
+    PartDef {
+        name,
+        mass_dry_kg: s.dry_mass_t * 1000.0,
+        fuel_kg: 0.0,
+        length_m,
+        radius_m,
+        engine: Some(EngineDef {
+            thrust_n: s.max_thrust_n,
+            isp_s: s.sl_isp_s,
+            vac_isp_s: s.vac_isp_s,
+        }),
+        drag_cd: 0.8,
+        drag_area_m2: std::f64::consts::PI * radius_m * radius_m,
+    }
+}
+
+/// Tank PartDef from generated stock stats. Geometry is approximate;
+/// radius drives the drag cross-section (Size3 tanks are 3.75 m class).
+fn tank_part(name: &'static str, s: part_stats::TankStats, length_m: f64, radius_m: f64) -> PartDef {
+    PartDef {
+        name,
+        mass_dry_kg: s.dry_mass_t * 1000.0,
+        fuel_kg: s.propellant_kg,
+        length_m,
+        radius_m,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: std::f64::consts::PI * radius_m * radius_m,
+    }
+}
+
+/// M2 orbital demo launcher — real stock KSP1 parts (stats from
+/// game-data-index/parts.json via part_stats). Selected by a staged-Δv +
+/// per-stage-TWR optimizer over the real part catalog: vacuum Δv ≈ 4.3
+/// km/s, liftoff ≈ 74.6 t, TWR ≈ [2.05, 1.66, 2.39] — every stage climbs
+/// comfortably, so the gravity turn completes and the round-orbit cutoff
+/// gate opens at ~100 km.
+///
+/// - stage 1: RE-M3 "Mainsail" + Kerbodyne S3-14400 + Tail Fin + TD-18;
+/// - stage 2: 2× RE-J10 "Wolfhound" (clustered) + Kerbodyne S3-14400 + TD-18;
+/// - stage 3: RE-J10 "Wolfhound" + Kerbodyne S3-7200 (orbital stage);
+/// - top: Mk1 Command Pod + Mk16 parachute.
+///
+/// The Wolfhound (vacuum Isp 380 s) is the upper-stage workhorse: it
+/// ignites around 4 km where the atmosphere interpolation already lifts
+/// its effective Isp well above its 70 s sea-level figure, and by stage-3
+/// ignition (~20 km) it runs at ~376 s. A SINGLE Wolfhound on stage 2
+/// gives only TWR ~0.8 against the ~46 t post-separation stack and lofts
+/// instead of climbing (measured); the cluster restores TWR ~1.7. The
+/// orbital stage carries ~2.2 km/s of Δv — several times the ~0.6 km/s
+/// the apoapsis circularization burn needs.
 ///
 /// Staging plan (autopilot in the tests/demo):
 /// - stage 1 ignites at liftoff;
-/// - stage 2 when tank 1 is dry (drops stage 1, lights stage 2);
-/// - stage 3 when tank 2 is dry (drops stage 2 hardware — separation only);
-/// - stage 4 lights the orbital engine immediately after.
+/// - stage 2 when the first S3-14400 runs dry;
+/// - stage 3 when the second S3-14400 runs dry.
 ///
-/// The bottom-up fuel pool drains tank1 -> tank2 -> tank4 in stack order,
-/// so the fuel-threshold staging protects the upper tanks.
+/// The bottom-up fuel pool drains S3-14400 #1 -> #2 -> S3-7200 in stack
+/// order, so the fuel-threshold staging protects the upper tanks.
 pub fn template_rocket_orbital(name: &str) -> Vessel {
-    let engine_1 = PartDef {
-        name: "NexSpark-200",
-        mass_dry_kg: 500.0,
-        fuel_kg: 0.0,
-        length_m: 1.2,
-        radius_m: 0.6,
-        engine: Some(EngineDef {
-            thrust_n: 200_000.0,
-            isp_s: 250.0,
-        }),
-        drag_cd: 0.8,
-        drag_area_m2: 1.13,
-    };
+    let engine_1 = engine_part("RE-M3 \"Mainsail\"", part_stats::MAST, 1.6, 0.55);
     let fins = PartDef {
-        name: "NexFins-4",
-        mass_dry_kg: 80.0,
+        name: "Tail Fin",
+        mass_dry_kg: part_stats::TAILFIN.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
         length_m: 1.0,
         radius_m: 0.6,
@@ -275,87 +343,51 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         drag_cd: 1.0,
         drag_area_m2: 2.0,
     };
-    let tank_1 = PartDef {
-        name: "NexTank-9t",
-        mass_dry_kg: 750.0,
-        fuel_kg: 9_000.0,
-        length_m: 6.0,
-        radius_m: 1.25,
-        engine: None,
-        drag_cd: 0.5,
-        drag_area_m2: 4.91,
-    };
+    let tank_1 = tank_part("Kerbodyne S3-14400 Fuel Tank", part_stats::S3_14400, 6.0, 1.875);
     let decoupler_1 = PartDef {
-        name: "Decoupler-S",
-        mass_dry_kg: 100.0,
+        name: "TD-18 Decoupler",
+        mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
-        length_m: 0.3,
-        radius_m: 1.25,
+        length_m: 0.2,
+        radius_m: 1.875,
         engine: None,
         drag_cd: 0.5,
-        drag_area_m2: 4.91,
+        drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
     };
+    // Stage 2: clustered Wolfhounds (2x RE-J10). See the design note
+    // above — a single Wolfhound lofts this stack.
     let engine_2 = PartDef {
-        name: "NexSpark-80",
-        mass_dry_kg: 500.0,
+        name: "RE-J10 \"Wolfhound\" (clustered)",
+        mass_dry_kg: part_stats::WOLFHOUND.dry_mass_t * 2000.0,
         fuel_kg: 0.0,
-        length_m: 1.0,
-        radius_m: 0.5,
+        length_m: 1.6,
+        radius_m: 0.55,
         engine: Some(EngineDef {
-            thrust_n: 80_000.0,
-            isp_s: 250.0,
+            thrust_n: part_stats::WOLFHOUND.max_thrust_n * 2.0,
+            isp_s: part_stats::WOLFHOUND.sl_isp_s,
+            vac_isp_s: part_stats::WOLFHOUND.vac_isp_s,
         }),
         drag_cd: 0.8,
-        drag_area_m2: 0.79,
+        drag_area_m2: std::f64::consts::PI * 0.55 * 0.55,
     };
-    let tank_2 = PartDef {
-        name: "NexTank-3t",
-        mass_dry_kg: 400.0,
-        fuel_kg: 3_000.0,
-        length_m: 3.0,
-        radius_m: 0.9,
-        engine: None,
-        drag_cd: 0.5,
-        drag_area_m2: 2.54,
-    };
+    let tank_2 = tank_part("Kerbodyne S3-14400 Fuel Tank (2)", part_stats::S3_14400, 6.0, 1.875);
     let decoupler_2 = PartDef {
-        name: "Decoupler-S",
-        mass_dry_kg: 100.0,
+        name: "TD-18 Decoupler",
+        mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
-        length_m: 0.3,
-        radius_m: 0.9,
+        length_m: 0.2,
+        radius_m: 1.875,
         engine: None,
         drag_cd: 0.5,
-        drag_area_m2: 2.54,
+        drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
     };
-    // Stage 4: vacuum-optimized orbital maneuvering stage. Lights in space
-    // (TWR < 1 on the pad is fine — it never lifts off the pad).
-    let engine_4 = PartDef {
-        name: "NexVac-20",
-        mass_dry_kg: 300.0,
-        fuel_kg: 0.0,
-        length_m: 0.8,
-        radius_m: 0.5,
-        engine: Some(EngineDef {
-            thrust_n: 20_000.0,
-            isp_s: 300.0, // vacuum-optimized; burns only above the atmosphere
-        }),
-        drag_cd: 0.8,
-        drag_area_m2: 0.79,
-    };
-    let tank_4 = PartDef {
-        name: "NexTank-Orbital",
-        mass_dry_kg: 500.0,
-        fuel_kg: 1_500.0,
-        length_m: 3.0,
-        radius_m: 0.5,
-        engine: None,
-        drag_cd: 0.5,
-        drag_area_m2: 0.79,
-    };
+    // Stage 3: orbital stage. The Wolfhound and its S3-7200 ride to
+    // orbit and are never dropped.
+    let engine_3 = engine_part("RE-J10 \"Wolfhound\"", part_stats::WOLFHOUND, 1.6, 0.55);
+    let tank_3 = tank_part("Kerbodyne S3-7200 Fuel Tank", part_stats::S3_7200, 3.0, 1.875);
     let pod = PartDef {
-        name: "Command-Pod",
-        mass_dry_kg: 400.0,
+        name: "Mk1 Command Pod",
+        mass_dry_kg: part_stats::MK1_POD.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
         length_m: 1.0,
         radius_m: 0.6,
@@ -364,8 +396,8 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         drag_area_m2: 1.13,
     };
     let chute = PartDef {
-        name: "Parachute-16",
-        mass_dry_kg: 50.0,
+        name: "Mk16 Parachute",
+        mass_dry_kg: part_stats::MK16.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
         length_m: 0.8,
         radius_m: 0.6,
@@ -382,41 +414,28 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
             part(fins, Some(2), None),
             part(tank_1, Some(2), None),
             part(decoupler_1, Some(2), None),
-            // Stage 2 drops the first stage, ignites engine 2.
+            // Stage 2 drops the first stage, ignites the Wolfhound cluster.
             part(engine_2, Some(3), Some(2)),
             part(tank_2, Some(3), None),
             part(decoupler_2, Some(3), None),
-            // Stage 4: orbital maneuvering stage (survives stage 3).
-            part(engine_4, None, Some(4)),
-            part(tank_4, None, None),
-            // Stage 3 drops the second stage; pod + chute ride it down.
+            // Stage 3: orbital maneuvering stage (survives staging).
+            part(engine_3, None, Some(3)),
+            part(tank_3, None, None),
+            // Pod + chute ride it all the way down.
             part(pod, None, None),
             part(chute, None, None),
         ],
     )
 }
 
-/// The hardcoded M1 demo launcher: a stable, TWR > 1 three-stage rocket that
-/// reaches well past 50 km suborbital. Replaced by player-built craft in M3.
-///
-/// Stats are tuned for a playable KSP-like flight, not historical accuracy.
+/// The M1 demo launcher, rebuilt from real stock parts: a stable two-stage
+/// rocket (Skipper/Jumbo core + Reliant/X200-32 upper) that reaches well
+/// past 50 km suborbital. Replaced by player-built craft in M3.
 pub fn template_rocket(name: &str) -> Vessel {
-    let engine_1 = PartDef {
-        name: "NexSpark-200",
-        mass_dry_kg: 500.0,
-        fuel_kg: 0.0,
-        length_m: 1.2,
-        radius_m: 0.6,
-        engine: Some(EngineDef {
-            thrust_n: 200_000.0,
-            isp_s: 250.0,
-        }),
-        drag_cd: 0.8,
-        drag_area_m2: 1.13,
-    };
+    let engine_1 = engine_part("RE-I5 \"Skipper\"", part_stats::SKIPPER, 1.6, 0.55);
     let fins = PartDef {
-        name: "NexFins-4",
-        mass_dry_kg: 80.0,
+        name: "Tail Fin",
+        mass_dry_kg: part_stats::TAILFIN.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
         length_m: 1.0,
         radius_m: 0.6,
@@ -424,62 +443,32 @@ pub fn template_rocket(name: &str) -> Vessel {
         drag_cd: 1.0,
         drag_area_m2: 2.0,
     };
-    let tank_1 = PartDef {
-        name: "NexTank-9t",
-        mass_dry_kg: 750.0,
-        fuel_kg: 9_000.0,
-        length_m: 6.0,
-        radius_m: 1.25,
-        engine: None,
-        drag_cd: 0.5,
-        drag_area_m2: 4.91,
-    };
+    let tank_1 = tank_part("Rockomax Jumbo-64", part_stats::JUMBO_64, 4.0, 1.25);
     let decoupler_1 = PartDef {
-        name: "Decoupler-S",
-        mass_dry_kg: 100.0,
+        name: "TD-18 Decoupler",
+        mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
-        length_m: 0.3,
+        length_m: 0.2,
         radius_m: 1.25,
         engine: None,
         drag_cd: 0.5,
-        drag_area_m2: 4.91,
+        drag_area_m2: std::f64::consts::PI * 1.25 * 1.25,
     };
-    let engine_2 = PartDef {
-        name: "NexSpark-80",
-        mass_dry_kg: 500.0,
-        fuel_kg: 0.0,
-        length_m: 1.0,
-        radius_m: 0.5,
-        engine: Some(EngineDef {
-            thrust_n: 80_000.0,
-            isp_s: 250.0,
-        }),
-        drag_cd: 0.8,
-        drag_area_m2: 0.79,
-    };
-    let tank_2 = PartDef {
-        name: "NexTank-3t",
-        mass_dry_kg: 400.0,
-        fuel_kg: 3_000.0,
-        length_m: 3.0,
-        radius_m: 0.9,
-        engine: None,
-        drag_cd: 0.5,
-        drag_area_m2: 2.54,
-    };
+    let engine_2 = engine_part("LV-T30 \"Reliant\"", part_stats::RELIANT, 1.2, 0.5);
+    let tank_2 = tank_part("Rockomax X200-32", part_stats::X200_32, 3.0, 0.625);
     let decoupler_2 = PartDef {
-        name: "Decoupler-S",
-        mass_dry_kg: 100.0,
+        name: "TD-18 Decoupler",
+        mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
-        length_m: 0.3,
-        radius_m: 0.9,
+        length_m: 0.2,
+        radius_m: 0.625,
         engine: None,
         drag_cd: 0.5,
-        drag_area_m2: 2.54,
+        drag_area_m2: std::f64::consts::PI * 0.625 * 0.625,
     };
     let pod = PartDef {
-        name: "Command-Pod",
-        mass_dry_kg: 400.0,
+        name: "Mk1 Command Pod",
+        mass_dry_kg: part_stats::MK1_POD.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
         length_m: 1.0,
         radius_m: 0.6,
@@ -488,8 +477,8 @@ pub fn template_rocket(name: &str) -> Vessel {
         drag_area_m2: 1.13,
     };
     let chute = PartDef {
-        name: "Parachute-16",
-        mass_dry_kg: 50.0,
+        name: "Mk16 Parachute",
+        mass_dry_kg: part_stats::MK16.dry_mass_t * 1000.0,
         fuel_kg: 0.0,
         length_m: 0.8,
         radius_m: 0.6,

@@ -89,7 +89,20 @@ pub struct ControlInput {
 pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Body) {
     v.throttle = input.throttle.clamp(0.0, 1.0);
 
-    // Burn fuel first so flameouts take effect this tick.
+    let r_len = norm3(s.pos);
+    let alt = r_len - body.radius_m;
+
+    // Ambient density ratio (drives SL↔vacuum Isp interpolation in
+    // consume_fuel). Set before the burn so this tick's consumption uses
+    // the current Isp. Airless bodies: ratio 0 → vacuum Isp.
+    let rho = crate::atmosphere_density_body(alt, body);
+    v.atm_ratio = if body.atmo_sea_level_density > 0.0 {
+        (rho / body.atmo_sea_level_density).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+
+    // Burn fuel so flameouts take effect this tick.
     v.consume_fuel(DT);
 
     let m = v.mass_kg();
@@ -104,8 +117,6 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
         return;
     }
 
-    let r_len = norm3(s.pos);
-    let alt = r_len - body.radius_m;
     let up_hat = [s.pos[0] / r_len, s.pos[1] / r_len, s.pos[2] / r_len];
 
     // Body axis (nose direction) in the launch plane.
@@ -117,7 +128,6 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
     let mut torque = 0.0;
 
     // --- Drag: ½ρv²·CdA opposing the relative wind, applied at the CoP ---
-    let rho = crate::atmosphere_density_body(alt, body);
     let v_len = norm3(s.vel);
     if rho > 0.0 && v_len > 1e-6 {
         let drag_mag = 0.5 * rho * v_len * v_len * cda;
@@ -221,7 +231,7 @@ mod tests {
         let tank = v
             .parts
             .iter()
-            .find(|p| p.def.name == "NexTank-9t")
+            .find(|p| p.def.name == "Rockomax Jumbo-64")
             .expect("tank still attached");
         assert_eq!(tank.fuel_kg, 0.0);
     }
@@ -236,9 +246,22 @@ mod tests {
             if t > 5.0 && s.grounded(&KERBIN) {
                 break; // impact/splashdown
             }
-            // Autopilot: fire the next stage whenever thrust runs out.
-            if !v.has_thrust() && v.next_stage <= 3 {
-                v.fire_stage();
+            // Autopilot: KSP-style fuel-threshold staging. Staging on
+            // flameout (!has_thrust) instead lets the stage-1 engine
+            // cross-feed the stage-2 tank through the shared bottom-up
+            // fuel pool before the stage separates.
+            if v.next_stage == 1 {
+                v.fire_stage(); // liftoff
+            } else if v.next_stage == 2 {
+                let jumbo = v
+                    .parts
+                    .iter()
+                    .find(|p| p.def.name == "Rockomax Jumbo-64")
+                    .map(|p| p.fuel_kg)
+                    .unwrap_or(0.0);
+                if jumbo <= 50.0 {
+                    v.fire_stage(); // drop stage 1, light the Reliant
+                }
             }
             // Gravity-turn program: vertical to 10 km, then 0.5 rad over.
             let input = ControlInput {

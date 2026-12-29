@@ -13,6 +13,7 @@ pub mod bodies;
 pub mod flight;
 pub mod maneuver;
 pub mod orbit;
+pub mod part_stats;
 pub mod rails;
 pub mod vessel;
 

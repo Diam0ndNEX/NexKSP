@@ -444,6 +444,8 @@ mod tests {
         let mut phase: u8 = 0; // 0 ascent, 1 coast, 2 circularize, 3 done
         let mut t = 0.0f64;
         let mut max_alt = 0.0f64;
+        let mut last_phase = 0u8;
+        let mut tick_count = 0u32;
 
         while t < 2_400.0 {
             let s = &f.state;
@@ -453,17 +455,29 @@ mod tests {
             let peri_alt = orbit::periapsis_alt_m(&el, &KERBIN);
             let radial_vel =
                 s.vel[0] * s.pos[0] + s.vel[1] * s.pos[1] + s.vel[2] * s.pos[2];
+            let fuel = f.vessel.total_fuel();
+            let vel = s.vel; // Copy before the mutable tick borrow
 
             // Staging by fuel thresholds (the bottom-up pool drains
-            // tank1 -> tank2 -> tank4, so thresholds protect upper tanks).
-            if fuel_of(&f.vessel, "NexTank-9t") <= 50.0 && f.vessel.next_stage == 2 {
-                f.vessel.fire_stage(); // drop stage 1, light stage 2
+            // S3-14400 #1 -> #2 -> S3-7200, so thresholds protect the
+            // upper tanks).
+            if fuel_of(&f.vessel, "Kerbodyne S3-14400 Fuel Tank") <= 50.0
+                && f.vessel.next_stage == 2
+            {
+                eprintln!(
+                    "[diag] t={t:.1} STAGE2 alt={alt:.0} v={:.0} apo={apo_alt:.0} peri={peri_alt:.0}",
+                    norm3(vel),
+                );
+                f.vessel.fire_stage(); // drop stage 1, light Wolfhound #1
             }
-            if fuel_of(&f.vessel, "NexTank-3t") <= 50.0 && f.vessel.next_stage == 3 {
-                f.vessel.fire_stage(); // drop stage 2 hardware
-                if f.vessel.next_stage == 4 {
-                    f.vessel.fire_stage(); // light the orbital engine
-                }
+            if fuel_of(&f.vessel, "Kerbodyne S3-14400 Fuel Tank (2)") <= 50.0
+                && f.vessel.next_stage == 3
+            {
+                eprintln!(
+                    "[diag] t={t:.1} STAGE3 alt={alt:.0} v={:.0} apo={apo_alt:.0} peri={peri_alt:.0}",
+                    norm3(vel),
+                );
+                f.vessel.fire_stage(); // drop stage 2, light the orbital Wolfhound
             }
 
             // Guidance: KSP-style ascent profile — burn through the lower
@@ -475,15 +489,28 @@ mod tests {
             let prograde_pitch = s.vel[1].atan2(s.vel[0]);
             let (pitch_target, throttle) = match phase {
                 0 => {
-                    // Gravity turn: vertical below 8 km, then pitch over
-                    // toward horizontal by ~53 km.
-                    let pitch = if alt < 8_000.0 {
+                    // Progressive gravity turn: hold vertical until ~1 km /
+                    // 60 m/s, then pitch over in proportion to speed,
+                    // reaching near-horizontal by ~1.1 km/s. Velocity-based
+                    // (not altitude-based) so it adapts to this stack's high
+                    // TWR.
+                    let v = norm3(vel);
+                    let pitch = if alt < 1_000.0 || v < 60.0 {
                         0.0
                     } else {
-                        1.45 * ((alt - 8_000.0) / 45_000.0).clamp(0.0, 1.0)
+                        (1.45 * ((v - 60.0) / 1_040.0)).clamp(0.0, 1.45)
                     };
-                    if f.vessel.next_stage >= 5 && apo_alt >= TARGET_APO_ALT {
-                        phase = 1; // orbital stage lit + target reached: coast
+                    // Cut to coast only when apoapsis >= target AND the
+                    // rocket is flying nearly horizontally. A round orbit at
+                    // cutoff is what makes the apoapsis circularization burn
+                    // cheap; cutting off still-climbing (steep) leaves an
+                    // e~0.98 orbit that costs ~2 km/s to round out.
+                    let rp = (s.pos[0] * s.pos[0] + s.pos[1] * s.pos[1]).sqrt();
+                    let v_rad = (vel[0] * s.pos[0] + vel[1] * s.pos[1]) / rp;
+                    let v_tan = (-vel[0] * s.pos[1] + vel[1] * s.pos[0]) / rp;
+                    let round = v_tan > 0.0 && v_rad * v_rad < 0.2 * v_tan * v_tan;
+                    if f.vessel.next_stage >= 4 && apo_alt >= TARGET_APO_ALT && round {
+                        phase = 1; // round orbit at target: coast
                     }
                     (pitch, 1.0)
                 }
@@ -496,15 +523,28 @@ mod tests {
                     (prograde_pitch, 0.0)
                 }
                 2 => {
-                    // Circularization: prograde at apoapsis. Cut off when
-                    // the orbit is essentially circular (periapsis up at
-                    // apoapsis) — the Hohmann departure below then burns
-                    // from a true circular orbit, where raising apoapsis
-                    // (not periapsis) is what reaches Mun. The cutoff must
-                    // be tight: at transfer-orbit distances ~90 km of
-                    // apoapsis error per m/s of local-velocity error, so a
-                    // residual eccentricity of even ~0.02 misses the Mun.
-                    if peri_alt >= apo_alt - 3_000.0 {
+                    // Circularization: prograde at apoapsis. Cut when the
+                    // speed reaches the circular speed at the current
+                    // altitude — at that instant peri ≈ apo ≈ r, so the
+                    // orbit is circular by construction. (The old
+                    // `peri >= apo - 3 km` cutoff was geometrically fragile:
+                    // the peri/apo crossing happens inside a ~2.5 m/s
+                    // speed window, and once v passes v_circ the burn point
+                    // flips from apoapsis to periapsis and apo starts
+                    // running away — measured: the 3 km window was missed
+                    // by 500 m at one 0.2 s sample, apo then ran to 347 km
+                    // while peri stalled at 100 km.)
+                    let r = (s.pos[0] * s.pos[0]
+                        + s.pos[1] * s.pos[1]
+                        + s.pos[2] * s.pos[2])
+                        .sqrt();
+                    let v_circ = (KERBIN.mu / r).sqrt();
+                    if norm3(vel) >= v_circ {
+                        eprintln!(
+                            "[diag] CIRC-DONE t={t:.1} v={:.0} v_circ={v_circ:.0} \
+                             apo={apo_alt:.0} peri={peri_alt:.0} fuel={fuel:.0}",
+                            norm3(vel),
+                        );
                         phase = 3;
                     }
                     (prograde_pitch, 1.0)
@@ -519,6 +559,17 @@ mod tests {
             f.tick(&input);
             t += flight::DT;
             max_alt = max_alt.max(alt);
+
+            // Diagnostics: phase transitions + periodic ascent state.
+            if phase != last_phase {
+                eprintln!(
+                    "[diag] t={t:.1} PHASE {last_phase}->{phase} alt={alt:.0} apo={apo_alt:.0} \
+                     peri={peri_alt:.0} fuel={fuel:.0} stage={}",
+                    f.vessel.next_stage,
+                );
+                last_phase = phase;
+            }
+            tick_count += 1;
 
             if phase == 3 && f.mode == FlightMode::Rails {
                 break;
