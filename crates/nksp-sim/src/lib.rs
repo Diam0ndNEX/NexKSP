@@ -13,6 +13,7 @@ pub mod atmo;
 pub mod bodies;
 pub mod career;
 pub mod catalog;
+pub mod contract_defs;
 pub mod flight;
 pub mod gear;
 pub mod heating;

@@ -502,6 +502,27 @@ dev-log entry in this file (status updates below).
   career keys are verified (PC/online); recovery payouts wait for
   the M6 distance model (stock refund scales with distance from the
   recovery site: pad/runway 100%, KSC 98%, else distance-based).
+- 2026-12-30 — **M5 chunk 4: contracts data layer.**
+  `tools/gen_contracts.py` → `contract_defs.rs` (machine-generated,
+  tests embedded): all **19 stock contract type templates** from
+  `game-data/Squad/Contracts/Contracts.cfg` (ARM, Base, Flag, Grand,
+  ISRU, Progression, Recovery, Satellite, Science, Sentinel,
+  CometDetection, Station, Survey, Test, Tour, CometSample,
+  RoverConstruction, VesselRepair, OrbitalConstruction) + Mission
+  Control **weight dynamics** (`WEIGHTS`: default 30, min 10, max 90,
+  accept +12, decline −8, withdraw −2/−1, avg available 10). Field
+  presence varies per type (verified), so sparse fields are
+  `Option`s; **Survey uses `Default*` key names** (aliased to the
+  `Base*` schema); type-specific params are captured path-qualified
+  in `extra_numeric`/`extra_bool` (strings skipped — documented;
+  runtime generation will extend the generator). Spot values verified
+  against the cfg (Flag: deadline 2130, advance 23 000, reward 58 000,
+  rep 14/7; ARM solar-ejection extras). → **100/100 green**. Also
+  fixed two carried warnings (`INSPACELow` non-upper-case allow,
+  dead `tick_count` in rails.rs). Runtime contract *generation*
+  (random planets/orbits/difficulty from templates) is the next
+  chunk; SFS persistence of active contracts follows the career
+  chunk.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

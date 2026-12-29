@@ -46,6 +46,8 @@ pub const FLYINGLOW: u8 = 4;
 /// In atmosphere at/above [`FLYING_ALTITUDE_THRESHOLD_M`].
 pub const FLYINGHIGH: u8 = 8;
 /// In space below [`SPACE_ALTITUDE_THRESHOLD_M`].
+/// (Stock name is mixed-case; the generator preserves it verbatim.)
+#[allow(non_upper_case_globals)]
 pub const INSPACELow: u8 = 16;
 /// In space at/above [`SPACE_ALTITUDE_THRESHOLD_M`].
 pub const INSPACEHIGH: u8 = 32;

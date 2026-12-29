@@ -451,7 +451,6 @@ mod tests {
         let mut t = 0.0f64;
         let mut max_alt = 0.0f64;
         let mut last_phase = 0u8;
-        let mut tick_count = 0u32;
 
         while t < 2_400.0 {
             let s = &f.state;
@@ -583,7 +582,6 @@ mod tests {
                 );
                 last_phase = phase;
             }
-            tick_count += 1;
 
             if phase == 3 && f.mode == FlightMode::Rails {
                 break;
