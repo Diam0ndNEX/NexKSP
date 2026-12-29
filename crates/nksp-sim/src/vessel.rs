@@ -305,32 +305,39 @@ fn tank_part(name: &'static str, s: part_stats::TankStats, length_m: f64, radius
 
 /// M2 orbital demo launcher — real stock KSP1 parts (stats from
 /// game-data-index/parts.json via part_stats). Selected by a staged-Δv +
-/// per-stage-TWR optimizer over the real part catalog: vacuum Δv ≈ 4.3
-/// km/s, liftoff ≈ 74.6 t, TWR ≈ [2.05, 1.66, 2.39] — every stage climbs
-/// comfortably, so the gravity turn completes and the round-orbit cutoff
-/// gate opens at ~100 km.
+/// per-stage-TWR optimizer over the real part catalog; re-tuned after the
+/// atmosphere port (the decoded stock atmosphere is 1.4-2.5x denser than
+/// the old exponential at 5-40 km, which costs the ascent ~150-200 m/s
+/// of margin — measured: the old 3-stage E5 had 428 m/s available for
+/// circularization against ~584 m/s required).
 ///
 /// - stage 1: RE-M3 "Mainsail" + Kerbodyne S3-14400 + Tail Fin + TD-18;
 /// - stage 2: 2× RE-J10 "Wolfhound" (clustered) + Kerbodyne S3-14400 + TD-18;
-/// - stage 3: RE-J10 "Wolfhound" + Kerbodyne S3-7200 (orbital stage);
+/// - stage 3: RE-J10 "Wolfhound" + Kerbodyne S3-7200 (ascent orbital
+///   stage — dropped at stage 4);
+/// - stage 4: LV-T91 "Cheetah" + Kerbodyne S3-3600 (circularization);
 /// - top: Mk1 Command Pod + Mk16 parachute.
 ///
 /// The Wolfhound (vacuum Isp 380 s) is the upper-stage workhorse: it
 /// ignites around 4 km where the atmosphere interpolation already lifts
 /// its effective Isp well above its 70 s sea-level figure, and by stage-3
 /// ignition (~20 km) it runs at ~376 s. A SINGLE Wolfhound on stage 2
-/// gives only TWR ~0.8 against the ~46 t post-separation stack and lofts
-/// instead of climbing (measured); the cluster restores TWR ~1.7. The
-/// orbital stage carries ~2.2 km/s of Δv — several times the ~0.6 km/s
-/// the apoapsis circularization burn needs.
+/// gives only TWR ~0.8 against the post-separation stack and lofts
+/// instead of climbing (measured); the cluster restores TWR ~1.7.
+///
+/// The dedicated Cheetah stage carries ~2.2 km/s of vacuum Δv — about
+/// 3.5x the ~0.6 km/s the apoapsis round-out burn needs — so the
+/// circularization margin survives the real-atmosphere ascent penalty.
 ///
 /// Staging plan (autopilot in the tests/demo):
 /// - stage 1 ignites at liftoff;
 /// - stage 2 when the first S3-14400 runs dry;
-/// - stage 3 when the second S3-14400 runs dry.
+/// - stage 3 when the second S3-14400 runs dry;
+/// - stage 4 when the S3-7200 runs dry (drops the ascent stage).
 ///
-/// The bottom-up fuel pool drains S3-14400 #1 -> #2 -> S3-7200 in stack
-/// order, so the fuel-threshold staging protects the upper tanks.
+/// The bottom-up fuel pool drains S3-14400 #1 -> #2 -> S3-7200 ->
+/// S3-3600 in stack order, so the fuel-threshold staging protects the
+/// upper tanks.
 pub fn template_rocket_orbital(name: &str) -> Vessel {
     let engine_1 = engine_part("RE-M3 \"Mainsail\"", part_stats::MAST, 1.6, 0.55);
     let fins = PartDef {
@@ -381,10 +388,24 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
     };
-    // Stage 3: orbital stage. The Wolfhound and its S3-7200 ride to
-    // orbit and are never dropped.
+    // Stage 3: ascent orbital stage. Dropped at stage 4.
     let engine_3 = engine_part("RE-J10 \"Wolfhound\"", part_stats::WOLFHOUND, 1.6, 0.55);
     let tank_3 = tank_part("Kerbodyne S3-7200 Fuel Tank", part_stats::S3_7200, 3.0, 1.875);
+    let decoupler_3 = PartDef {
+        name: "TD-18 Decoupler",
+        mass_dry_kg: part_stats::TD18.dry_mass_t * 1000.0,
+        fuel_kg: 0.0,
+        length_m: 0.2,
+        radius_m: 1.875,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
+    };
+    // Stage 4: circularization stage — a light, high-mass-ratio stack
+    // (Cheetah + S3-3600) so the ~0.6 km/s apoapsis round-out keeps a
+    // ~3.5x margin even after the real-atmosphere ascent penalty.
+    let engine_4 = engine_part("LV-T91 \"Cheetah\"", part_stats::CHEETAH, 1.2, 0.45);
+    let tank_4 = tank_part("Kerbodyne S3-3600 Fuel Tank", part_stats::S3_3600, 3.0, 1.125);
     let pod = PartDef {
         name: "Mk1 Command Pod",
         mass_dry_kg: part_stats::MK1_POD.dry_mass_t * 1000.0,
@@ -418,9 +439,13 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
             part(engine_2, Some(3), Some(2)),
             part(tank_2, Some(3), None),
             part(decoupler_2, Some(3), None),
-            // Stage 3: orbital maneuvering stage (survives staging).
-            part(engine_3, None, Some(3)),
-            part(tank_3, None, None),
+            // Stage 3: ascent orbital stage (dropped at stage 4).
+            part(engine_3, Some(4), Some(3)),
+            part(tank_3, Some(4), None),
+            part(decoupler_3, Some(4), None),
+            // Stage 4: circularization stage (survives staging).
+            part(engine_4, None, Some(4)),
+            part(tank_4, None, None),
             // Pod + chute ride it all the way down.
             part(pod, None, None),
             part(chute, None, None),

@@ -9,6 +9,7 @@
 //! - Fixed-timestep integration; no frame-rate dependence.
 //! - Determinism: no HashMap iteration in physics paths, seeded RNG only.
 
+pub mod atmo;
 pub mod bodies;
 pub mod flight;
 pub mod maneuver;
@@ -17,22 +18,21 @@ pub mod part_stats;
 pub mod rails;
 pub mod vessel;
 
-/// Kerbin — the starter body. Constants per the KSP wiki.
-///
-/// NOTE: secondary-body values (Mun, Minmus, Duna, ...) get verified against
-/// the wiki when M4 starts; anything not listed here is TODO at this phase.
+/// Kerbin — the starter body. Constants decoded 1:1 from the user's KSP1
+/// install (sharedassets9.assets + decompiled Assembly-CSharp.dll); see
+/// bodies.rs for the full derivation and the `atmo` module for the
+/// machine-generated atmosphere model (tools/gen_atmo_rs.py).
 pub mod kerbin {
-    /// Mean radius, meters.
+    /// Mean radius, meters (decoded).
     pub const RADIUS_M: f64 = 600_000.0;
     /// Standard gravitational parameter (GM), m^3/s^2.
+    /// Decoded: Radius² · GeeASL · g0 = 3.5316e12 exactly.
     pub const MU: f64 = 3.5316e12;
-    /// Surface gravity, m/s^2 (consistent with MU / RADIUS_M^2).
+    /// Surface gravity, m/s^2 (decoded GeeASL · g0 = 9.81).
     pub const SURFACE_G: f64 = 9.81;
-    /// Exponential atmosphere scale height, meters.
-    pub const ATMO_SCALE_HEIGHT_M: f64 = 5_000.0;
-    /// Sea-level air density, kg/m^3.
-    pub const ATMO_SEA_LEVEL_DENSITY: f64 = 1.225;
-    /// Top of atmosphere, meters — KSP hard-caps drag above this.
+    /// Top of atmosphere, meters — at/above this, P = T = ρ = 0 (decoded
+    /// `atmosphereDepth`). The real pressure/temperature model lives in
+    /// the `atmo` module (serialized stock FloatCurves).
     pub const ATMO_TOP_M: f64 = 70_000.0;
     /// Sidereal day, seconds (Kerbin spins a 6-hour day).
     pub const DAY_S: f64 = 21_600.0;
@@ -43,25 +43,23 @@ pub mod kerbin {
 /// Standard gravity, m/s².
 pub const G0: f64 = 9.80665;
 
-/// Air density at altitude `alt_m` using KSP's exponential atmosphere model.
+/// Air density at altitude `alt_m` over Kerbin using the stock model.
 ///
-/// Returns 0.0 above the top of atmosphere (Kerbin: 70 km).
+/// Returns 0.0 at/above the top of atmosphere (70 km).
 pub fn atmosphere_density(alt_m: f64) -> f64 {
     atmosphere_density_body(alt_m, &crate::bodies::KERBIN)
 }
 
-/// Air density at altitude `alt_m` above `body` (KSP exponential model).
-///
-/// Returns 0.0 for airless bodies (`atmo_top_m <= 0`) and above the body's
-/// top of atmosphere.
+/// Air density (kg/m³) at altitude `alt_m` above `body` — the stock model
+/// decoded from `CelestialBody` (decompiled): pressure and temperature come
+/// from the body's serialized FloatCurves (Unity AnimationCurve,
+/// ClampForever) and density follows the ideal-gas chain
+/// `GetDensity(P, T) = P · 1000 · M / (R · T)`. Returns 0.0 for airless
+/// bodies and at/above the atmosphere depth.
 pub fn atmosphere_density_body(alt_m: f64, body: &crate::bodies::Body) -> f64 {
-    if body.atmo_top_m <= 0.0
-        || body.atmo_sea_level_density <= 0.0
-        || alt_m >= body.atmo_top_m
-    {
-        0.0
-    } else {
-        body.atmo_sea_level_density * (-(alt_m / body.atmo_scale_height_m)).exp()
+    match body.atmo {
+        Some(spec) => crate::atmo::density(spec, alt_m),
+        None => 0.0,
     }
 }
 

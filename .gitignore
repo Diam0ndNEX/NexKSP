@@ -3,3 +3,5 @@ target/
 save/
 # Extracted Unity art (regenerable from the KSP1 install via tools/extract_textures.py)
 assets-extracted/
+# ILSpy decompile of the game's Assembly-CSharp.dll (tools/decompile step)
+decompiled/

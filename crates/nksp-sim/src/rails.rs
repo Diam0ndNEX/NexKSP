@@ -440,7 +440,11 @@ mod tests {
         let mut f = RailsFlight::new(v, VesselState::on_pad(), &KERBIN);
         f.vessel.fire_stage(); // stage 1 ignition at liftoff
 
-        const TARGET_APO_ALT: f64 = 100_000.0;
+        // Ascent targets. 80 km (was 100 km): under the decoded stock
+        // atmosphere (1.4-2.5x denser at 5-40 km than the old exponential)
+        // a lower parking orbit is both cheaper to reach and cheaper to
+        // round out, and the cutoff gate opens earlier with more fuel left.
+        const TARGET_APO_ALT: f64 = 80_000.0;
         let mut phase: u8 = 0; // 0 ascent, 1 coast, 2 circularize, 3 done
         let mut t = 0.0f64;
         let mut max_alt = 0.0f64;
@@ -459,8 +463,8 @@ mod tests {
             let vel = s.vel; // Copy before the mutable tick borrow
 
             // Staging by fuel thresholds (the bottom-up pool drains
-            // S3-14400 #1 -> #2 -> S3-7200, so thresholds protect the
-            // upper tanks).
+            // S3-14400 #1 -> #2 -> S3-7200 -> S3-3600, so thresholds
+            // protect the upper tanks).
             if fuel_of(&f.vessel, "Kerbodyne S3-14400 Fuel Tank") <= 50.0
                 && f.vessel.next_stage == 2
             {
@@ -479,6 +483,15 @@ mod tests {
                 );
                 f.vessel.fire_stage(); // drop stage 2, light the orbital Wolfhound
             }
+            if fuel_of(&f.vessel, "Kerbodyne S3-7200 Fuel Tank") <= 50.0
+                && f.vessel.next_stage == 4
+            {
+                eprintln!(
+                    "[diag] t={t:.1} STAGE4 alt={alt:.0} v={:.0} apo={apo_alt:.0} peri={peri_alt:.0}",
+                    norm3(vel),
+                );
+                f.vessel.fire_stage(); // drop stage 3, light the Cheetah
+            }
 
             // Guidance: KSP-style ascent profile — burn through the lower
             // stages on a gravity turn, cut to coast once the orbital
@@ -493,15 +506,18 @@ mod tests {
                     // 60 m/s, then pitch over in proportion to speed,
                     // reaching near-horizontal by ~1.1 km/s. Velocity-based
                     // (not altitude-based) so it adapts to this stack's high
-                    // TWR.
+                    // TWR. (A faster 750 ramp was measured worse after the
+                    // atmosphere port — steering losses in the denser air
+                    // cost ~900 kg of cutoff margin.)
                     let v = norm3(vel);
                     let pitch = if alt < 1_000.0 || v < 60.0 {
                         0.0
                     } else {
                         (1.45 * ((v - 60.0) / 1_040.0)).clamp(0.0, 1.45)
                     };
-                    // Cut to coast only when apoapsis >= target AND the
-                    // rocket is flying nearly horizontally. A round orbit at
+                    // Cut to coast only when the circularization stage is
+                    // lit (stage 4) AND apoapsis >= target AND the rocket
+                    // is flying nearly horizontally. A round orbit at
                     // cutoff is what makes the apoapsis circularization burn
                     // cheap; cutting off still-climbing (steep) leaves an
                     // e~0.98 orbit that costs ~2 km/s to round out.
@@ -509,7 +525,7 @@ mod tests {
                     let v_rad = (vel[0] * s.pos[0] + vel[1] * s.pos[1]) / rp;
                     let v_tan = (-vel[0] * s.pos[1] + vel[1] * s.pos[0]) / rp;
                     let round = v_tan > 0.0 && v_rad * v_rad < 0.2 * v_tan * v_tan;
-                    if f.vessel.next_stage >= 4 && apo_alt >= TARGET_APO_ALT && round {
+                    if f.vessel.next_stage >= 5 && apo_alt >= TARGET_APO_ALT && round {
                         phase = 1; // round orbit at target: coast
                     }
                     (pitch, 1.0)

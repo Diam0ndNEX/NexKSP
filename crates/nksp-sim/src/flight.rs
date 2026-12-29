@@ -92,14 +92,20 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
     let r_len = norm3(s.pos);
     let alt = r_len - body.radius_m;
 
-    // Ambient density ratio (drives SL↔vacuum Isp interpolation in
-    // consume_fuel). Set before the burn so this tick's consumption uses
-    // the current Isp. Airless bodies: ratio 0 → vacuum Isp.
+    // --- Atmosphere (real stock curves) + engine Isp interpolation ---
     let rho = crate::atmosphere_density_body(alt, body);
-    v.atm_ratio = if body.atmo_sea_level_density > 0.0 {
-        (rho / body.atmo_sea_level_density).clamp(0.0, 1.0)
-    } else {
-        0.0
+    // Stock engine model (ModuleEngine, decompiled): Isp = the engine's
+    // `atmosphereCurve`.Evaluate(staticPressureAtm), where
+    // staticPressureAtm = GetPressure(alt) · 0.009869232667160128
+    // (= P_kPa / 101.325). Isp is driven by PRESSURE, not density ratio.
+    // Set before the burn so this tick's consumption uses the current Isp.
+    // With the 2-point (SL, vacuum) stand-in curves that reduces to linear
+    // interpolation clamped to [0, 1] — the real curves' third key (3 atm,
+    // Isp → ~0) is unreachable on Kerbin: sea level is the pressure max.
+    // Airless bodies: ratio 0 → vacuum Isp.
+    v.atm_ratio = match body.atmo {
+        Some(spec) => crate::atmo::pressure_atm(spec, alt).clamp(0.0, 1.0),
+        None => 0.0,
     };
 
     // Burn fuel so flameouts take effect this tick.
