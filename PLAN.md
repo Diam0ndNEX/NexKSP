@@ -165,6 +165,17 @@ dev-log entry in this file (status updates below).
   camera, HUD (alt/speed/mass/fuel/stage/throttle/SAS), controls (Space stage,
   W/S SAS pitch, Shift/Ctrl throttle, T SAS). `cargo check --workspace` clean,
   6/6 sim tests green, app launched on the laptop.
+- 2026-12-28 — **M1 verified running**: app stable on the laptop (Bevy 0.20 /
+  Vulkan / RTX 5060). Fixed three Bevy 0.20 API issues: `delta_secs()` is f32;
+  hierarchy `.get()`/`set_parent` gone → parts unparented, placed in render_sync;
+  B0001 requires `Without<>` for provably disjoint queries (With<A> vs With<B>
+  alone is not disjoint). KSP1 reference install located at
+  `C:/games/kerbal space program` (Steam build 03187 ≈ 1.12.x): 753 stock part
+  .cfg files (exact part stats), Physics.cfg, PartDatabase.cfg,
+  Assembly-CSharp.dll (decompilable for behavior reference), OST, saves/Ships
+  format references. User reports ~223 files missing vs a full install; nothing
+  critical appears absent. Stock body orbital constants not found as .cfg under
+  GameData (likely Unity assets) — locate during M2.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
