@@ -258,9 +258,41 @@ pub fn summarize(specs: &[VabPartSpec], vessel: &Vessel) -> BuildSummary {
     }
 }
 
+// ---------------------------------------------------------------------------
+// M5 chunk 2: tech gating for the VAB part list.
+// ---------------------------------------------------------------------------
+
+/// Stock KSP: the VAB shows only parts whose `TechRequired` node is
+/// unlocked. Catalog `tech` values:
+/// - `""` — no TechRequired in the cfg (the 5 Prebuilt EVA/flag parts
+///   and any parsed-without-field entry): available from the start.
+/// - `"start"` — explicitly gated on the root node: available from the
+///   start (11 stock parts).
+/// - a node id — available once that node is unlocked.
+/// - `"Unresearcheable"` — the PotatoComet/PotatoRoid marker: never in
+///   the tree, so never available via research (documented; the exact
+///   career/sandbox treatment is PC-decompile-gated).
+pub fn part_unlocked(cp: &CatalogPart, state: &crate::tech::TechState) -> bool {
+    match cp.tech {
+        "" | "start" => true,
+        "Unresearcheable" => false,
+        t => state.is_unlocked(t),
+    }
+}
+
+/// The VAB's part list: catalog parts whose tech is unlocked, in
+/// catalog order (the UI filters/sorts as it likes).
+pub fn unlocked_parts(state: &crate::tech::TechState) -> Vec<&'static CatalogPart> {
+    catalog::CATALOG
+        .iter()
+        .filter(|cp| part_unlocked(cp, state))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tech::TechState;
     use crate::vessel::template_rocket_orbital;
 
     /// The E5 Mun stack from [`template_rocket_orbital`], rebuilt from
@@ -481,5 +513,60 @@ mod tests {
             .unwrap();
         assert_eq!(mainsail.burn_stage, Some(1)); // KSP 5 = first press
         assert_eq!(cheetah.burn_stage, Some(2)); // KSP 2 = second press
+    }
+
+    #[test]
+    fn tech_gating_ships_start_parts_and_hides_the_rest() {
+        let st = TechState::new();
+        // Start-gated parts are available from the beginning.
+        let mk1 = catalog::by_name("mk1pod").unwrap();
+        assert!(part_unlocked(mk1, &st), "mk1pod is TechRequired = start");
+        assert_eq!(mk1.tech, "start");
+        // Gated parts are not.
+        let tank = catalog::by_name("fuelTankSmallFlat").unwrap();
+        assert_eq!(tank.tech, "basicRocketry");
+        assert!(!part_unlocked(tank, &st));
+        // The potato marker is never research-available.
+        let potato = catalog::by_name("PotatoRoid").unwrap();
+        assert_eq!(potato.tech, "Unresearcheable");
+        assert!(!part_unlocked(potato, &st));
+        // unlocked_parts agrees with part_unlocked over the whole catalog.
+        let list = unlocked_parts(&st);
+        assert_eq!(
+            list.len(),
+            catalog::CATALOG
+                .iter()
+                .filter(|cp| part_unlocked(cp, &st))
+                .count()
+        );
+        assert!(list.iter().any(|cp| cp.name == "mk1pod"));
+        assert!(!list.iter().any(|cp| cp.name == "fuelTankSmallFlat"));
+    }
+
+    #[test]
+    fn research_widens_the_vab_part_list() {
+        use crate::science::ScienceStore;
+        let mut st = TechState::new();
+        let mut store = ScienceStore::new();
+        store.points = 1000.0;
+        // basicRocketry unlocks fuelTankSmallFlat (stock: it hangs off
+        // basicRocketry in the tree).
+        assert!(
+            !unlocked_parts(&st)
+                .iter()
+                .any(|cp| cp.name == "fuelTankSmallFlat")
+        );
+        st.research("basicRocketry", &mut store).unwrap();
+        assert!(
+            unlocked_parts(&st)
+                .iter()
+                .any(|cp| cp.name == "fuelTankSmallFlat")
+        );
+        // engineering101 unlocks the Decoupler_1 tier (all-parents or
+        // any-parent rule aside, its only parent chain reaches start).
+        st.research("engineering101", &mut store).unwrap();
+        let dec = catalog::by_name("Decoupler_1").unwrap();
+        assert_eq!(dec.tech, "engineering101");
+        assert!(part_unlocked(dec, &st));
     }
 }

@@ -481,6 +481,15 @@ dev-log entry in this file (status updates below).
   start — and VariantThemes.cfg, not a part). *(An earlier "8 files"
   note was a glob artifact: two-level glob vs the three-level
   Parts/<Category>/<Part>/<file>.cfg layout.)*
+- 2026-12-29 — **M5 chunk 2: VAB tech gating.** `vab.rs`:
+  `part_unlocked()` + `unlocked_parts()` — the catalog's existing
+  `tech` field (from `TechRequired`, 353/359 parts) gates the VAB
+  list: `""`/`"start"` available from the beginning, node ids need
+  the node unlocked, `"Unresearcheable"` (PotatoComet/PotatoRoid)
+  never research-available (documented). 2 new tests on real stock
+  parts (mk1pod/fuelTankSmallFlat/PotatoRoid/Decoupler_1) →
+  **95/95 green**. App-side VAB wiring waits for the career-state
+  chunk (the app has no TechState resource yet).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
