@@ -120,7 +120,7 @@ def main():
         n_chutes += is_chute
 
         cost = float(p.get("cost") or 0.0)
-        mass = float(p.get("mass") or 0.0)
+        mass = float(p.get("mass") or 0.0) * 1000.0  # KSP cfg masses are tons; the field is kg.
         title = p.get("title") or p["name"]
         tech = p.get("tech") or ""
 
@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(e.thrust_n, crate::part_stats::MAST.max_thrust_n);
         assert_eq!(e.sl_isp_s, crate::part_stats::MAST.sl_isp_s);
         assert_eq!(e.vac_isp_s, crate::part_stats::MAST.vac_isp_s);
-        assert_eq!(mast.mass_kg, crate::part_stats::MAST.dry_mass_t);
+        assert_eq!(mast.mass_kg, crate::part_stats::MAST.dry_mass_t * 1000.0);
 
         let wh = by_name("LiquidEngineRE-J10").unwrap();
         assert_eq!(
@@ -260,13 +260,13 @@ mod tests {
         );
 
         let pod = by_name("mk1pod_v2").unwrap();
-        assert_eq!(pod.mass_kg, crate::part_stats::MK1_POD.dry_mass_t);
+        assert_eq!(pod.mass_kg, crate::part_stats::MK1_POD.dry_mass_t * 1000.0);
         assert!(pod.is_pod);
         assert!(by_name("Decoupler_1p5").unwrap().is_decoupler);
         assert!(by_name("parachuteSingle").unwrap().is_chute);
         assert_eq!(
             by_name("tailfin").unwrap().mass_kg,
-            crate::part_stats::TAILFIN.dry_mass_t
+            crate::part_stats::TAILFIN.dry_mass_t * 1000.0
         );
     }
 

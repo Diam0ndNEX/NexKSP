@@ -19,6 +19,7 @@ pub mod part_stats;
 pub mod rails;
 pub mod save;
 pub mod sfs;
+pub mod vab;
 pub mod vessel;
 
 /// Kerbin — the starter body. Constants decoded 1:1 from the user's KSP1

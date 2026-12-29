@@ -264,6 +264,29 @@ dev-log entry in this file (status updates below).
   Tests: parses both real KSP reference files; exact round-trip;
   save → load → resume bit-identical through 100 s of autopilot flight.
   40/40. Next: M3 VAB — part placement UI on top of this save layer.
+- 2026-12-29 — **M3 step 1: full stock parts catalog** (commit 8ed0b4e).
+  `tools/gen_catalog.py` → machine-generated `catalog.rs`: 506 deduped
+  stock parts (52 engines, 34 pods, 33 decouplers, 5 parachutes) with
+  category/cost/tech/mass/fuel/engine data from `parts.json`; KSP cfg
+  masses are tons → converted to kg. Tests embedded in the generated
+  file so they survive regeneration.
+- 2026-12-29 — **M3 step 2: VAB domain logic** (`vab.rs`).
+  `build_vessel(name, specs)` builds a `Vessel` from catalog parts in
+  VAB placement order (root first) with KSP-faithful staging: specs
+  carry `Part.inverseStage` (0-based, -1 = passive, **higher fires
+  earlier** — verified against the install's own `Ariane 5.craft`
+  (Mainsail+SRBs istg=3 = liftoff, boosters 2, fairing 1, Poodle+core
+  decoupler 0 = upper stage last) and `Bug-E Buggy.craft` (all passive
+  parts -1)). Separation model matches the tested template: decouplers
+  drop at their own press; everything else drops when the nearest
+  decoupler above fires. `summarize()` = the VAB panel (part count,
+  mass, cost, fuel, stage presses, liftoff TWR). Geometry: the ten E5
+  parts reproduce `template_rocket_orbital` exactly; the rest get
+  documented per-category approximations until .mu mesh extraction.
+  Equivalence test: the E5 Mun stack rebuilt from the catalog matches
+  the template's totals (mass/fuel/thrust) and staging semantics.
+  49/49. Next: M3 step 3 — the Bevy VAB UI (parts list, placement,
+  stage +/- assignment) on top of `vab.rs`.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
