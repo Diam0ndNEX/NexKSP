@@ -429,6 +429,16 @@ dev-log entry in this file (status updates below).
   nothing. 2 new tests → **82/82 green**. **M4 sim-side list complete**
   (landing, science, recovery); remaining M4: per-body atmosphere
   polish + app-side chute/leg/landing indicators.
+- 2026-12-29 — **M4 chunk 5: app-side indicators (flight HUD).**
+  Three new HUD lines driven by the M4 sim state: **Status**
+  (DESTROYED/SPLASHDOWN/LANDED/PRELAUNCH (pad)/FLYING — the pad rule
+  matches `save::situation`'s LANDED class), **Chutes x/y out (n cut)
+  · Legs x/y out** (blank when the vessel carries neither), and
+  **Peak temp** (blank below 400 K). `G` toggles gear/legs via
+  `landing::toggle_legs` (app convenience — stock binds gear to
+  action groups, not a fixed key; documented in the header). Hint
+  line updated. Verified by the workspace gate (nksp-app compiles
+  under `cargo test --workspace`).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

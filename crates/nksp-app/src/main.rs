@@ -9,6 +9,8 @@
 //! - `W`/`S`  SAS pitch target up/down
 //! - `Shift`/`Ctrl` throttle up/down
 //! - `T`      toggle SAS
+//! - `G`      toggle landing gear/legs (app convenience — stock KSP
+//!   binds gear to action groups, not a fixed key)
 //!
 //! Render mapping (M1 planar simplification): sim (downrange, radial,
 //! crossrange) -> render (X, Y, Z); altitude is `pos[0] - R`. The single
@@ -62,6 +64,13 @@ struct HudTexts {
     fuel: Entity,
     stage: Entity,
     control: Entity,
+    /// M4: KSP-situation line (PRELAUNCH/LANDED/SPLASHDOWN/FLYING/…).
+    status: Entity,
+    /// M4: chute + leg deployment counts (blank when the vessel
+    /// carries neither).
+    gear: Entity,
+    /// M4: peak part temperature (blank below 400 K).
+    temp: Entity,
 }
 
 /// Sim state -> render position (the only f64->f32 crossing).
@@ -182,9 +191,12 @@ fn setup_flight(
     let control = commands
         .spawn((mk("Throttle 100% · SAS 0°"), hud(136.0)))
         .id();
+    let status = commands.spawn((mk("Status: PRELAUNCH"), hud(160.0))).id();
+    let gear = commands.spawn((mk(""), hud(184.0))).id();
+    let temp = commands.spawn((mk(""), hud(208.0))).id();
     let hint = commands
         .spawn((
-            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS"),
+            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS · G: gear"),
             TextFont {
                 font_size: FontSize::Px(14.0),
                 ..default()
@@ -205,6 +217,9 @@ fn setup_flight(
         fuel,
         stage,
         control,
+        status,
+        gear,
+        temp,
     });
 }
 
@@ -224,6 +239,15 @@ fn simulate(
     }
     if keys.just_pressed(KeyCode::KeyT) {
         ctrl.sas_on = !ctrl.sas_on;
+    }
+    if keys.just_pressed(KeyCode::KeyG) {
+        // G: toggle landing gear/legs (app convenience; stock KSP
+        // binds gear to action groups, not a fixed key).
+        let out = sim.vessel.parts.iter().any(|p| {
+            p.leg_state == Some(nksp_sim::landing::LegState::Deployed)
+                || p.leg_state == Some(nksp_sim::landing::LegState::Deploying)
+        });
+        nksp_sim::landing::toggle_legs(&mut sim.vessel, !out);
     }
     let dt = time.delta_secs().min(0.25) as f64;
     if keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight) {
@@ -426,5 +450,64 @@ fn update_hud(
             if ctrl.sas_on { "ON" } else { "OFF" },
             ctrl.sas_target.to_degrees()
         );
+    }
+    // --- M4 indicators: situation, chute/leg deployment, peak temp.
+    if let Ok(mut t) = q.get_mut(hud.status) {
+        let alt = s.altitude_m(&KERBIN);
+        let status = if v.destroyed {
+            "DESTROYED"
+        } else if v.splashed {
+            "SPLASHDOWN"
+        } else if v.landed {
+            "LANDED"
+        } else if alt <= 1.0 && speed < 3.0 {
+            // Same rule as `save::situation`'s LANDED class — on the
+            // bare sphere a resting, unflagged vessel is on the pad.
+            "PRELAUNCH (pad)"
+        } else {
+            "FLYING"
+        };
+        t.0 = format!("Status: {status}");
+    }
+    if let Ok(mut t) = q.get_mut(hud.gear) {
+        use nksp_sim::landing::LegState;
+        use nksp_sim::parachutes::ChuteState;
+        let chutes: Vec<ChuteState> = v.parts.iter().filter_map(|p| p.chute_state).collect();
+        let ch_out = chutes
+            .iter()
+            .filter(|c| **c == ChuteState::FullyDeployed)
+            .count();
+        let ch_cut = chutes.iter().filter(|c| **c == ChuteState::Cut).count();
+        let legs_total = v.parts.iter().filter(|p| p.leg_state.is_some()).count();
+        let legs_out = v
+            .parts
+            .iter()
+            .filter(|p| p.leg_state == Some(LegState::Deployed))
+            .count();
+        t.0 = if chutes.is_empty() && legs_total == 0 {
+            String::new()
+        } else {
+            let cut = if ch_cut > 0 {
+                format!(" ({ch_cut} cut)")
+            } else {
+                String::new()
+            };
+            format!(
+                "Chutes {ch_out}/{} out{cut} · Legs {legs_out}/{legs_total} out",
+                chutes.len()
+            )
+        };
+    }
+    if let Ok(mut t) = q.get_mut(hud.temp) {
+        let max_t = v
+            .parts
+            .iter()
+            .map(|p| p.temperature_k)
+            .fold(0.0f64, f64::max);
+        t.0 = if max_t > 400.0 {
+            format!("Peak temp: {max_t:.0} K ⚠")
+        } else {
+            String::new()
+        };
     }
 }
