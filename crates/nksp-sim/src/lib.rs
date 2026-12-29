@@ -33,6 +33,7 @@ pub mod sfs;
 pub mod tech;
 pub mod tech_tree;
 pub mod thermal;
+pub mod tracking;
 pub mod trait_defs;
 pub mod vab;
 pub mod vessel;

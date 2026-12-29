@@ -557,6 +557,17 @@ dev-log entry in this file (status updates below).
   application semantics live in PC-only code (`KerbalExperience`);
   experience gain, level-ups, training and tourist funds behaviour
   are follow-ups.
+- 2026-12-30 — **M5 chunk 7: tracking station (registry).**
+  `tracking.rs`: `TrackedVessel` (pid/name/situation via
+  `save::situation`/dominant body/mass/crew names/altitude),
+  `TrackingStation` registry (insert-or-replace by pid, remove on
+  recovery, get/list/count/contains) and `snapshot()` from a live
+  `RailsFlight`. Stock semantics documented: every built/launched
+  vessel appears (pad reads LANDED), recovery removes the entry
+  (recovery.rs is the payout side — the app chunk wires both),
+  docking merge keeps one entry (follow-up). Crew names carried but
+  unassigned (Vessel has no crew field yet — kerbal.rs wiring is a
+  follow-up). 3 new tests → **113/113 green**.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
