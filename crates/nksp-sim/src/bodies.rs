@@ -32,6 +32,12 @@ pub struct Body {
     pub orbit_inc_rad: f64,
     /// Mean anomaly at UT 0 s, radians.
     pub orbit_m0_rad: f64,
+    /// Atmosphere scale height, meters. 0 => airless body (no atmosphere).
+    pub atmo_scale_height_m: f64,
+    /// Sea-level air density, kg/m^3. 0 => airless.
+    pub atmo_sea_level_density: f64,
+    /// Top of atmosphere, meters. 0 => airless.
+    pub atmo_top_m: f64,
 }
 
 /// Kerbin — homeworld. Values match the `kerbin` module in lib.rs.
@@ -45,9 +51,13 @@ pub const KERBIN: Body = Body {
     orbit_a_m: 0.0, // orbits Kerbol Sun (M4+)
     orbit_inc_rad: 0.0,
     orbit_m0_rad: 0.0,
+    atmo_scale_height_m: 5_000.0,
+    atmo_sea_level_density: 1.225,
+    atmo_top_m: 70_000.0,
 };
 
 /// Mun — Kerbin's moon. Wiki-consistent values (see module docs).
+/// Airless (KSP: no atmosphere).
 pub const MUN: Body = Body {
     name: "Mun",
     radius_m: 200_000.0,
@@ -58,9 +68,12 @@ pub const MUN: Body = Body {
     orbit_a_m: 12_000_000.0,
     orbit_inc_rad: 0.0,
     orbit_m0_rad: 1.98,
+    atmo_scale_height_m: 0.0,
+    atmo_sea_level_density: 0.0,
+    atmo_top_m: 0.0,
 };
 
-/// Minmus — Kerbin's distant, low-gravity moon.
+/// Minmus — Kerbin's distant, low-gravity moon. Airless (KSP: no atmosphere).
 pub const MINMUS: Body = Body {
     name: "Minmus",
     radius_m: 60_000.0,
@@ -71,6 +84,9 @@ pub const MINMUS: Body = Body {
     orbit_a_m: 47_000_000.0,
     orbit_inc_rad: 0.10471975511965977, // 6 degrees
     orbit_m0_rad: 0.94,
+    atmo_scale_height_m: 0.0,
+    atmo_sea_level_density: 0.0,
+    atmo_top_m: 0.0,
 };
 
 /// All bodies relevant so far, in order of progression.

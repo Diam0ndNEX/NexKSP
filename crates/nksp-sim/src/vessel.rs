@@ -158,6 +158,13 @@ impl Vessel {
         self.thrust_n() > 0.0
     }
 
+    /// True while an engine is actually producing thrust (lit AND throttle
+    /// above zero). Used by the rails mode machine: a vessel only leaves
+    /// physics flight when no engine is pushing it.
+    pub fn thrusting(&self) -> bool {
+        self.thrust_n() > 0.0 && self.throttle > 0.0
+    }
+
     /// Fire the next stage: drop parts assigned to it, ignite its engines,
     /// advance the stage counter. Returns the stage that fired.
     pub fn fire_stage(&mut self) -> u32 {
@@ -230,6 +237,163 @@ pub fn part(def: PartDef, drop_stage: Option<u32>, burn_stage: Option<u32>) -> P
         drop_stage,
         burn_stage,
     }
+}
+
+/// The M2 orbital demo launcher: the M1 template plus a fourth stage
+/// (vacuum engine + small tank) that survives staging and provides the
+/// Δv for circularization and the Hohmann transfer to Mun.
+///
+/// Staging plan (autopilot in the tests/demo):
+/// - stage 1 ignites at liftoff;
+/// - stage 2 when tank 1 is dry (drops stage 1, lights stage 2);
+/// - stage 3 when tank 2 is dry (drops stage 2 hardware — separation only);
+/// - stage 4 lights the orbital engine immediately after.
+///
+/// The bottom-up fuel pool drains tank1 -> tank2 -> tank4 in stack order,
+/// so the fuel-threshold staging protects the upper tanks.
+pub fn template_rocket_orbital(name: &str) -> Vessel {
+    let engine_1 = PartDef {
+        name: "NexSpark-200",
+        mass_dry_kg: 500.0,
+        fuel_kg: 0.0,
+        length_m: 1.2,
+        radius_m: 0.6,
+        engine: Some(EngineDef {
+            thrust_n: 200_000.0,
+            isp_s: 250.0,
+        }),
+        drag_cd: 0.8,
+        drag_area_m2: 1.13,
+    };
+    let fins = PartDef {
+        name: "NexFins-4",
+        mass_dry_kg: 80.0,
+        fuel_kg: 0.0,
+        length_m: 1.0,
+        radius_m: 0.6,
+        engine: None,
+        drag_cd: 1.0,
+        drag_area_m2: 2.0,
+    };
+    let tank_1 = PartDef {
+        name: "NexTank-9t",
+        mass_dry_kg: 750.0,
+        fuel_kg: 9_000.0,
+        length_m: 6.0,
+        radius_m: 1.25,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: 4.91,
+    };
+    let decoupler_1 = PartDef {
+        name: "Decoupler-S",
+        mass_dry_kg: 100.0,
+        fuel_kg: 0.0,
+        length_m: 0.3,
+        radius_m: 1.25,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: 4.91,
+    };
+    let engine_2 = PartDef {
+        name: "NexSpark-80",
+        mass_dry_kg: 500.0,
+        fuel_kg: 0.0,
+        length_m: 1.0,
+        radius_m: 0.5,
+        engine: Some(EngineDef {
+            thrust_n: 80_000.0,
+            isp_s: 250.0,
+        }),
+        drag_cd: 0.8,
+        drag_area_m2: 0.79,
+    };
+    let tank_2 = PartDef {
+        name: "NexTank-3t",
+        mass_dry_kg: 400.0,
+        fuel_kg: 3_000.0,
+        length_m: 3.0,
+        radius_m: 0.9,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: 2.54,
+    };
+    let decoupler_2 = PartDef {
+        name: "Decoupler-S",
+        mass_dry_kg: 100.0,
+        fuel_kg: 0.0,
+        length_m: 0.3,
+        radius_m: 0.9,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: 2.54,
+    };
+    // Stage 4: vacuum-optimized orbital maneuvering stage. Lights in space
+    // (TWR < 1 on the pad is fine — it never lifts off the pad).
+    let engine_4 = PartDef {
+        name: "NexVac-20",
+        mass_dry_kg: 300.0,
+        fuel_kg: 0.0,
+        length_m: 0.8,
+        radius_m: 0.5,
+        engine: Some(EngineDef {
+            thrust_n: 20_000.0,
+            isp_s: 300.0, // vacuum-optimized; burns only above the atmosphere
+        }),
+        drag_cd: 0.8,
+        drag_area_m2: 0.79,
+    };
+    let tank_4 = PartDef {
+        name: "NexTank-Orbital",
+        mass_dry_kg: 500.0,
+        fuel_kg: 1_500.0,
+        length_m: 3.0,
+        radius_m: 0.5,
+        engine: None,
+        drag_cd: 0.5,
+        drag_area_m2: 0.79,
+    };
+    let pod = PartDef {
+        name: "Command-Pod",
+        mass_dry_kg: 400.0,
+        fuel_kg: 0.0,
+        length_m: 1.0,
+        radius_m: 0.6,
+        engine: None,
+        drag_cd: 0.8,
+        drag_area_m2: 1.13,
+    };
+    let chute = PartDef {
+        name: "Parachute-16",
+        mass_dry_kg: 50.0,
+        fuel_kg: 0.0,
+        length_m: 0.8,
+        radius_m: 0.6,
+        engine: None,
+        drag_cd: 0.8,
+        drag_area_m2: 0.66,
+    };
+
+    Vessel::new(
+        name,
+        vec![
+            // Bottom-to-top.
+            part(engine_1, Some(2), Some(1)),
+            part(fins, Some(2), None),
+            part(tank_1, Some(2), None),
+            part(decoupler_1, Some(2), None),
+            // Stage 2 drops the first stage, ignites engine 2.
+            part(engine_2, Some(3), Some(2)),
+            part(tank_2, Some(3), None),
+            part(decoupler_2, Some(3), None),
+            // Stage 4: orbital maneuvering stage (survives stage 3).
+            part(engine_4, None, Some(4)),
+            part(tank_4, None, None),
+            // Stage 3 drops the second stage; pod + chute ride it down.
+            part(pod, None, None),
+            part(chute, None, None),
+        ],
+    )
 }
 
 /// The hardcoded M1 demo launcher: a stable, TWR > 1 three-stage rocket that

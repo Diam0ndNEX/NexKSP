@@ -1,16 +1,20 @@
-//! M1 flight physics: planar rigid body, spherical gravity, KSP exponential
-//! atmosphere, staging-driven thrust.
+//! M2 flight physics: rigid body, spherical gravity of an arbitrary body,
+//! KSP exponential atmosphere per body, staging-driven thrust.
 //!
-//! Intentional M1 simplifications (documented, revisited in later milestones):
+//! Intentional simplifications (documented, revisited in later milestones):
 //! - Planar attitude: the vessel stays in the launch plane (X-Y). Full 3D
-//!   attitude control arrives in M2.
+//!   attitude control arrives later in M2.
+//! - Body rotation ignored in physics (the pad is inertially fixed).
 //! - Rigid body: no per-part joints or flex (M3+).
 //! - Thrust acts along the body axis only; control authority comes from
 //!   reaction wheels (torque-limited) plus aerodynamic CoP/CoM stability.
 //! - Fixed 50 Hz tick; semi-implicit Euler integration.
+//!
+//! On-rails (Kepler) flight, the Physics<->Rails mode machine and patched-conic
+//! SOI transitions live in `crate::rails`.
 
+use crate::bodies::{Body, KERBIN};
 use crate::vessel::Vessel;
-use crate::{atmosphere_density, kerbin};
 
 /// Physics tick rate, Hz.
 pub const TICK_HZ: f64 = 50.0;
@@ -40,24 +44,24 @@ pub struct VesselState {
 }
 
 impl VesselState {
-    /// At rest on the equatorial pad: position (R, 0, 0), nose up.
+    /// At rest on the equatorial Kerbin pad: position (R, 0, 0), nose up.
     pub fn on_pad() -> Self {
         Self {
-            pos: [kerbin::RADIUS_M, 0.0, 0.0],
+            pos: [KERBIN.radius_m, 0.0, 0.0],
             vel: [0.0; 3],
             pitch: 0.0,
             pitch_rate: 0.0,
         }
     }
 
-    /// Altitude above the surface, m.
-    pub fn altitude_m(&self) -> f64 {
-        norm3(self.pos) - kerbin::RADIUS_M
+    /// Altitude above the surface of `body`, m.
+    pub fn altitude_m(&self, body: &Body) -> f64 {
+        norm3(self.pos) - body.radius_m
     }
 
-    /// True while touching (or below) the surface.
-    pub fn grounded(&self) -> bool {
-        self.altitude_m() <= 0.0
+    /// True while touching (or below) the surface of `body`.
+    pub fn grounded(&self, body: &Body) -> bool {
+        self.altitude_m(body) <= 0.0
     }
 }
 
@@ -81,8 +85,8 @@ pub struct ControlInput {
     pub sas_target: Option<f64>,
 }
 
-/// Advance the simulation by one fixed tick (1/50 s).
-pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput) {
+/// Advance the simulation by one fixed tick (1/50 s) around `body`.
+pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Body) {
     v.throttle = input.throttle.clamp(0.0, 1.0);
 
     // Burn fuel first so flameouts take effect this tick.
@@ -101,19 +105,19 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput) {
     }
 
     let r_len = norm3(s.pos);
-    let alt = r_len - kerbin::RADIUS_M;
+    let alt = r_len - body.radius_m;
     let up_hat = [s.pos[0] / r_len, s.pos[1] / r_len, s.pos[2] / r_len];
 
     // Body axis (nose direction) in the launch plane.
     let body_up = [s.pitch.cos(), s.pitch.sin(), 0.0];
 
     // --- Gravity: F = -m·μ/r³·r ---
-    let k = kerbin::MU / (r_len * r_len * r_len);
+    let k = body.mu / (r_len * r_len * r_len);
     let mut force = [-k * m * s.pos[0], -k * m * s.pos[1], -k * m * s.pos[2]];
     let mut torque = 0.0;
 
     // --- Drag: ½ρv²·CdA opposing the relative wind, applied at the CoP ---
-    let rho = atmosphere_density(alt);
+    let rho = crate::atmosphere_density_body(alt, body);
     let v_len = norm3(s.vel);
     if rho > 0.0 && v_len > 1e-6 {
         let drag_mag = 0.5 * rho * v_len * v_len * cda;
@@ -166,13 +170,13 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput) {
 
     // --- Ground constraints after integration ---
     let r_new = norm3(s.pos);
-    if r_new < kerbin::RADIUS_M {
-        let scale = kerbin::RADIUS_M / r_new;
+    if r_new < body.radius_m {
+        let scale = body.radius_m / r_new;
         s.pos = [s.pos[0] * scale, s.pos[1] * scale, s.pos[2] * scale];
         let uh = [
-            s.pos[0] / kerbin::RADIUS_M,
-            s.pos[1] / kerbin::RADIUS_M,
-            s.pos[2] / kerbin::RADIUS_M,
+            s.pos[0] / body.radius_m,
+            s.pos[1] / body.radius_m,
+            s.pos[2] / body.radius_m,
         ];
         // Cancel inward radial velocity, apply tangential pad friction.
         let vr = dot3(s.vel, uh);
@@ -188,6 +192,7 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::bodies::KERBIN;
     use crate::vessel::template_rocket;
 
     #[test]
@@ -228,7 +233,7 @@ mod tests {
         let mut max_alt: f64 = 0.0;
         let mut t = 0.0;
         while t < 900.0 {
-            if t > 5.0 && s.grounded() {
+            if t > 5.0 && s.grounded(&KERBIN) {
                 break; // impact/splashdown
             }
             // Autopilot: fire the next stage whenever thrust runs out.
@@ -239,10 +244,10 @@ mod tests {
             let input = ControlInput {
                 throttle: 1.0,
                 pitch_cmd: 0.0,
-                sas_target: Some(if s.altitude_m() > 10_000.0 { 0.5 } else { 0.0 }),
+                sas_target: Some(if s.altitude_m(&KERBIN) > 10_000.0 { 0.5 } else { 0.0 }),
             };
-            step(&mut v, &mut s, &input);
-            max_alt = max_alt.max(s.altitude_m());
+            step(&mut v, &mut s, &input, &KERBIN);
+            max_alt = max_alt.max(s.altitude_m(&KERBIN));
             t += DT;
         }
         eprintln!("apex = {max_alt:.0} m, flight time = {t:.0} s");

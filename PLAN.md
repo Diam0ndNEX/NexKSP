@@ -187,6 +187,33 @@ dev-log entry in this file (status updates below).
   clamping an acos *result* to [-1,1] truncates angles > 1 rad.
   Next M2 chunk: 3D orbit/vessel integration (surface flight <-> orbital
   flight), map view, maneuver planning (Hohmann + node UI).
+- 2026-12-29 — **M2 chunk 2: on-rails flight + maneuvers**. `nksp-sim` now
+  runs the KSP flight-mode machine: `rails::RailsFlight` switches Physics <->
+  Rails (atmosphere top, engine thrusting, bound-orbit guard), with patched-
+  conic SOI transitions (Mun/Minmus entry + moon exit; flyby capture drops to
+  physics since rails is elliptical-only). `flight::step`/atmosphere are now
+  parameterized by `Body` (Mun/Minmus airless). `maneuver` adds Hohmann
+  planning, phase-angle departure windows, navball-frame maneuver nodes.
+  New `template_rocket_orbital` (4-stage). The `full_mission_launch_to_mun_soi`
+  test flies the whole chain: launch -> gravity turn -> staging -> circular
+  parking orbit -> phase-angle wait -> Hohmann burn -> 26,700 s transfer ->
+  Mun SOI capture (arrival prediction error 117 km). 25/25 sim tests green.
+  Bugs found and fixed on the way (all documented in-code):
+  1. `elements_from_state` lost periapsis orientation for *equatorial*
+     orbits (lan degenerates to 0, argp fell to 0) — eccentric equatorial
+     orbits re-propagated rotated; argp now carries the full +X->periapsis
+     angle when the node vector vanishes.
+  2. Planning must use the *position* angle (argp + M), not mean anomaly —
+     added `maneuver::true_angle`; near-circular orbits carry a noisy argp
+     from the tiny eccentricity vector, so mean_angle != position angle.
+  3. `flight.rs` pitch is the *inertial* nose angle from +X, not from local
+     vertical — "prograde" = velocity direction tracked per tick (a fixed
+     PI/2 target points retrograde near apoapsis ~pi from the launch site).
+  4. Circularization cutoff must be tight (~3 km peri-vs-apo): at transfer
+     distances ~90 km of apoapsis error per m/s of local-velocity error, so
+     residual e ~ 0.02 misses the Mun entirely.
+  Next M2 chunk: Mun landing + return (surface flight near moons), navball/
+  map-view UI + time warp in the app, then M3 (VAB).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

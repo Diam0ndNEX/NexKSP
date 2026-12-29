@@ -12,7 +12,7 @@
 //! propagation arrives with maneuver planning (later M2 chunk); `propagate`
 //! guards `e < 1`.
 
-use crate::bodies::{Body, MINMUS, MUN};
+use crate::bodies::Body;
 
 const TWO_PI: f64 = 2.0 * std::f64::consts::PI;
 
@@ -217,14 +217,21 @@ pub fn elements_from_state(pos: [f64; 3], vel: [f64; 3], mu: f64) -> Elements {
     };
 
     // Argument of periapsis.
-    let argp_rad = if n_norm > 1e-9 && e > 1e-9 {
-        let mut w = (dot(&n_vec, &e_vec) / (n_norm * e))
-            .clamp(-1.0, 1.0)
-            .acos();
-        if e_vec[2] < 0.0 {
-            w = TWO_PI - w;
+    let argp_rad = if e > 1e-9 {
+        if n_norm > 1e-9 {
+            let mut w = (dot(&n_vec, &e_vec) / (n_norm * e))
+                .clamp(-1.0, 1.0)
+                .acos();
+            if e_vec[2] < 0.0 {
+                w = TWO_PI - w;
+            }
+            w
+        } else {
+            // Equatorial: lan is forced to 0, so argp must carry the full
+            // angle from +X to periapsis — otherwise the orientation is
+            // lost and propagation rebuilds the orbit rotated.
+            e_vec[1].atan2(e_vec[0]).rem_euclid(TWO_PI)
         }
-        w
     } else {
         0.0
     };

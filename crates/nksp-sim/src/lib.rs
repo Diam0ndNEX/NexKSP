@@ -11,7 +11,9 @@
 
 pub mod bodies;
 pub mod flight;
+pub mod maneuver;
 pub mod orbit;
+pub mod rails;
 pub mod vessel;
 
 /// Kerbin — the starter body. Constants per the KSP wiki.
@@ -44,10 +46,21 @@ pub const G0: f64 = 9.80665;
 ///
 /// Returns 0.0 above the top of atmosphere (Kerbin: 70 km).
 pub fn atmosphere_density(alt_m: f64) -> f64 {
-    if alt_m >= kerbin::ATMO_TOP_M {
+    atmosphere_density_body(alt_m, &crate::bodies::KERBIN)
+}
+
+/// Air density at altitude `alt_m` above `body` (KSP exponential model).
+///
+/// Returns 0.0 for airless bodies (`atmo_top_m <= 0`) and above the body's
+/// top of atmosphere.
+pub fn atmosphere_density_body(alt_m: f64, body: &crate::bodies::Body) -> f64 {
+    if body.atmo_top_m <= 0.0
+        || body.atmo_sea_level_density <= 0.0
+        || alt_m >= body.atmo_top_m
+    {
         0.0
     } else {
-        kerbin::ATMO_SEA_LEVEL_DENSITY * (-(alt_m / kerbin::ATMO_SCALE_HEIGHT_M)).exp()
+        body.atmo_sea_level_density * (-(alt_m / body.atmo_scale_height_m)).exp()
     }
 }
 

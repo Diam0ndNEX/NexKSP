@@ -13,6 +13,7 @@
 //! f64->f32 crossing lives in `render_sync` (PLAN.md §5.2).
 
 use bevy::prelude::*;
+use nksp_sim::bodies::KERBIN;
 use nksp_sim::flight::{self, ControlInput, VesselState};
 use nksp_sim::vessel::{template_rocket, Vessel};
 
@@ -231,7 +232,7 @@ fn simulate(
                 None
             },
         };
-        flight::step(&mut sim_ref.vessel, &mut sim_ref.state, &input);
+        flight::step(&mut sim_ref.vessel, &mut sim_ref.state, &input, &KERBIN);
         sim_ref.accumulator -= DT;
     }
 }
@@ -360,7 +361,7 @@ fn update_hud(
     let s = &sim.state;
     let speed = (s.vel[0] * s.vel[0] + s.vel[1] * s.vel[1] + s.vel[2] * s.vel[2]).sqrt();
     if let Ok(mut t) = q.get_mut(hud.altitude) {
-        t.0 = format!("Altitude: {:.0} m", s.altitude_m());
+        t.0 = format!("Altitude: {:.0} m", s.altitude_m(&KERBIN));
     }
     if let Ok(mut t) = q.get_mut(hud.speed) {
         t.0 = format!("Speed: {:.0} m/s", speed);
