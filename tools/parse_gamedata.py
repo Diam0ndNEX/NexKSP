@@ -172,6 +172,7 @@ def parse_parts(root):
                     "entryCost": to_num(fields.get("entryCost")),
                     "mass": to_num(fields.get("mass")),
                     "maxTemp": to_num(fields.get("maxTemp")),
+                    "emissiveConstant": to_num(fields.get("emissiveConstant")),
                     "title": english(fields.get("title")),
                     "modules": mods,
                     "module_fields": module_fields,

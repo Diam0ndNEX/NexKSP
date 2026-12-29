@@ -117,6 +117,9 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
     }
     let com = v.com_y();
     let cop = v.cop_y();
+    // --- M4 parachutes: advance the deployment state machine before drag
+    // is summed (deployed chutes override their part's drag in `cda()`).
+    crate::parachutes::step_parachutes(v, v.atm_ratio, alt, norm3(s.vel));
     let cda = v.cda();
     let inertia = v.inertia_pitch();
     if inertia <= 0.0 {
@@ -147,6 +150,17 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
         let u_cross_f = body_up[0] * f_drag[1] - body_up[1] * f_drag[0];
         torque += (cop - com) * u_cross_f;
     }
+
+    // --- M4 heating: convective/radiative part temperatures, heat-shield
+    // ablation, damage above each part's stock maxTemp (heating.rs).
+    // Ambient = local air temperature where an atmosphere exists; deep-space
+    // background (0 K) otherwise. Destroyed parts are reported but removal is
+    // left to the caller (staging indices interact).
+    let t_amb = match body.atmo {
+        Some(spec) => crate::atmo::temperature_k(spec, alt),
+        None => 0.0,
+    };
+    let _heat = crate::heating::step_thermal(&mut v.parts, rho, v_len, t_amb, DT);
 
     // --- Thrust: along the body axis, applied at the base (no torque when aligned) ---
     let thrust = v.thrust_n() * v.throttle;

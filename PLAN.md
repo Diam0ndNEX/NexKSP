@@ -318,11 +318,52 @@ dev-log entry in this file (status updates below).
   SSH and ALL tools go dark (disk persists; cargo resumes
   incrementally) — keep the app foregrounded during long builds.
   LinuxRunner under-reports RAM to sysinfo → `RUSTUP_IO_THREADS=8`
-  (set in ~/.bashrc). Pushes from the iPad need a GitHub token (not
-  set up yet) — local commits accumulate on the iPad until then.
+  (set in ~/.bashrc). GitHub token set up 2026-12-29 (fine-grained PAT
+  for `Diam0ndNEX/NexKSP` in `~/.git-credentials`, chmod 600); pushes
+  verified with a real push + `ls-remote` read-back.
   The KSP install (`C:\games\kerbal space program`) and the decompiled
   dump are PC-only; art-stage extraction (.mu meshes, textures) needs
   PC access or assets committed into the repo.
+- 2026-12-29 — **M4 chunk 1: re-entry heating + parachutes (sim side).**
+  `tools/gen_thermal.py` → machine-generated `thermal.rs`: per-part
+  `maxTemp`/`emissiveConstant` for all 564 parts (9 fall back to 2000 K,
+  346 to ε 0.8 — documented in the file header), 6 heat shields flagged,
+  `ChuteSpec` table for the 5 stock parachutes (stowed/semi/full drag,
+  deploy pressure/altitude/speed, `chuteMaxTemp`). `heating.rs`:
+  ρ·v³ convection + Stefan-Boltzmann radiation + damage above each
+  part's stock maxTemp + shield clamp/ablation; constants documented as
+  tunables until the decompiled `Part.cs` (PC-only) can be checked.
+  `parachutes.rs`: Stowed→Semi→Fully state machine gated by the real cfg
+  values + overspeed auto-cut + thermal burn-through; a deployed chute
+  REPLACES its part's drag in `Vessel::cda()` (KSP ModuleDragModifier
+  semantics); `deploy_all` for the spacebar action. Parts now carry
+  `temperature_k`/`damage`/`shield_mass_kg`/`chute_state` (initialised
+  in `vessel::part` + `save.rs`; temperature/damage are not part of the
+  KSP save format). `flight::step` drives both each tick. 15 new tests
+  (4 heating + 5 thermal + 6 parachutes); one heating test re-scenarioed
+  after finding HeatShield1's real maxTemp is 3300 K (the gentle 20 km
+  case leaves it under limit by design — the test now uses a steeper
+  entry where depletion → burn-through actually happens).
+  Remaining M4: landing legs + splashdown/touchdown, science collection,
+  vessel recovery, per-body atmosphere polish; then the app-side chute
+  indicator.
+- 2026-12-29 — **M4 chunk 1 fix: parachute arming model.** The first
+  parachute implementation armed every attached chute unconditionally:
+  the templates' Mk16s semi-deployed during the slow early climb
+  (alt < 1000 m, v < 500 m/s), fully deployed below 120 m/s, and their
+  500 m² of drag anchored the rockets (~2 km apex instead of 45+ km;
+  the mission rocket burned dry at 4.2 km; the save round-trip diverged
+  because `chute_state` is not in the SFS format and the reloaded chute
+  never re-armed above 1000 m). Stock semantics (community-verified:
+  KSP forum + MechJeb source) are **arm-then-deploy**: a chute arms only
+  when its stage is active AND altitude ≤ deployAltitude; an armed chute
+  deploys on pressure. Implemented: `chute_state == None` = unarmed;
+  `step_parachutes` arms on `Part.ignited` (the flag `fire_stage` sets —
+  and the save format carries, so arming survives save/load) + the
+  altitude gate; `deploy_all` force-arms + semi-deploys (spacebar).
+  Templates keep their chutes unstage-tagged (`preferredStage
+  PARACHUTESTAGE` analogue: they arm only when the player stages to
+  them). 6 chute tests updated/extended.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

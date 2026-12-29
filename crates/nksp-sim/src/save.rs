@@ -517,11 +517,18 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
         })
         .unwrap_or(0.0);
 
+    // M4 thermal state: fresh on load (temperature/damage are not part of
+    // the KSP save format; the shield ablator is rebuilt from the thermal
+    // table exactly like `vessel::part()` does).
+    let leaked_name: &'static str = Box::leak(name.into_boxed_str());
+    let is_shield = crate::thermal::by_name(leaked_name).map_or(false, |t| t.is_heat_shield);
+    let chute_state = None; // chutes arm at runtime (parachutes::step_parachutes)
+
     Ok(Part {
         def: PartDef {
             // PartDef.name is &'static str until the M3 catalog replaces
             // inline defs; one leak per loaded part is negligible.
-            name: Box::leak(name.into_boxed_str()),
+            name: leaked_name,
             mass_dry_kg: mass,
             fuel_kg: fuel_capacity,
             length_m: length,
@@ -534,6 +541,10 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
         ignited,
         drop_stage: if dstg > 0 { Some(dstg as u32) } else { None },
         burn_stage: if istg > 0 { Some(istg as u32) } else { None },
+        temperature_k: crate::heating::AMBIENT_K,
+        damage: 0.0,
+        shield_mass_kg: if is_shield { mass * 0.5 } else { 0.0 },
+        chute_state,
     })
 }
 

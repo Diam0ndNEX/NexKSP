@@ -8,6 +8,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "FlagSite",
@@ -37,6 +38,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -254,6 +256,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "ModuleScienceExperiment"
@@ -286,6 +289,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -534,6 +538,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -751,6 +756,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "ModuleScienceExperiment"
@@ -783,6 +789,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -1000,6 +1007,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "ModuleScienceExperiment"
@@ -1032,6 +1040,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -1249,6 +1258,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "ModuleScienceExperiment"
@@ -1281,6 +1291,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -1498,6 +1509,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "ModuleScienceExperiment"
@@ -1530,6 +1542,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -1778,6 +1791,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": 800,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "KerbalEVA",
@@ -1995,6 +2009,7 @@
   "entryCost": null,
   "mass": null,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": null,
   "modules": [
    "ModuleScienceExperiment"
@@ -2027,6 +2042,7 @@
   "entryCost": 9200,
   "mass": 0.08,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Advanced Canard",
   "modules": [
    "ModuleControlSurface",
@@ -2059,6 +2075,7 @@
   "entryCost": 11400,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Standard Canard",
   "modules": [
    "ModuleControlSurface",
@@ -2091,6 +2108,7 @@
   "entryCost": 8800,
   "mass": 0.04,
   "maxTemp": 1900,
+  "emissiveConstant": 0.55,
   "title": "Circular Intake",
   "modules": [
    "ModuleResourceIntake",
@@ -2150,6 +2168,7 @@
   "entryCost": 1050,
   "mass": 0.04,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011113 //S-062 Fan Shroud",
   "modules": [
    "ModulePartVariants",
@@ -2191,6 +2210,7 @@
   "entryCost": 1750,
   "mass": 0.13,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011116 //S-12 Fan Shroud",
   "modules": [
    "ModulePartVariants",
@@ -2232,6 +2252,7 @@
   "entryCost": 2750,
   "mass": 0.42,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011119 //S-25 Fan Shroud",
   "modules": [
    "ModulePartVariants",
@@ -2274,6 +2295,7 @@
   "entryCost": 6800,
   "mass": 0.01,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Adjustable Ramp Intake (Radial)",
   "modules": [
    "ModuleResourceIntake",
@@ -2329,6 +2351,7 @@
   "entryCost": 4200,
   "mass": 0.17,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Mk1 Diverterless Supersonic Intake",
   "modules": [
    "ModuleResourceIntake",
@@ -2400,6 +2423,7 @@
   "entryCost": 1800,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "AV-R8 Winglet",
   "modules": [
    "ModuleControlSurface",
@@ -2431,6 +2455,7 @@
   "entryCost": 2500,
   "mass": 0.12,
   "maxTemp": 2000,
+  "emissiveConstant": 0.7,
   "title": "Protective Rocket Nosecone Mk5A",
   "modules": [
    "ModulePartVariants",
@@ -2481,6 +2506,7 @@
   "entryCost": 3200,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Elevon 1",
   "modules": [
    "ModuleControlSurface",
@@ -2513,6 +2539,7 @@
   "entryCost": 2500,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "XM-G50 Radial Air Intake",
   "modules": [
    "ModuleResourceIntake",
@@ -2567,6 +2594,7 @@
   "entryCost": 20000,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.4,
   "title": "A.I.R.B.R.A.K.E.S",
   "modules": [
    "ModuleAeroSurface",
@@ -2626,6 +2654,7 @@
   "entryCost": 16400,
   "mass": 0.17,
   "maxTemp": 1200,
+  "emissiveConstant": 0.4,
   "title": "FAT-455 Aeroplane Control Surface",
   "modules": [
    "ModuleControlSurface",
@@ -2659,6 +2688,7 @@
   "entryCost": 36400,
   "mass": 0.78,
   "maxTemp": 1200,
+  "emissiveConstant": 0.4,
   "title": "FAT-455 Aeroplane Main Wing",
   "modules": [
    "ModuleLiftingSurface"
@@ -2694,6 +2724,7 @@
   "entryCost": 4000,
   "mass": 0.36,
   "maxTemp": 1200,
+  "emissiveConstant": 0.4,
   "title": "FAT-455 Aeroplane Tail Fin",
   "modules": [
    "ModuleControlSurface",
@@ -2731,6 +2762,7 @@
   "entryCost": 2800,
   "mass": 0.2,
   "maxTemp": 2200,
+  "emissiveConstant": 0.95,
   "title": "Tail Connector A",
   "modules": [
    "ModuleAnimateHeat",
@@ -2758,6 +2790,7 @@
   "entryCost": 2800,
   "mass": 0.2,
   "maxTemp": 2200,
+  "emissiveConstant": 0.95,
   "title": "Tail Connector B",
   "modules": [
    "ModuleAnimateHeat",
@@ -2785,6 +2818,7 @@
   "entryCost": 0,
   "mass": 0.01,
   "maxTemp": 934,
+  "emissiveConstant": 0.95,
   "title": "Basic Fin",
   "modules": [
    "ModuleLiftingSurface",
@@ -2812,6 +2846,7 @@
   "entryCost": 6400,
   "mass": 0.2,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Delta Wing",
   "modules": [
    "ModuleLiftingSurface",
@@ -2842,6 +2877,7 @@
   "entryCost": 3200,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Small Delta Wing",
   "modules": [
    "ModuleLiftingSurface",
@@ -2872,6 +2908,7 @@
   "entryCost": 3200,
   "mass": 0.06,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Elevon 2",
   "modules": [
    "ModuleControlSurface",
@@ -2904,6 +2941,7 @@
   "entryCost": 3200,
   "mass": 0.08,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Elevon 3",
   "modules": [
    "ModuleControlSurface",
@@ -2936,6 +2974,7 @@
   "entryCost": 4800,
   "mass": 0.08,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Elevon 5",
   "modules": [
    "ModuleControlSurface",
@@ -2968,6 +3007,7 @@
   "entryCost": 5200,
   "mass": 0.12,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "#autoLOC_6011110 //R-25 Ducted Fan Blade",
   "modules": [
    "ModuleControlSurface",
@@ -3095,6 +3135,7 @@
   "entryCost": 4000,
   "mass": 0.18,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Helicopter Blade S",
   "modules": [
    "ModuleControlSurface",
@@ -3218,6 +3259,7 @@
   "entryCost": 3500,
   "mass": 0.12,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Propeller Blade Type S",
   "modules": [
    "ModuleControlSurface",
@@ -3346,6 +3388,7 @@
   "entryCost": 3700,
   "mass": 0.035,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "#autoLOC_6011107 //R-12 Ducted Fan Blade",
   "modules": [
    "ModuleControlSurface",
@@ -3474,6 +3517,7 @@
   "entryCost": 2500,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Helicopter Blade Type B",
   "modules": [
    "ModuleControlSurface",
@@ -3597,6 +3641,7 @@
   "entryCost": 2000,
   "mass": 0.035,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Propeller Blade Type B",
   "modules": [
    "ModuleControlSurface",
@@ -3725,6 +3770,7 @@
   "entryCost": 3000,
   "mass": 0.007,
   "maxTemp": 1200,
+  "emissiveConstant": 0.55,
   "title": "Small Circular Intake",
   "modules": [
    "ModuleResourceIntake",
@@ -3779,6 +3825,7 @@
   "entryCost": 6500,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": 0.6,
   "title": "Engine Nacelle",
   "modules": [
    "ModuleResourceIntake",
@@ -3842,6 +3889,21 @@
  },
  {
   "name": "noseCone",
+  "path": "game-data/Squad/zDeprecated/Parts/Aero/aerodynamicNoseCone_v1/aerodynamicNoseCone.cfg",
+  "category": "Aero",
+  "tech": "stability",
+  "cost": 240,
+  "entryCost": 2000,
+  "mass": 0.03,
+  "maxTemp": 2400,
+  "emissiveConstant": 0.7,
+  "title": "Aerodynamic Nose Cone",
+  "modules": [],
+  "module_fields": {},
+  "resources": []
+ },
+ {
+  "name": "noseCone",
   "path": "game-data/Squad/Parts/Aero/aerodynamicNoseCone/aerodynamicNoseCone.cfg",
   "category": "Aero",
   "tech": "stability",
@@ -3849,6 +3911,7 @@
   "entryCost": 2000,
   "mass": 0.03,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Aerodynamic Nose Cone",
   "modules": [
    "ModulePartVariants",
@@ -3899,20 +3962,6 @@
   "resources": []
  },
  {
-  "name": "noseCone",
-  "path": "game-data/Squad/zDeprecated/Parts/Aero/aerodynamicNoseCone_v1/aerodynamicNoseCone.cfg",
-  "category": "Aero",
-  "tech": "stability",
-  "cost": 240,
-  "entryCost": 2000,
-  "mass": 0.03,
-  "maxTemp": 2400,
-  "title": "Aerodynamic Nose Cone",
-  "modules": [],
-  "module_fields": {},
-  "resources": []
- },
- {
   "name": "noseconeTiny",
   "path": "game-data/SquadExpansion/Serenity/Parts/Aero/noseconeTiny.cfg",
   "category": "Aero",
@@ -3921,6 +3970,7 @@
   "entryCost": 1200,
   "mass": 0.001,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Tiny Nosecone",
   "modules": [
    "ModuleCargoPart"
@@ -3943,6 +3993,7 @@
   "entryCost": 1400,
   "mass": 0.004,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Very Small Nosecone",
   "modules": [
    "ModuleCargoPart"
@@ -3957,70 +4008,6 @@
  },
  {
   "name": "pointyNoseConeA",
-  "path": "game-data/Squad/Parts/Aero/cones/ConeA.cfg",
-  "category": "Aero",
-  "tech": "advConstruction",
-  "cost": 320,
-  "entryCost": 6200,
-  "mass": 0.075,
-  "maxTemp": 2000,
-  "title": "Advanced Nose Cone - Type A",
-  "modules": [
-   "ModuleAnimateHeat",
-   "ModulePartVariants",
-   "ModuleCargoPart"
-  ],
-  "module_fields": {
-   "ModuleAnimateHeat": {
-    "name": "ModuleAnimateHeat",
-    "ThermalAnim": "Cone_Heat"
-   },
-   "ModulePartVariants": {
-    "name": "ModulePartVariants",
-    "useMultipleDragCubes": "false",
-    "baseVariant": "White",
-    "_blocks": [
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "White",
-       "displayName": "#autoLOC_8007119",
-       "themeName": "White",
-       "primaryColor": "#ffffff",
-       "secondaryColor": "#ffffff"
-      }
-     },
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "BlackAndWhite",
-       "displayName": "#autoLOC_8007122",
-       "themeName": "BlackAndWhite",
-       "primaryColor": "#ffffff",
-       "secondaryColor": "#000000"
-      }
-     },
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "Orange",
-       "displayName": "#autoLOC_8007123",
-       "themeName": "Orange",
-       "primaryColor": "#f49841",
-       "secondaryColor": "#4c4f47"
-      }
-     }
-    ]
-   },
-   "ModuleCargoPart": {
-    "name": "ModuleCargoPart",
-    "packedVolume": "-1"
-   }
-  },
-  "resources": []
- },
- {
-  "name": "pointyNoseConeA",
   "path": "game-data/Squad/zDeprecated/Parts/Aero/cones_v1/ConeA.cfg",
   "category": "Aero",
   "tech": "advConstruction",
@@ -4028,6 +4015,7 @@
   "entryCost": 6200,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Advanced Nose Cone - Type A",
   "modules": [
    "ModuleAnimateHeat"
@@ -4041,15 +4029,16 @@
   "resources": []
  },
  {
-  "name": "pointyNoseConeB",
-  "path": "game-data/Squad/Parts/Aero/cones/ConeB.cfg",
+  "name": "pointyNoseConeA",
+  "path": "game-data/Squad/Parts/Aero/cones/ConeA.cfg",
   "category": "Aero",
-  "tech": "specializedConstruction",
+  "tech": "advConstruction",
   "cost": 320,
   "entryCost": 6200,
   "mass": 0.075,
   "maxTemp": 2000,
-  "title": "Advanced Nose Cone - Type B",
+  "emissiveConstant": 0.95,
+  "title": "Advanced Nose Cone - Type A",
   "modules": [
    "ModuleAnimateHeat",
    "ModulePartVariants",
@@ -4062,8 +4051,8 @@
    },
    "ModulePartVariants": {
     "name": "ModulePartVariants",
-    "baseVariant": "White",
     "useMultipleDragCubes": "false",
+    "baseVariant": "White",
     "_blocks": [
      {
       "type": "VARIANT",
@@ -4113,6 +4102,7 @@
   "entryCost": 6200,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Advanced Nose Cone - Type B",
   "modules": [
    "ModuleAnimateHeat"
@@ -4126,6 +4116,71 @@
   "resources": []
  },
  {
+  "name": "pointyNoseConeB",
+  "path": "game-data/Squad/Parts/Aero/cones/ConeB.cfg",
+  "category": "Aero",
+  "tech": "specializedConstruction",
+  "cost": 320,
+  "entryCost": 6200,
+  "mass": 0.075,
+  "maxTemp": 2000,
+  "emissiveConstant": 0.95,
+  "title": "Advanced Nose Cone - Type B",
+  "modules": [
+   "ModuleAnimateHeat",
+   "ModulePartVariants",
+   "ModuleCargoPart"
+  ],
+  "module_fields": {
+   "ModuleAnimateHeat": {
+    "name": "ModuleAnimateHeat",
+    "ThermalAnim": "Cone_Heat"
+   },
+   "ModulePartVariants": {
+    "name": "ModulePartVariants",
+    "baseVariant": "White",
+    "useMultipleDragCubes": "false",
+    "_blocks": [
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "White",
+       "displayName": "#autoLOC_8007119",
+       "themeName": "White",
+       "primaryColor": "#ffffff",
+       "secondaryColor": "#ffffff"
+      }
+     },
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "BlackAndWhite",
+       "displayName": "#autoLOC_8007122",
+       "themeName": "BlackAndWhite",
+       "primaryColor": "#ffffff",
+       "secondaryColor": "#000000"
+      }
+     },
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "Orange",
+       "displayName": "#autoLOC_8007123",
+       "themeName": "Orange",
+       "primaryColor": "#f49841",
+       "secondaryColor": "#4c4f47"
+      }
+     }
+    ]
+   },
+   "ModuleCargoPart": {
+    "name": "ModuleCargoPart",
+    "packedVolume": "-1"
+   }
+  },
+  "resources": []
+ },
+ {
   "name": "radialEngineBody",
   "path": "game-data/Squad/Parts/Structural/mk1Parts/engineBodyRadial.cfg",
   "category": "Aero",
@@ -4134,6 +4189,7 @@
   "entryCost": 6200,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Engine Pre-cooler",
   "modules": [
    "ModuleResourceIntake",
@@ -4199,6 +4255,7 @@
   "entryCost": 14000,
   "mass": 0.06,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Adjustable Ramp Intake",
   "modules": [
    "ModuleResourceIntake",
@@ -4260,6 +4317,7 @@
   "entryCost": 3500,
   "mass": 0.4,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Protective Rocket Nose Cone Mk12A",
   "modules": [
    "ModulePartVariants"
@@ -4304,6 +4362,7 @@
   "entryCost": 6500,
   "mass": 0.8,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Protective Nose Cone Mk16A",
   "modules": [],
   "module_fields": {},
@@ -4318,6 +4377,7 @@
   "entryCost": 6500,
   "mass": 0.2,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Protective Rocket Nose Cone Mk7",
   "modules": [
    "ModulePartVariants",
@@ -4378,6 +4438,7 @@
   "entryCost": 21000,
   "mass": 0.12,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Shock Cone Intake",
   "modules": [
    "ModuleResourceIntake",
@@ -4424,6 +4485,7 @@
   "entryCost": 3200,
   "mass": 0.04,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Elevon 4",
   "modules": [
    "ModuleControlSurface",
@@ -4456,6 +4518,7 @@
   "entryCost": 2100,
   "mass": 0.01,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "#autoLOC_6011104 //R-062 Ducted Fan Blade",
   "modules": [
    "ModuleControlSurface",
@@ -4584,6 +4647,7 @@
   "entryCost": 1500,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Helicopter Blade Type A",
   "modules": [
    "ModuleControlSurface",
@@ -4706,6 +4770,7 @@
   "entryCost": 1200,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "Propeller Blade Type A",
   "modules": [
    "ModuleControlSurface",
@@ -4828,6 +4893,28 @@
  },
  {
   "name": "standardNoseCone",
+  "path": "game-data/Squad/zDeprecated/Parts/Aero/cones_v1/smallNoseCone.cfg",
+  "category": "Aero",
+  "tech": "aerodynamicSystems",
+  "cost": 180,
+  "entryCost": 1800,
+  "mass": 0.01,
+  "maxTemp": 2400,
+  "emissiveConstant": 0.95,
+  "title": "Small Nose Cone",
+  "modules": [
+   "ModuleAnimateHeat"
+  ],
+  "module_fields": {
+   "ModuleAnimateHeat": {
+    "name": "ModuleAnimateHeat",
+    "ThermalAnim": "Cone_Heat"
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "standardNoseCone",
   "path": "game-data/Squad/Parts/Aero/cones/smallNoseCone.cfg",
   "category": "Aero",
   "tech": "aerodynamicSystems",
@@ -4835,6 +4922,7 @@
   "entryCost": 1800,
   "mass": 0.01,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Small Nose Cone",
   "modules": [
    "ModuleAnimateHeat",
@@ -4853,27 +4941,6 @@
   "resources": []
  },
  {
-  "name": "standardNoseCone",
-  "path": "game-data/Squad/zDeprecated/Parts/Aero/cones_v1/smallNoseCone.cfg",
-  "category": "Aero",
-  "tech": "aerodynamicSystems",
-  "cost": 180,
-  "entryCost": 1800,
-  "mass": 0.01,
-  "maxTemp": 2400,
-  "title": "Small Nose Cone",
-  "modules": [
-   "ModuleAnimateHeat"
-  ],
-  "module_fields": {
-   "ModuleAnimateHeat": {
-    "name": "ModuleAnimateHeat",
-    "ThermalAnim": "Cone_Heat"
-   }
-  },
-  "resources": []
- },
- {
   "name": "structuralWing",
   "path": "game-data/Squad/Parts/Aero/wings/structural1.cfg",
   "category": "Aero",
@@ -4882,6 +4949,7 @@
   "entryCost": 6400,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Structural Wing Type A",
   "modules": [
    "ModuleLiftingSurface",
@@ -4911,6 +4979,7 @@
   "entryCost": 6400,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Structural Wing Type B",
   "modules": [
    "ModuleLiftingSurface",
@@ -4940,6 +5009,7 @@
   "entryCost": 6400,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Structural Wing Type C",
   "modules": [
    "ModuleLiftingSurface",
@@ -4970,6 +5040,7 @@
   "entryCost": 6400,
   "mass": 0.025,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Structural Wing Type D",
   "modules": [
    "ModuleLiftingSurface",
@@ -4999,6 +5070,7 @@
   "entryCost": 3600,
   "mass": 0.275,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Swept Wings",
   "modules": [
    "ModuleLiftingSurface",
@@ -5029,6 +5101,7 @@
   "entryCost": 6400,
   "mass": 0.113,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Swept Wing Type A",
   "modules": [
    "ModuleLiftingSurface",
@@ -5059,6 +5132,7 @@
   "entryCost": 6400,
   "mass": 0.226,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Swept Wing Type B",
   "modules": [
    "ModuleLiftingSurface",
@@ -5089,6 +5163,7 @@
   "entryCost": 3800,
   "mass": 0.125,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Tail Fin",
   "modules": [
    "ModuleControlSurface",
@@ -5121,6 +5196,7 @@
   "entryCost": 6400,
   "mass": 0.2,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Wing Connector Type A",
   "modules": [
    "ModuleLiftingSurface",
@@ -5151,6 +5227,7 @@
   "entryCost": 6400,
   "mass": 0.2,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Wing Connector Type B",
   "modules": [
    "ModuleLiftingSurface",
@@ -5181,6 +5258,7 @@
   "entryCost": 4300,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Wing Connector Type C",
   "modules": [
    "ModuleLiftingSurface",
@@ -5210,6 +5288,7 @@
   "entryCost": 2400,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Wing Connector Type D",
   "modules": [
    "ModuleLiftingSurface",
@@ -5239,6 +5318,7 @@
   "entryCost": 2400,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Wing Connector Type E",
   "modules": [
    "ModuleLiftingSurface",
@@ -5268,6 +5348,7 @@
   "entryCost": 36400,
   "mass": 0.5,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Big-S Delta Wing",
   "modules": [
    "ModuleLiftingSurface"
@@ -5303,6 +5384,7 @@
   "entryCost": 16400,
   "mass": 0.15,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Big-S Elevon 1",
   "modules": [
    "ModuleControlSurface",
@@ -5335,6 +5417,7 @@
   "entryCost": 16400,
   "mass": 0.23,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Big-S Elevon 2",
   "modules": [
    "ModuleControlSurface",
@@ -5368,6 +5451,7 @@
   "entryCost": 8000,
   "mass": 0.45,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Big-S Spaceplane Tail Fin",
   "modules": [
    "ModuleControlSurface"
@@ -5395,6 +5479,7 @@
   "entryCost": 22000,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Big-S Wing Strake",
   "modules": [
    "ModuleLiftingSurface",
@@ -5435,6 +5520,7 @@
   "entryCost": 6800,
   "mass": 0.05,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Wing Strake",
   "modules": [
    "ModuleLiftingSurface",
@@ -5464,6 +5550,7 @@
   "entryCost": 1500,
   "mass": 0.037,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "AV-T1 Winglet",
   "modules": [
    "ModuleLiftingSurface",
@@ -5492,6 +5579,7 @@
   "entryCost": 4600,
   "mass": 0.078,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "Delta-Deluxe Winglet",
   "modules": [
    "ModuleControlSurface",
@@ -5523,6 +5611,7 @@
   "entryCost": 3500,
   "mass": 0.4,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "SEQ-24 Cargo Storage Unit",
   "modules": [
    "ModuleCargoPart",
@@ -5550,6 +5639,7 @@
   "entryCost": 600,
   "mass": 0.02,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "SEQ-3C Conformal Storage Unit",
   "modules": [
    "ModuleCargoPart",
@@ -5577,6 +5667,7 @@
   "entryCost": 3000,
   "mass": 0.05,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne Experiment Control Station",
   "modules": [
    "ModuleGroundExpControl",
@@ -5619,6 +5710,7 @@
   "entryCost": 3500,
   "mass": 0.04,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Go-ob ED Monitor",
   "modules": [
    "ModuleGroundExperiment",
@@ -5658,6 +5750,7 @@
   "entryCost": 20000,
   "mass": 0.025,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Ionographer PD-22",
   "modules": [
    "ModuleGroundExperiment",
@@ -5695,6 +5788,7 @@
   "entryCost": 36000,
   "mass": 0.04,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Mini-NUK-PD Radioisotope Thermoelectric Generator",
   "modules": [
    "ModuleGroundSciencePart",
@@ -5731,6 +5825,7 @@
   "entryCost": 3500,
   "mass": 0.035,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Communotron Ground HG-48",
   "modules": [
    "ModuleGroundCommsPart",
@@ -5770,6 +5865,7 @@
   "entryCost": 12000,
   "mass": 0.035,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Grand Slam Passive Seismometer",
   "modules": [
    "ModuleGroundExperiment",
@@ -5820,6 +5916,7 @@
   "entryCost": 1000,
   "mass": 0.015,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "OX-Stat-PD Photovoltaic Panel",
   "modules": [
    "ModuleGroundSciencePart",
@@ -5861,6 +5958,7 @@
   "entryCost": 4200,
   "mass": 0.06,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "PD-3 Weather Analyzer",
   "modules": [
    "ModuleGroundExperiment",
@@ -5900,6 +5998,7 @@
   "entryCost": 2200,
   "mass": 0.15,
   "maxTemp": 1200,
+  "emissiveConstant": 0.95,
   "title": "SEQ-9 Container Module",
   "modules": [
    "ModuleCargoPart",
@@ -5927,6 +6026,7 @@
   "entryCost": 0,
   "mass": 0.004,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Personal Parachute",
   "modules": [
    "ModuleCargoPart"
@@ -5948,6 +6048,7 @@
   "entryCost": 2400,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EVA Fuel Cylinders",
   "modules": [
    "ModuleCargoPart"
@@ -5983,6 +6084,7 @@
   "entryCost": 0,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EVA Jetpack",
   "modules": [
    "ModuleCargoPart"
@@ -6018,6 +6120,7 @@
   "entryCost": 1500,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "EVA Repair Kit",
   "modules": [
    "ModuleCargoPart"
@@ -6040,6 +6143,7 @@
   "entryCost": 1500,
   "mass": 0.015,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "EVA Experiments Kit",
   "modules": [
    "ModuleCargoPart"
@@ -6062,6 +6166,7 @@
   "entryCost": 4000,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Stamp-O-Tron Ground Anchor",
   "modules": [
    "ModuleGroundPart",
@@ -6097,6 +6202,7 @@
   "entryCost": 500,
   "mass": 0.002,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Work Lamp - Small",
   "modules": [
    "ModuleLight",
@@ -6143,6 +6249,7 @@
   "entryCost": 700,
   "mass": 0.003,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Work Lamp - Stand",
   "modules": [
    "ModuleLight",
@@ -6187,6 +6294,7 @@
   "entryCost": 750,
   "mass": 0.05,
   "maxTemp": 1200,
+  "emissiveConstant": 0.95,
   "title": "SEQ-3 Cargo Storage Unit",
   "modules": [
    "ModuleCargoPart",
@@ -6214,6 +6322,7 @@
   "entryCost": 7500,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Communotron HG-55",
   "modules": [
    "ModuleDeployableAntenna",
@@ -6259,6 +6368,7 @@
   "entryCost": 1500,
   "mass": 0.07,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "HG-5 High Gain Antenna",
   "modules": [
    "ModuleDeployableAntenna",
@@ -6304,6 +6414,7 @@
   "entryCost": 24000,
   "mass": 0.65,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RA-100 Relay Antenna",
   "modules": [
    "ModuleDataTransmitter",
@@ -6337,6 +6448,7 @@
   "entryCost": 5000,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RA-2 Relay Antenna",
   "modules": [
    "ModuleDataTransmitter",
@@ -6369,6 +6481,7 @@
   "entryCost": 45000,
   "mass": 0.3,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RA-15 Relay Antenna",
   "modules": [
    "ModuleDataTransmitter",
@@ -6402,6 +6515,7 @@
   "entryCost": 750,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Communotron 16-S",
   "modules": [
    "ModuleDataTransmitter",
@@ -6435,6 +6549,7 @@
   "entryCost": 20000,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Communotron 88-88",
   "modules": [
    "ModuleDeployableAntenna",
@@ -6481,6 +6596,7 @@
   "entryCost": 750,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Communotron 16",
   "modules": [
    "ModuleDeployableAntenna",
@@ -6528,6 +6644,7 @@
   "entryCost": 4900,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Communotron DTS-M1",
   "modules": [
    "ModuleDeployableAntenna",
@@ -6574,6 +6691,7 @@
   "entryCost": 1200,
   "mass": 0.04,
   "maxTemp": 1500,
+  "emissiveConstant": null,
   "title": "RV-105 RCS Thruster Block",
   "modules": [
    "ModulePartVariants",
@@ -6686,6 +6804,7 @@
   "entryCost": 400,
   "mass": 0.00125,
   "maxTemp": 1500,
+  "emissiveConstant": null,
   "title": "Place Anywhere 1 Linear RCS Port",
   "modules": [
    "ModuleRCSFX",
@@ -6763,6 +6882,7 @@
   "entryCost": 600,
   "mass": 0.005,
   "maxTemp": 1500,
+  "emissiveConstant": null,
   "title": "RV-1X Variable Thruster Block",
   "modules": [
    "ModulePartVariants",
@@ -6876,6 +6996,7 @@
   "entryCost": 7200,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Advanced Inline Stabilizer",
   "modules": [
    "ModuleReactionWheel",
@@ -6914,6 +7035,7 @@
   "entryCost": 11600,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Advanced Reaction Wheel Module, Large",
   "modules": [
    "ModuleReactionWheel",
@@ -6952,6 +7074,7 @@
   "entryCost": 10500,
   "mass": 0.08,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "CH-J3 Fly-By-Wire Avionics Hub",
   "modules": [
    "ModuleSAS",
@@ -7004,6 +7127,45 @@
  },
  {
   "name": "linearRcs",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/linearRCS_v1/linearRCS.cfg",
+  "category": "Control",
+  "tech": "advFlightControl",
+  "cost": 280,
+  "entryCost": 4200,
+  "mass": 0.03,
+  "maxTemp": 2600,
+  "emissiveConstant": null,
+  "title": "Place-Anywhere 7 Linear RCS Port",
+  "modules": [
+   "ModuleRCSFX"
+  ],
+  "module_fields": {
+   "ModuleRCSFX": {
+    "name": "ModuleRCSFX",
+    "stagingEnabled": "False",
+    "thrusterTransformName": "RCSthruster",
+    "thrusterPower": "2.0",
+    "resourceName": "MonoPropellant",
+    "resourceFlowMode": "STAGE_PRIORITY_FLOW",
+    "runningEffectName": "running",
+    "_blocks": [
+     {
+      "type": "atmosphereCurve",
+      "fields": {
+       "key": [
+        "0 240",
+        "1 100",
+        "4 0.001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "linearRcs",
   "path": "game-data/Squad/Parts/Utility/linearVernorRCS/linearRCS.cfg",
   "category": "Control",
   "tech": "advFlightControl",
@@ -7011,6 +7173,7 @@
   "entryCost": 800,
   "mass": 0.02,
   "maxTemp": 2600,
+  "emissiveConstant": null,
   "title": "Place-Anywhere 7 Linear RCS Port",
   "modules": [
    "ModuleRCSFX",
@@ -7054,44 +7217,6 @@
   "resources": []
  },
  {
-  "name": "linearRcs",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/linearRCS_v1/linearRCS.cfg",
-  "category": "Control",
-  "tech": "advFlightControl",
-  "cost": 280,
-  "entryCost": 4200,
-  "mass": 0.03,
-  "maxTemp": 2600,
-  "title": "Place-Anywhere 7 Linear RCS Port",
-  "modules": [
-   "ModuleRCSFX"
-  ],
-  "module_fields": {
-   "ModuleRCSFX": {
-    "name": "ModuleRCSFX",
-    "stagingEnabled": "False",
-    "thrusterTransformName": "RCSthruster",
-    "thrusterPower": "2.0",
-    "resourceName": "MonoPropellant",
-    "resourceFlowMode": "STAGE_PRIORITY_FLOW",
-    "runningEffectName": "running",
-    "_blocks": [
-     {
-      "type": "atmosphereCurve",
-      "fields": {
-       "key": [
-        "0 240",
-        "1 100",
-        "4 0.001"
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "resources": []
- },
- {
   "name": "sasModule",
   "path": "game-data/Squad/Parts/Command/inlineReactionWheel/inlineReactionWheel.cfg",
   "category": "Control",
@@ -7100,6 +7225,7 @@
   "entryCost": 3200,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Small Inline Reaction Wheel",
   "modules": [
    "ModuleReactionWheel",
@@ -7130,6 +7256,62 @@
  },
  {
   "name": "vernierEngine",
+  "path": "game-data/Squad/zDeprecated/Parts/Engine/vernorEngine_v1/vernorEngine.cfg",
+  "category": "Control",
+  "tech": "specializedControl",
+  "cost": 1400,
+  "entryCost": 4200,
+  "mass": 0.08,
+  "maxTemp": 2000,
+  "emissiveConstant": 0.8,
+  "title": "Vernor Engine",
+  "modules": [
+   "ModuleRCSFX"
+  ],
+  "module_fields": {
+   "ModuleRCSFX": {
+    "name": "ModuleRCSFX",
+    "stagingEnabled": "False",
+    "thrusterTransformName": "RCSthruster",
+    "thrusterPower": "12",
+    "resourceName": "LiquidFuel",
+    "resourceFlowMode": "STAGE_PRIORITY_FLOW",
+    "runningEffectName": "running",
+    "_blocks": [
+     {
+      "type": "PROPELLANT",
+      "fields": {
+       "name": "LiquidFuel",
+       "ratio": "0.9",
+       "DrawGauge": "True",
+       "resourceFlowMode": "STAGE_PRIORITY_FLOW"
+      }
+     },
+     {
+      "type": "PROPELLANT",
+      "fields": {
+       "name": "Oxidizer",
+       "ratio": "1.1",
+       "resourceFlowMode": "STAGE_PRIORITY_FLOW"
+      }
+     },
+     {
+      "type": "atmosphereCurve",
+      "fields": {
+       "key": [
+        "0 260",
+        "1 140",
+        "5 0.001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "vernierEngine",
   "path": "game-data/Squad/Parts/Utility/linearVernorRCS/vernorEngine.cfg",
   "category": "Control",
   "tech": "specializedControl",
@@ -7137,6 +7319,7 @@
   "entryCost": 1800,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Vernor Engine",
   "modules": [
    "ModuleRCSFX",
@@ -7196,61 +7379,6 @@
   "resources": []
  },
  {
-  "name": "vernierEngine",
-  "path": "game-data/Squad/zDeprecated/Parts/Engine/vernorEngine_v1/vernorEngine.cfg",
-  "category": "Control",
-  "tech": "specializedControl",
-  "cost": 1400,
-  "entryCost": 4200,
-  "mass": 0.08,
-  "maxTemp": 2000,
-  "title": "Vernor Engine",
-  "modules": [
-   "ModuleRCSFX"
-  ],
-  "module_fields": {
-   "ModuleRCSFX": {
-    "name": "ModuleRCSFX",
-    "stagingEnabled": "False",
-    "thrusterTransformName": "RCSthruster",
-    "thrusterPower": "12",
-    "resourceName": "LiquidFuel",
-    "resourceFlowMode": "STAGE_PRIORITY_FLOW",
-    "runningEffectName": "running",
-    "_blocks": [
-     {
-      "type": "PROPELLANT",
-      "fields": {
-       "name": "LiquidFuel",
-       "ratio": "0.9",
-       "DrawGauge": "True",
-       "resourceFlowMode": "STAGE_PRIORITY_FLOW"
-      }
-     },
-     {
-      "type": "PROPELLANT",
-      "fields": {
-       "name": "Oxidizer",
-       "ratio": "1.1",
-       "resourceFlowMode": "STAGE_PRIORITY_FLOW"
-      }
-     },
-     {
-      "type": "atmosphereCurve",
-      "fields": {
-       "key": [
-        "0 260",
-        "1 140",
-        "5 0.001"
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "resources": []
- },
- {
   "name": "Decoupler_0",
   "path": "game-data/Squad/Parts/Coupling/Decoupler_0.cfg",
   "category": "Coupling",
@@ -7259,6 +7387,7 @@
   "entryCost": 1200,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TD-06 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -7440,6 +7569,7 @@
   "entryCost": 1600,
   "mass": 0.04,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TD-12 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -7621,6 +7751,7 @@
   "entryCost": 1900,
   "mass": 0.09,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TD-18 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -7802,6 +7933,7 @@
   "entryCost": 2200,
   "mass": 0.16,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TD-25 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -7983,6 +8115,7 @@
   "entryCost": 2400,
   "mass": 0.36,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TD-37 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -8159,6 +8292,7 @@
   "entryCost": 2600,
   "mass": 0.64,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TD-50 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -8334,6 +8468,7 @@
   "entryCost": 2400,
   "mass": 0.14,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "EP-18 Engine Plate",
   "modules": [
    "ModuleDynamicNodes",
@@ -8518,6 +8653,7 @@
   "entryCost": 3100,
   "mass": 0.25,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "EP-25 Engine Plate",
   "modules": [
    "ModuleDynamicNodes",
@@ -8702,6 +8838,7 @@
   "entryCost": 4200,
   "mass": 0.58,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "EP-37 Engine Plate",
   "modules": [
    "ModuleDynamicNodes",
@@ -8886,6 +9023,7 @@
   "entryCost": 5000,
   "mass": 1,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "EP-50 Engine Plate",
   "modules": [
    "ModuleDynamicNodes",
@@ -9070,6 +9208,7 @@
   "entryCost": 1500,
   "mass": 0.062,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "EP-12 Engine Plate",
   "modules": [
    "ModuleDynamicNodes",
@@ -9247,6 +9386,115 @@
  },
  {
   "name": "GrapplingDevice",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/GrapplingDevice_v1/part.cfg",
+  "category": "Coupling",
+  "tech": "actuators",
+  "cost": 450,
+  "entryCost": 5200,
+  "mass": 0.075,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "Advanced Grabbing Unit",
+  "modules": [
+   "ModuleGrappleNode",
+   "ModuleAnimateGeneric",
+   "FXModuleLookAtConstraint",
+   "FlagDecal"
+  ],
+  "module_fields": {
+   "ModuleGrappleNode": {
+    "name": "ModuleGrappleNode",
+    "nodeTransformName": "ArticulatedCap",
+    "deployAnimationController": "1",
+    "nodeType": "size1",
+    "captureRange": "0.06",
+    "captureMinFwdDot": "0.733",
+    "captureMaxRvel": "1"
+   },
+   "ModuleAnimateGeneric": {
+    "name": "ModuleAnimateGeneric",
+    "animationName": "Deploy",
+    "startEventGUIName": "#autoLOC_502073",
+    "endEventGUIName": "#autoLOC_502074",
+    "actionGUIName": "#autoLOC_502075"
+   },
+   "FXModuleLookAtConstraint": {
+    "name": "FXModuleLookAtConstraint",
+    "_blocks": [
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Piston1",
+       "targetName": "Sleeve1"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Sleeve1",
+       "targetName": "Mounting1"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Piston2",
+       "targetName": "Sleeve2"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Sleeve2",
+       "targetName": "Mounting2"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Piston3",
+       "targetName": "Sleeve3"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Sleeve3",
+       "targetName": "Mounting3"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Piston4",
+       "targetName": "Sleeve4"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "Sleeve4",
+       "targetName": "Mounting4"
+      }
+     },
+     {
+      "type": "CONSTRAINLOOKFX",
+      "fields": {
+       "rotatorsName": "BaseSleeve1",
+       "targetName": "MainSleeveLookTarget"
+      }
+     }
+    ]
+   },
+   "FlagDecal": {
+    "name": "FlagDecal",
+    "textureQuadName": "flagTransform"
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "GrapplingDevice",
   "path": "game-data/Squad/Parts/Utility/GrapplingDevice/part.cfg",
   "category": "Coupling",
   "tech": "actuators",
@@ -9254,6 +9502,7 @@
   "entryCost": 5200,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Advanced Grabbing Unit",
   "modules": [
    "ModuleGrappleNode",
@@ -9380,114 +9629,6 @@
   "resources": []
  },
  {
-  "name": "GrapplingDevice",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/GrapplingDevice_v1/part.cfg",
-  "category": "Coupling",
-  "tech": "actuators",
-  "cost": 450,
-  "entryCost": 5200,
-  "mass": 0.075,
-  "maxTemp": 2000,
-  "title": "Advanced Grabbing Unit",
-  "modules": [
-   "ModuleGrappleNode",
-   "ModuleAnimateGeneric",
-   "FXModuleLookAtConstraint",
-   "FlagDecal"
-  ],
-  "module_fields": {
-   "ModuleGrappleNode": {
-    "name": "ModuleGrappleNode",
-    "nodeTransformName": "ArticulatedCap",
-    "deployAnimationController": "1",
-    "nodeType": "size1",
-    "captureRange": "0.06",
-    "captureMinFwdDot": "0.733",
-    "captureMaxRvel": "1"
-   },
-   "ModuleAnimateGeneric": {
-    "name": "ModuleAnimateGeneric",
-    "animationName": "Deploy",
-    "startEventGUIName": "#autoLOC_502073",
-    "endEventGUIName": "#autoLOC_502074",
-    "actionGUIName": "#autoLOC_502075"
-   },
-   "FXModuleLookAtConstraint": {
-    "name": "FXModuleLookAtConstraint",
-    "_blocks": [
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Piston1",
-       "targetName": "Sleeve1"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Sleeve1",
-       "targetName": "Mounting1"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Piston2",
-       "targetName": "Sleeve2"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Sleeve2",
-       "targetName": "Mounting2"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Piston3",
-       "targetName": "Sleeve3"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Sleeve3",
-       "targetName": "Mounting3"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Piston4",
-       "targetName": "Sleeve4"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "Sleeve4",
-       "targetName": "Mounting4"
-      }
-     },
-     {
-      "type": "CONSTRAINLOOKFX",
-      "fields": {
-       "rotatorsName": "BaseSleeve1",
-       "targetName": "MainSleeveLookTarget"
-      }
-     }
-    ]
-   },
-   "FlagDecal": {
-    "name": "FlagDecal",
-    "textureQuadName": "flagTransform"
-   }
-  },
-  "resources": []
- },
- {
   "name": "InflatableAirlock",
   "path": "game-data/SquadExpansion/MakingHistory/Parts/Coupling/InflatableAirlock.cfg",
   "category": "Coupling",
@@ -9496,6 +9637,7 @@
   "entryCost": 8400,
   "mass": 0.1,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "Inflatable Airlock",
   "modules": [
    "ModuleDockingNode",
@@ -9543,6 +9685,7 @@
   "entryCost": 1800,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TS-06 Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -9723,6 +9866,7 @@
   "entryCost": 2400,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TS-12 Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -9903,6 +10047,7 @@
   "entryCost": 2860,
   "mass": 0.12,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TS-18 Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -10083,6 +10228,7 @@
   "entryCost": 3100,
   "mass": 0.21,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TS-25 Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -10263,6 +10409,7 @@
   "entryCost": 3600,
   "mass": 0.48,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TS-37 Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -10438,6 +10585,7 @@
   "entryCost": 3900,
   "mass": 0.85,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TS-50 Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -10613,6 +10761,7 @@
   "entryCost": 1900,
   "mass": 0.09,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Size 1.5 Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -10785,6 +10934,57 @@
  },
  {
   "name": "dockingPort1",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortShielded_v1/dockingPortShielded.cfg",
+  "category": "Coupling",
+  "tech": "advMetalworks",
+  "cost": 400,
+  "entryCost": 8400,
+  "mass": 0.1,
+  "maxTemp": 2600,
+  "emissiveConstant": 0.8,
+  "title": "Clamp-O-Tron Shielded Docking Port",
+  "modules": [
+   "ModuleDockingNode",
+   "ModuleAnimateGeneric",
+   "ModuleCargoPart"
+  ],
+  "module_fields": {
+   "ModuleDockingNode": {
+    "name": "ModuleDockingNode",
+    "deployAnimationController": "1",
+    "nodeType": "size1",
+    "staged": "False",
+    "stagingEnabled": "False",
+    "canRotate": "True",
+    "rotationTransformName": "ring1",
+    "maxMotorOutput": "200",
+    "_blocks": [
+     {
+      "type": "RESOURCE",
+      "fields": {
+       "name": "ElectricCharge",
+       "rate": "1"
+      }
+     }
+    ]
+   },
+   "ModuleAnimateGeneric": {
+    "name": "ModuleAnimateGeneric",
+    "animationName": "dockingring",
+    "actionGUIName": "#autoLOC_502070",
+    "startEventGUIName": "#autoLOC_502071",
+    "endEventGUIName": "#autoLOC_502072",
+    "allowAnimationWhileShielded": "False"
+   },
+   "ModuleCargoPart": {
+    "name": "ModuleCargoPart",
+    "packedVolume": "850"
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "dockingPort1",
   "path": "game-data/Squad/Parts/Utility/dockingPortShielded/dockingPortShielded.cfg",
   "category": "Coupling",
   "tech": "advMetalworks",
@@ -10792,6 +10992,7 @@
   "entryCost": 8400,
   "mass": 0.1,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "Clamp-O-Tron Shielded Docking Port",
   "modules": [
    "ModuleDockingNode",
@@ -10889,29 +11090,28 @@
   "resources": []
  },
  {
-  "name": "dockingPort1",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortShielded_v1/dockingPortShielded.cfg",
+  "name": "dockingPort2",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPort_v1/dockingPort.cfg",
   "category": "Coupling",
-  "tech": "advMetalworks",
-  "cost": 400,
-  "entryCost": 8400,
-  "mass": 0.1,
-  "maxTemp": 2600,
-  "title": "Clamp-O-Tron Shielded Docking Port",
+  "tech": "specializedConstruction",
+  "cost": 280,
+  "entryCost": 6400,
+  "mass": 0.05,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "Clamp-O-Tron Docking Port",
   "modules": [
    "ModuleDockingNode",
-   "ModuleAnimateGeneric",
    "ModuleCargoPart"
   ],
   "module_fields": {
    "ModuleDockingNode": {
     "name": "ModuleDockingNode",
-    "deployAnimationController": "1",
+    "referenceAttachNode": "top",
     "nodeType": "size1",
-    "staged": "False",
     "stagingEnabled": "False",
     "canRotate": "True",
-    "rotationTransformName": "ring1",
+    "rotationTransformName": "port",
     "maxMotorOutput": "200",
     "_blocks": [
      {
@@ -10923,17 +11123,9 @@
      }
     ]
    },
-   "ModuleAnimateGeneric": {
-    "name": "ModuleAnimateGeneric",
-    "animationName": "dockingring",
-    "actionGUIName": "#autoLOC_502070",
-    "startEventGUIName": "#autoLOC_502071",
-    "endEventGUIName": "#autoLOC_502072",
-    "allowAnimationWhileShielded": "False"
-   },
    "ModuleCargoPart": {
     "name": "ModuleCargoPart",
-    "packedVolume": "850"
+    "packedVolume": "800"
    }
   },
   "resources": []
@@ -10947,6 +11139,7 @@
   "entryCost": 6400,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Clamp-O-Tron Docking Port",
   "modules": [
    "ModuleDockingNode",
@@ -11034,15 +11227,16 @@
   "resources": []
  },
  {
-  "name": "dockingPort2",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPort_v1/dockingPort.cfg",
+  "name": "dockingPort3",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortJr_v1/dockingPortJr.cfg",
   "category": "Coupling",
-  "tech": "specializedConstruction",
-  "cost": 280,
-  "entryCost": 6400,
-  "mass": 0.05,
+  "tech": "miniaturization",
+  "cost": 800,
+  "entryCost": 7800,
+  "mass": 0.02,
   "maxTemp": 2000,
-  "title": "Clamp-O-Tron Docking Port",
+  "emissiveConstant": null,
+  "title": "Clamp-O-Tron Docking Port Jr.",
   "modules": [
    "ModuleDockingNode",
    "ModuleCargoPart"
@@ -11051,11 +11245,11 @@
    "ModuleDockingNode": {
     "name": "ModuleDockingNode",
     "referenceAttachNode": "top",
-    "nodeType": "size1",
+    "nodeType": "size0",
     "stagingEnabled": "False",
     "canRotate": "True",
     "rotationTransformName": "port",
-    "maxMotorOutput": "200",
+    "maxMotorOutput": "50",
     "_blocks": [
      {
       "type": "RESOURCE",
@@ -11068,7 +11262,7 @@
    },
    "ModuleCargoPart": {
     "name": "ModuleCargoPart",
-    "packedVolume": "800"
+    "packedVolume": "140"
    }
   },
   "resources": []
@@ -11082,6 +11276,7 @@
   "entryCost": 7800,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Clamp-O-Tron Docking Port Jr.",
   "modules": [
    "ModuleDockingNode",
@@ -11115,15 +11310,16 @@
   "resources": []
  },
  {
-  "name": "dockingPort3",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortJr_v1/dockingPortJr.cfg",
+  "name": "dockingPortLarge",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortSr_v1/dockingPortSr.cfg",
   "category": "Coupling",
-  "tech": "miniaturization",
-  "cost": 800,
-  "entryCost": 7800,
-  "mass": 0.02,
+  "tech": "metaMaterials",
+  "cost": 980,
+  "entryCost": 12200,
+  "mass": 0.2,
   "maxTemp": 2000,
-  "title": "Clamp-O-Tron Docking Port Jr.",
+  "emissiveConstant": null,
+  "title": "Clamp-O-Tron Docking Port Sr.",
   "modules": [
    "ModuleDockingNode",
    "ModuleCargoPart"
@@ -11132,11 +11328,11 @@
    "ModuleDockingNode": {
     "name": "ModuleDockingNode",
     "referenceAttachNode": "top",
-    "nodeType": "size0",
+    "nodeType": "size2",
     "stagingEnabled": "False",
     "canRotate": "True",
-    "rotationTransformName": "port",
-    "maxMotorOutput": "50",
+    "rotationTransformName": "large",
+    "maxMotorOutput": "800",
     "_blocks": [
      {
       "type": "RESOURCE",
@@ -11149,7 +11345,7 @@
    },
    "ModuleCargoPart": {
     "name": "ModuleCargoPart",
-    "packedVolume": "140"
+    "packedVolume": "-1"
    }
   },
   "resources": []
@@ -11163,6 +11359,7 @@
   "entryCost": 12200,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Clamp-O-Tron Docking Port Sr.",
   "modules": [
    "ModuleDockingNode",
@@ -11271,28 +11468,31 @@
   "resources": []
  },
  {
-  "name": "dockingPortLarge",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortSr_v1/dockingPortSr.cfg",
+  "name": "dockingPortLateral",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortInline_v1/dockingPortInline.cfg",
   "category": "Coupling",
-  "tech": "metaMaterials",
-  "cost": 980,
-  "entryCost": 12200,
-  "mass": 0.2,
+  "tech": "composites",
+  "cost": 700,
+  "entryCost": 9800,
+  "mass": 0.3,
   "maxTemp": 2000,
-  "title": "Clamp-O-Tron Docking Port Sr.",
+  "emissiveConstant": null,
+  "title": "Inline Clamp-O-Tron",
   "modules": [
    "ModuleDockingNode",
-   "ModuleCargoPart"
+   "ModuleAnimateGeneric"
   ],
   "module_fields": {
    "ModuleDockingNode": {
     "name": "ModuleDockingNode",
-    "referenceAttachNode": "top",
-    "nodeType": "size2",
+    "deployAnimationController": "1",
+    "nodeType": "size1",
+    "controlTransformName": "controlNode",
+    "staged": "False",
     "stagingEnabled": "False",
     "canRotate": "True",
-    "rotationTransformName": "large",
-    "maxMotorOutput": "800",
+    "rotationTransformName": "port",
+    "maxMotorOutput": "200",
     "_blocks": [
      {
       "type": "RESOURCE",
@@ -11303,9 +11503,12 @@
      }
     ]
    },
-   "ModuleCargoPart": {
-    "name": "ModuleCargoPart",
-    "packedVolume": "-1"
+   "ModuleAnimateGeneric": {
+    "name": "ModuleAnimateGeneric",
+    "animationName": "dockingporthull",
+    "actionGUIName": "#autoLOC_502068",
+    "startEventGUIName": "#autoLOC_502069",
+    "endEventGUIName": "#autoLOC_502051"
    }
   },
   "resources": []
@@ -11319,6 +11522,7 @@
   "entryCost": 9800,
   "mass": 0.3,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Inline Clamp-O-Tron",
   "modules": [
    "ModuleDockingNode",
@@ -11417,29 +11621,38 @@
   "resources": []
  },
  {
-  "name": "dockingPortLateral",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/dockingPortInline_v1/dockingPortInline.cfg",
+  "name": "mk2DockingPort",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/mk2DockingPort_v1/mk2DockingPort.cfg",
   "category": "Coupling",
-  "tech": "composites",
-  "cost": 700,
-  "entryCost": 9800,
+  "tech": "highAltitudeFlight",
+  "cost": 850,
+  "entryCost": 11000,
   "mass": 0.3,
-  "maxTemp": 2000,
-  "title": "Inline Clamp-O-Tron",
+  "maxTemp": 2500,
+  "emissiveConstant": 0.8,
+  "title": "Mk2 Clamp-O-Tron",
   "modules": [
    "ModuleDockingNode",
-   "ModuleAnimateGeneric"
+   "ModuleAnimateGeneric",
+   "ModuleLiftingSurface"
   ],
   "module_fields": {
+   "MonoPropellant": {
+    "name": "MonoPropellant",
+    "amount": "75",
+    "maxAmount": "75"
+   },
    "ModuleDockingNode": {
     "name": "ModuleDockingNode",
     "deployAnimationController": "1",
     "nodeType": "size1",
+    "nodeTransformName": "dockingNode",
     "controlTransformName": "controlNode",
+    "rotationAxis": "Y",
     "staged": "False",
     "stagingEnabled": "False",
     "canRotate": "True",
-    "rotationTransformName": "port",
+    "rotationTransformName": "Port",
     "maxMotorOutput": "200",
     "_blocks": [
      {
@@ -11453,13 +11666,26 @@
    },
    "ModuleAnimateGeneric": {
     "name": "ModuleAnimateGeneric",
-    "animationName": "dockingporthull",
+    "animationName": "dockingPortDeploy",
     "actionGUIName": "#autoLOC_502068",
     "startEventGUIName": "#autoLOC_502069",
     "endEventGUIName": "#autoLOC_502051"
+   },
+   "ModuleLiftingSurface": {
+    "name": "ModuleLiftingSurface",
+    "useInternalDragModel": "False",
+    "deflectionLiftCoeff": "0.24",
+    "dragAtMaxAoA": "0.3",
+    "dragAtMinAoA": "0.1"
    }
   },
-  "resources": []
+  "resources": [
+   {
+    "name": "MonoPropellant",
+    "amount": "75",
+    "maxAmount": "75"
+   }
+  ]
  },
  {
   "name": "mk2DockingPort",
@@ -11470,6 +11696,7 @@
   "entryCost": 11000,
   "mass": 0.3,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Clamp-O-Tron",
   "modules": [
    "ModuleDockingNode",
@@ -11591,72 +11818,6 @@
   ]
  },
  {
-  "name": "mk2DockingPort",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/mk2DockingPort_v1/mk2DockingPort.cfg",
-  "category": "Coupling",
-  "tech": "highAltitudeFlight",
-  "cost": 850,
-  "entryCost": 11000,
-  "mass": 0.3,
-  "maxTemp": 2500,
-  "title": "Mk2 Clamp-O-Tron",
-  "modules": [
-   "ModuleDockingNode",
-   "ModuleAnimateGeneric",
-   "ModuleLiftingSurface"
-  ],
-  "module_fields": {
-   "MonoPropellant": {
-    "name": "MonoPropellant",
-    "amount": "75",
-    "maxAmount": "75"
-   },
-   "ModuleDockingNode": {
-    "name": "ModuleDockingNode",
-    "deployAnimationController": "1",
-    "nodeType": "size1",
-    "nodeTransformName": "dockingNode",
-    "controlTransformName": "controlNode",
-    "rotationAxis": "Y",
-    "staged": "False",
-    "stagingEnabled": "False",
-    "canRotate": "True",
-    "rotationTransformName": "Port",
-    "maxMotorOutput": "200",
-    "_blocks": [
-     {
-      "type": "RESOURCE",
-      "fields": {
-       "name": "ElectricCharge",
-       "rate": "1"
-      }
-     }
-    ]
-   },
-   "ModuleAnimateGeneric": {
-    "name": "ModuleAnimateGeneric",
-    "animationName": "dockingPortDeploy",
-    "actionGUIName": "#autoLOC_502068",
-    "startEventGUIName": "#autoLOC_502069",
-    "endEventGUIName": "#autoLOC_502051"
-   },
-   "ModuleLiftingSurface": {
-    "name": "ModuleLiftingSurface",
-    "useInternalDragModel": "False",
-    "deflectionLiftCoeff": "0.24",
-    "dragAtMaxAoA": "0.3",
-    "dragAtMinAoA": "0.1"
-   }
-  },
-  "resources": [
-   {
-    "name": "MonoPropellant",
-    "amount": "75",
-    "maxAmount": "75"
-   }
-  ]
- },
- {
   "name": "radialDecoupler",
   "path": "game-data/Squad/Parts/Utility/decouplerRadialTT-38K/decouplerRadialTT-38K.cfg",
   "category": "Coupling",
@@ -11665,6 +11826,7 @@
   "entryCost": 1200,
   "mass": 0.025,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TT-38K Radial Decoupler",
   "modules": [
    "ModuleAnchoredDecoupler",
@@ -11826,6 +11988,7 @@
   "entryCost": 4200,
   "mass": 0.4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Hydraulic Detachment Manifold",
   "modules": [
    "ModuleAnchoredDecoupler",
@@ -11987,6 +12150,7 @@
   "entryCost": 2300,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TT-70 Radial Decoupler",
   "modules": [
    "ModuleAnchoredDecoupler",
@@ -12148,6 +12312,7 @@
   "entryCost": 4100,
   "mass": 0.03,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Advanced Grabbing Unit Jr.",
   "modules": [
    "ModuleGrappleNode",
@@ -12281,6 +12446,7 @@
   "entryCost": 2250,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Fuel Cell",
   "modules": [
    "ModuleResourceConverter",
@@ -12351,6 +12517,7 @@
   "entryCost": 13500,
   "mass": 0.24,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Fuel Cell Array",
   "modules": [
    "ModuleResourceConverter",
@@ -12421,6 +12588,7 @@
   "entryCost": 6000,
   "mass": 0.04,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "OX-STAT-XL Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12455,6 +12623,7 @@
   "entryCost": 8200,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Z-1k Rechargeable Battery Bank",
   "modules": [
    "ModuleCargoPart"
@@ -12487,6 +12656,7 @@
   "entryCost": 12200,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Z-4K Rechargeable Battery Bank",
   "modules": [
    "ModuleCargoPart"
@@ -12520,6 +12690,7 @@
   "entryCost": 3200,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Z-200 Rechargeable Battery Bank",
   "modules": [
    "ModuleCargoPart"
@@ -12552,6 +12723,7 @@
   "entryCost": 800,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Z-100 Rechargeable Battery Pack",
   "modules": [
    "ModuleCargoPart"
@@ -12584,6 +12756,7 @@
   "entryCost": 3200,
   "mass": 0.02,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Z-400 Rechargeable Battery",
   "modules": [
    "ModuleCargoPart"
@@ -12616,6 +12789,7 @@
   "entryCost": 14500,
   "mass": 0.3,
   "maxTemp": 1200,
+  "emissiveConstant": 0.95,
   "title": "Gigantor XL Solar Array",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12650,6 +12824,7 @@
   "entryCost": 58000,
   "mass": 0.08,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "PB-NUK Radioisotope Thermoelectric Generator",
   "modules": [
    "ModuleGenerator",
@@ -12716,6 +12891,7 @@
   "entryCost": 7000,
   "mass": 0.09,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "OX-10C Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12753,6 +12929,7 @@
   "entryCost": 6000,
   "mass": 0.09,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "OX-10L 1x5 Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12790,6 +12967,7 @@
   "entryCost": 7000,
   "mass": 0.13,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-10C Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12826,6 +13004,7 @@
   "entryCost": 6000,
   "mass": 0.13,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-10L 1x5 Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12862,6 +13041,7 @@
   "entryCost": 4400,
   "mass": 0.025,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "SP-W 3x2 Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12897,6 +13077,7 @@
   "entryCost": 4400,
   "mass": 0.025,
   "maxTemp": 2000,
+  "emissiveConstant": 0.95,
   "title": "SP-L 1x6 Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12932,6 +13113,7 @@
   "entryCost": 3800,
   "mass": 0.0175,
   "maxTemp": 1200,
+  "emissiveConstant": 0.95,
   "title": "OX-4W 3x2 Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -12968,6 +13150,7 @@
   "entryCost": 3800,
   "mass": 0.0175,
   "maxTemp": 1200,
+  "emissiveConstant": 0.95,
   "title": "OX-4L 1x6 Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -13003,6 +13186,7 @@
   "entryCost": 1200,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "OX-STAT Photovoltaic Panels",
   "modules": [
    "ModuleDeployableSolarPanel",
@@ -13038,6 +13222,7 @@
   "entryCost": 54000,
   "mass": 21,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "S2-33 \"Clydesdale\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -13127,6 +13312,7 @@
   "entryCost": 4000,
   "mass": 1.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "J-33 \"Wheesley\" Turbofan Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -13460,6 +13646,7 @@
   "entryCost": 32000,
   "mass": 5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne KE-1 \"Mastodon\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -13886,6 +14073,7 @@
   "entryCost": 3400,
   "mass": 1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "LV-T91 \"Cheetah\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -14246,6 +14434,7 @@
   "entryCost": 8000,
   "mass": 2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "LV-TX87 \"Bobcat\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -14592,6 +14781,7 @@
   "entryCost": 9200,
   "mass": 1.6,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RE-I2 \"Skiff\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -14973,6 +15163,7 @@
   "entryCost": 12000,
   "mass": 3.3,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-J10 \"Wolfhound\"  Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -15330,6 +15521,7 @@
   "entryCost": 4400,
   "mass": 1.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RK-7 \"Kodiak\" Liquid Fueled Enine",
   "modules": [
    "ModuleEngines",
@@ -15693,6 +15885,7 @@
   "entryCost": 3200,
   "mass": 0.18,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RV-1 \"Cub\" Vernier Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -15992,6 +16185,7 @@
   "entryCost": 8000,
   "mass": 4.5,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "S1 SRB-KD25k \"Kickback\" Solid Fuel Booster",
   "modules": [
    "ModuleEnginesFX",
@@ -16351,6 +16545,7 @@
   "entryCost": 1200,
   "mass": 0.075,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "FM1 \"Mite\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -16448,6 +16643,7 @@
   "entryCost": 15000,
   "mass": 8,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "THK \"Pollux\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -16529,6 +16725,7 @@
   "entryCost": 35000,
   "mass": 2,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "CR-7 R.A.P.I.E.R. Engine",
   "modules": [
    "MultiModeEngine",
@@ -16853,6 +17050,7 @@
   "entryCost": 115000,
   "mass": 4,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "S3 KS-25 \"Vector\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -17190,6 +17388,7 @@
   "entryCost": 1600,
   "mass": 0.15,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "F3S0 \"Shrimp\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -17287,6 +17486,7 @@
   "entryCost": 65000,
   "mass": 10.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LFB KR-1x2 \"Twin-Boar\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -17624,6 +17824,7 @@
   "entryCost": 68000,
   "mass": 9,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Kerbodyne KR-2L+ \"Rhino\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -17963,6 +18164,7 @@
   "entryCost": 115000,
   "mass": 15,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "S3 KS-25x4 \"Mammoth\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -18287,6 +18489,7 @@
   "entryCost": 27000,
   "mass": 10,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "S2-17 \"Thoroughbred\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -18409,6 +18612,7 @@
   "entryCost": 14000,
   "mass": 3,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-I5 \"Skipper\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -18778,6 +18982,7 @@
   "entryCost": 16800,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "IX-6315 \"Dawn\" Electric Propulsion System",
   "modules": [
    "ModuleEnginesFX",
@@ -18957,6 +19162,7 @@
   "entryCost": 4200,
   "mass": 1.75,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-L10 \"Poodle\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -19415,6 +19621,7 @@
   "entryCost": 3500,
   "mass": 1.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-T45 \"Swivel\" Liquid Fuel Engine",
   "modules": [
    "FXModuleLookAtConstraint",
@@ -19822,6 +20029,7 @@
   "entryCost": 1600,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-909 \"Terrier\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -20185,6 +20393,7 @@
   "entryCost": 38000,
   "mass": 6,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-M3 \"Mainsail\" Liquid Fuel Engine",
   "modules": [
    "ModulePartVariants",
@@ -20589,6 +20798,7 @@
   "entryCost": 2800,
   "mass": 0.13,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "48-7S \"Spark\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -20942,6 +21152,7 @@
   "entryCost": 3200,
   "mass": 1.25,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-T30 \"Reliant\" Liquid Fuel Engine",
   "modules": [
    "ModulePartVariants",
@@ -21079,6 +21290,7 @@
   "entryCost": 1500,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-1 \"Ant\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -21407,6 +21619,7 @@
   "entryCost": 2000,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "J-20 \"Juno\" Basic Jet Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -21726,6 +21939,7 @@
   "entryCost": 45000,
   "mass": 3,
   "maxTemp": 2500,
+  "emissiveConstant": 0.85,
   "title": "LV-N \"Nerv\" Atomic Rocket Motor",
   "modules": [
    "ModuleEngines",
@@ -22029,6 +22243,65 @@
  },
  {
   "name": "omsEngine",
+  "path": "game-data/Squad/zDeprecated/Parts/Engine/OMSEngine_v1/omsEngine.cfg",
+  "category": "Engine",
+  "tech": "precisionPropulsion",
+  "cost": 150,
+  "entryCost": 2500,
+  "mass": 0.09,
+  "maxTemp": 2000,
+  "emissiveConstant": 0.8,
+  "title": "O-10 \"Puff\" MonoPropellant Fuel Engine",
+  "modules": [
+   "ModuleEnginesFX",
+   "ModuleGimbal"
+  ],
+  "module_fields": {
+   "ModuleEnginesFX": {
+    "name": "ModuleEnginesFX",
+    "thrustVectorTransformName": "thrustTransform",
+    "exhaustDamage": "False",
+    "ignitionThreshold": "0.1",
+    "minThrust": "0",
+    "maxThrust": "20",
+    "heatProduction": "30",
+    "fxOffset": "0, 0, 1.02",
+    "EngineType": "MonoProp",
+    "exhaustDamageDistanceOffset": "0.25",
+    "runningEffectName": "running",
+    "_blocks": [
+     {
+      "type": "PROPELLANT",
+      "fields": {
+       "name": "MonoPropellant",
+       "ratio": "0.9",
+       "DrawGauge": "True"
+      }
+     },
+     {
+      "type": "atmosphereCurve",
+      "fields": {
+       "key": [
+        "0 250",
+        "1 120",
+        "4 0.001"
+       ]
+      }
+     }
+    ]
+   },
+   "ModuleGimbal": {
+    "name": "ModuleGimbal",
+    "gimbalTransformName": "Gimbal",
+    "gimbalRange": "6",
+    "gimbalResponseSpeed": "12",
+    "useGimbalResponseSpeed": "true"
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "omsEngine",
   "path": "game-data/Squad/Parts/Engine/OMSEngine/omsEngine.cfg",
   "category": "Engine",
   "tech": "precisionPropulsion",
@@ -22036,6 +22309,7 @@
   "entryCost": 2500,
   "mass": 0.09,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "O-10 \"Puff\" MonoPropellant Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -22099,64 +22373,6 @@
   "resources": []
  },
  {
-  "name": "omsEngine",
-  "path": "game-data/Squad/zDeprecated/Parts/Engine/OMSEngine_v1/omsEngine.cfg",
-  "category": "Engine",
-  "tech": "precisionPropulsion",
-  "cost": 150,
-  "entryCost": 2500,
-  "mass": 0.09,
-  "maxTemp": 2000,
-  "title": "O-10 \"Puff\" MonoPropellant Fuel Engine",
-  "modules": [
-   "ModuleEnginesFX",
-   "ModuleGimbal"
-  ],
-  "module_fields": {
-   "ModuleEnginesFX": {
-    "name": "ModuleEnginesFX",
-    "thrustVectorTransformName": "thrustTransform",
-    "exhaustDamage": "False",
-    "ignitionThreshold": "0.1",
-    "minThrust": "0",
-    "maxThrust": "20",
-    "heatProduction": "30",
-    "fxOffset": "0, 0, 1.02",
-    "EngineType": "MonoProp",
-    "exhaustDamageDistanceOffset": "0.25",
-    "runningEffectName": "running",
-    "_blocks": [
-     {
-      "type": "PROPELLANT",
-      "fields": {
-       "name": "MonoPropellant",
-       "ratio": "0.9",
-       "DrawGauge": "True"
-      }
-     },
-     {
-      "type": "atmosphereCurve",
-      "fields": {
-       "key": [
-        "0 250",
-        "1 120",
-        "4 0.001"
-       ]
-      }
-     }
-    ]
-   },
-   "ModuleGimbal": {
-    "name": "ModuleGimbal",
-    "gimbalTransformName": "Gimbal",
-    "gimbalRange": "6",
-    "gimbalResponseSpeed": "12",
-    "useGimbalResponseSpeed": "true"
-   }
-  },
-  "resources": []
- },
- {
   "name": "radialEngineMini_v2",
   "path": "game-data/Squad/Parts/Engine/liquidEngineLV-1_v2/liquidEngineLV-1R _v2.cfg",
   "category": "Engine",
@@ -22165,6 +22381,7 @@
   "entryCost": 1750,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-1R \"Spider\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -22561,6 +22778,7 @@
   "entryCost": 3500,
   "mass": 0.9,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Mk-55 \"Thud\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -22875,6 +23093,7 @@
   "entryCost": 1100,
   "mass": 0.0125,
   "maxTemp": 2000,
+  "emissiveConstant": 0.5,
   "title": "Sepratron I",
   "modules": [
    "ModuleEngines",
@@ -23192,6 +23411,7 @@
   "entryCost": 920,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "24-77 \"Twitch\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -23562,6 +23782,7 @@
   "entryCost": 2800,
   "mass": 1.5,
   "maxTemp": 2200,
+  "emissiveConstant": 0.5,
   "title": "BACC \"Thumper\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -23891,6 +24112,7 @@
   "entryCost": 0,
   "mass": 0.45,
   "maxTemp": 2000,
+  "emissiveConstant": 0.5,
   "title": "RT-5 \"Flea\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -24259,6 +24481,7 @@
   "entryCost": 1200,
   "mass": 0.75,
   "maxTemp": 2000,
+  "emissiveConstant": 0.5,
   "title": "RT-10 \"Hammer\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -24629,6 +24852,7 @@
   "entryCost": 24500,
   "mass": 1,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "T-1 Toroidal Aerospike \"Dart\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -24962,6 +25186,7 @@
   "entryCost": 18000,
   "mass": 1.8,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "J-X4 \"Whiplash\" Turbo Ramjet Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -25353,6 +25578,7 @@
   "entryCost": 15000,
   "mass": 4.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "J-90 \"Goliath\" Turbofan Engine",
   "modules": [
    "ModuleResourceIntake",
@@ -25745,6 +25971,7 @@
   "entryCost": 9000,
   "mass": 1.2,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "J-404 \"Panther\" Afterburning Turbofan",
   "modules": [
    "MultiModeEngine",
@@ -26157,6 +26384,7 @@
   "entryCost": 9000,
   "mass": 2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Large Holding Tank",
   "modules": [
    "ModuleFuelJettison"
@@ -26188,6 +26416,7 @@
   "entryCost": 2600,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Mk1 Liquid Fuel Fuselage",
   "modules": [
    "ModuleCargoPart"
@@ -26221,6 +26450,7 @@
   "entryCost": 4600,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-R120 RCS Fuel Tank",
   "modules": [
    "ModuleCargoPart"
@@ -26253,6 +26483,7 @@
   "entryCost": 7600,
   "mass": 0.4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-R750 RCS Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -26308,6 +26539,7 @@
   "entryCost": 1000,
   "mass": 0.125,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Radial Holding Tank",
   "modules": [
    "ModuleFuelJettison",
@@ -26344,6 +26576,7 @@
   "entryCost": 2500,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FTE-1 Drain Valve",
   "modules": [
    "ModuleResourceDrain",
@@ -26372,6 +26605,7 @@
   "entryCost": 8200,
   "mass": 1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax X200-16 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -26440,6 +26674,7 @@
   "entryCost": 14400,
   "mass": 2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax X200-32 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -26514,6 +26749,7 @@
   "entryCost": 24200,
   "mass": 4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax Jumbo-64 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -26578,6 +26814,7 @@
   "entryCost": 5200,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax X200-8 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -26642,6 +26879,7 @@
   "entryCost": 5900,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-R400 RCS Fuel Tank",
   "modules": [
    "ModulePartVariants",
@@ -26695,6 +26933,7 @@
   "entryCost": 1550,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-A150 Fuel Tank Adapter",
   "modules": [
    "ModulePartVariants"
@@ -26763,6 +27002,7 @@
   "entryCost": 3100,
   "mass": 0.375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-A151L Fuel Tank Adapter",
   "modules": [
    "ModulePartVariants"
@@ -26831,6 +27071,7 @@
   "entryCost": 1550,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-A151S Fuel Tank Adapter",
   "modules": [
    "ModulePartVariants"
@@ -26899,6 +27140,7 @@
   "entryCost": 5100,
   "mass": 0.75,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-A215 Fuel Tank Adapter",
   "modules": [
    "ModulePartVariants"
@@ -26967,6 +27209,7 @@
   "entryCost": 1750,
   "mass": 0.1375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-TX220 Fuel Tank",
   "modules": [
    "ModulePartVariants",
@@ -27040,6 +27283,7 @@
   "entryCost": 2500,
   "mass": 0.275,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-TX440 Fuel Tank",
   "modules": [
    "ModulePartVariants",
@@ -27114,6 +27358,7 @@
   "entryCost": 4100,
   "mass": 0.5625,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-TX900 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -27182,6 +27427,7 @@
   "entryCost": 7200,
   "mass": 1.125,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-TX1800 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -27250,6 +27496,7 @@
   "entryCost": 6000,
   "mass": 0.75,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-C1000 Fuel Tank",
   "modules": [
    "ModuleEngines",
@@ -27364,6 +27611,7 @@
   "entryCost": 12000,
   "mass": 1.875,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne ADTP-2-3",
   "modules": [
    "ModulePartVariants"
@@ -27439,6 +27687,7 @@
   "entryCost": 25600,
   "mass": 4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S3-S4 Adapter Tank",
   "modules": [],
   "module_fields": {
@@ -27475,6 +27724,7 @@
   "entryCost": 36000,
   "mass": 5.625,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne Engine Cluster Adapter Tank",
   "modules": [],
   "module_fields": {
@@ -27511,6 +27761,7 @@
   "entryCost": 25600,
   "mass": 4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S4-64 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -27547,6 +27798,7 @@
   "entryCost": 51200,
   "mass": 8,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S4-128 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -27583,6 +27835,7 @@
   "entryCost": 102400,
   "mass": 16,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S4-256 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -27619,6 +27872,7 @@
   "entryCost": 204800,
   "mass": 32,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S4-512 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -27655,6 +27909,7 @@
   "entryCost": 3000,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Small Holding Tank",
   "modules": [
    "ModuleFuelJettison"
@@ -27686,6 +27941,7 @@
   "entryCost": 42000,
   "mass": 1.43,
   "maxTemp": 2600,
+  "emissiveConstant": 0.87,
   "title": "Mk3 to Mk2 Adapter",
   "modules": [],
   "module_fields": {
@@ -27722,6 +27978,7 @@
   "entryCost": 42000,
   "mass": 1.79,
   "maxTemp": 2600,
+  "emissiveConstant": 0.87,
   "title": "Mk3 to 2.5m Adapter",
   "modules": [],
   "module_fields": {
@@ -27758,6 +28015,7 @@
   "entryCost": 42000,
   "mass": 1.79,
   "maxTemp": 2600,
+  "emissiveConstant": 0.87,
   "title": "Mk3 to 2.5m Adapter Slanted",
   "modules": [],
   "module_fields": {
@@ -27794,6 +28052,7 @@
   "entryCost": 18000,
   "mass": 0.57,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "2.5m to Mk2 Adapter",
   "modules": [],
   "module_fields": {
@@ -27830,6 +28089,7 @@
   "entryCost": 18000,
   "mass": 0.57,
   "maxTemp": 2300,
+  "emissiveConstant": 0.8,
   "title": "C7 Brand Adapter - 2.5m to 1.25m",
   "modules": [],
   "module_fields": {
@@ -27866,6 +28126,7 @@
   "entryCost": 18000,
   "mass": 0.57,
   "maxTemp": 2300,
+  "emissiveConstant": 0.8,
   "title": "C7 Brand Adapter Slanted - 2.5m to 1.25m",
   "modules": [],
   "module_fields": {
@@ -27902,6 +28163,7 @@
   "entryCost": 42000,
   "mass": 1.79,
   "maxTemp": 2600,
+  "emissiveConstant": 0.87,
   "title": "Mk3 to 3.75m Adapter",
   "modules": [],
   "module_fields": {
@@ -27931,6 +28193,43 @@
  },
  {
   "name": "externalTankToroid",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/FoilTanks_v1/ToroidTank.cfg",
+  "category": "FuelTank",
+  "tech": "precisionPropulsion",
+  "cost": 147,
+  "entryCost": 4000,
+  "mass": 0.0375,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "R-12 'Doughnut' External Tank",
+  "modules": [],
+  "module_fields": {
+   "LiquidFuel": {
+    "name": "LiquidFuel",
+    "amount": "27",
+    "maxAmount": "27"
+   },
+   "Oxidizer": {
+    "name": "Oxidizer",
+    "amount": "33",
+    "maxAmount": "33"
+   }
+  },
+  "resources": [
+   {
+    "name": "LiquidFuel",
+    "amount": "27",
+    "maxAmount": "27"
+   },
+   {
+    "name": "Oxidizer",
+    "amount": "33",
+    "maxAmount": "33"
+   }
+  ]
+ },
+ {
+  "name": "externalTankToroid",
   "path": "game-data/Squad/Parts/FuelTank/FoilTanks/ToroidTank.cfg",
   "category": "FuelTank",
   "tech": "precisionPropulsion",
@@ -27938,6 +28237,7 @@
   "entryCost": 4000,
   "mass": 0.0375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "R-12 'Doughnut' External Tank",
   "modules": [
    "ModulePartVariants",
@@ -27991,42 +28291,6 @@
   ]
  },
  {
-  "name": "externalTankToroid",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/FoilTanks_v1/ToroidTank.cfg",
-  "category": "FuelTank",
-  "tech": "precisionPropulsion",
-  "cost": 147,
-  "entryCost": 4000,
-  "mass": 0.0375,
-  "maxTemp": 2000,
-  "title": "R-12 'Doughnut' External Tank",
-  "modules": [],
-  "module_fields": {
-   "LiquidFuel": {
-    "name": "LiquidFuel",
-    "amount": "27",
-    "maxAmount": "27"
-   },
-   "Oxidizer": {
-    "name": "Oxidizer",
-    "amount": "33",
-    "maxAmount": "33"
-   }
-  },
-  "resources": [
-   {
-    "name": "LiquidFuel",
-    "amount": "27",
-    "maxAmount": "27"
-   },
-   {
-    "name": "Oxidizer",
-    "amount": "33",
-    "maxAmount": "33"
-   }
-  ]
- },
- {
   "name": "fuelLine",
   "path": "game-data/Squad/Parts/CompoundParts/FuelLine/fuelLine.cfg",
   "category": "FuelTank",
@@ -28035,6 +28299,7 @@
   "entryCost": 6200,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FTX-2 External Fuel Duct",
   "modules": [
    "CModuleLinkedMesh",
@@ -28092,6 +28357,43 @@
  },
  {
   "name": "fuelTank",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT400_v1/fuelTankT400.cfg",
+  "category": "FuelTank",
+  "tech": "advRocketry",
+  "cost": 500,
+  "entryCost": 1600,
+  "mass": 0.25,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "FL-T400 Fuel Tank",
+  "modules": [],
+  "module_fields": {
+   "LiquidFuel": {
+    "name": "LiquidFuel",
+    "amount": "180",
+    "maxAmount": "180"
+   },
+   "Oxidizer": {
+    "name": "Oxidizer",
+    "amount": "220",
+    "maxAmount": "220"
+   }
+  },
+  "resources": [
+   {
+    "name": "LiquidFuel",
+    "amount": "180",
+    "maxAmount": "180"
+   },
+   {
+    "name": "Oxidizer",
+    "amount": "220",
+    "maxAmount": "220"
+   }
+  ]
+ },
+ {
+  "name": "fuelTank",
   "path": "game-data/Squad/Parts/FuelTank/Size1_Tanks/fuelTankT400.cfg",
   "category": "FuelTank",
   "tech": "advRocketry",
@@ -28099,6 +28401,7 @@
   "entryCost": 1600,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-T400 Fuel Tank",
   "modules": [
    "ModulePartVariants",
@@ -28175,38 +28478,39 @@
   ]
  },
  {
-  "name": "fuelTank",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT400_v1/fuelTankT400.cfg",
+  "name": "fuelTankSmall",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT200_v1/fuelTankT200.cfg",
   "category": "FuelTank",
-  "tech": "advRocketry",
-  "cost": 500,
-  "entryCost": 1600,
-  "mass": 0.25,
+  "tech": "generalRocketry",
+  "cost": 275,
+  "entryCost": 2500,
+  "mass": 0.125,
   "maxTemp": 2000,
-  "title": "FL-T400 Fuel Tank",
+  "emissiveConstant": null,
+  "title": "FL-T200 Fuel Tank",
   "modules": [],
   "module_fields": {
    "LiquidFuel": {
     "name": "LiquidFuel",
-    "amount": "180",
-    "maxAmount": "180"
+    "amount": "90",
+    "maxAmount": "90"
    },
    "Oxidizer": {
     "name": "Oxidizer",
-    "amount": "220",
-    "maxAmount": "220"
+    "amount": "110",
+    "maxAmount": "110"
    }
   },
   "resources": [
    {
     "name": "LiquidFuel",
-    "amount": "180",
-    "maxAmount": "180"
+    "amount": "90",
+    "maxAmount": "90"
    },
    {
     "name": "Oxidizer",
-    "amount": "220",
-    "maxAmount": "220"
+    "amount": "110",
+    "maxAmount": "110"
    }
   ]
  },
@@ -28219,6 +28523,7 @@
   "entryCost": 2500,
   "mass": 0.125,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-T200 Fuel Tank",
   "modules": [
    "ModulePartVariants",
@@ -28294,38 +28599,39 @@
   ]
  },
  {
-  "name": "fuelTankSmall",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT200_v1/fuelTankT200.cfg",
+  "name": "fuelTankSmallFlat",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT100_v1/fuelTankT100.cfg",
   "category": "FuelTank",
-  "tech": "generalRocketry",
-  "cost": 275,
-  "entryCost": 2500,
-  "mass": 0.125,
+  "tech": "basicRocketry",
+  "cost": 150,
+  "entryCost": 1200,
+  "mass": 0.0625,
   "maxTemp": 2000,
-  "title": "FL-T200 Fuel Tank",
+  "emissiveConstant": null,
+  "title": "FL-T100 Fuel Tank",
   "modules": [],
   "module_fields": {
    "LiquidFuel": {
     "name": "LiquidFuel",
-    "amount": "90",
-    "maxAmount": "90"
+    "amount": "45",
+    "maxAmount": "45"
    },
    "Oxidizer": {
     "name": "Oxidizer",
-    "amount": "110",
-    "maxAmount": "110"
+    "amount": "55",
+    "maxAmount": "55"
    }
   },
   "resources": [
    {
     "name": "LiquidFuel",
-    "amount": "90",
-    "maxAmount": "90"
+    "amount": "45",
+    "maxAmount": "45"
    },
    {
     "name": "Oxidizer",
-    "amount": "110",
-    "maxAmount": "110"
+    "amount": "55",
+    "maxAmount": "55"
    }
   ]
  },
@@ -28338,6 +28644,7 @@
   "entryCost": 1200,
   "mass": 0.0625,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-T100 Fuel Tank",
   "modules": [
    "ModulePartVariants",
@@ -28413,38 +28720,39 @@
   ]
  },
  {
-  "name": "fuelTankSmallFlat",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT100_v1/fuelTankT100.cfg",
+  "name": "fuelTank_long",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT800_v1/fuelTankT800.cfg",
   "category": "FuelTank",
-  "tech": "basicRocketry",
-  "cost": 150,
-  "entryCost": 1200,
-  "mass": 0.0625,
+  "tech": "fuelSystems",
+  "cost": 800,
+  "entryCost": 4800,
+  "mass": 0.5,
   "maxTemp": 2000,
-  "title": "FL-T100 Fuel Tank",
+  "emissiveConstant": null,
+  "title": "FL-T800 Fuel Tank",
   "modules": [],
   "module_fields": {
    "LiquidFuel": {
     "name": "LiquidFuel",
-    "amount": "45",
-    "maxAmount": "45"
+    "amount": "360",
+    "maxAmount": "360"
    },
    "Oxidizer": {
     "name": "Oxidizer",
-    "amount": "55",
-    "maxAmount": "55"
+    "amount": "440",
+    "maxAmount": "440"
    }
   },
   "resources": [
    {
     "name": "LiquidFuel",
-    "amount": "45",
-    "maxAmount": "45"
+    "amount": "360",
+    "maxAmount": "360"
    },
    {
     "name": "Oxidizer",
-    "amount": "55",
-    "maxAmount": "55"
+    "amount": "440",
+    "maxAmount": "440"
    }
   ]
  },
@@ -28457,6 +28765,7 @@
   "entryCost": 4800,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-T800 Fuel Tank",
   "modules": [
    "ModulePartVariants"
@@ -28527,42 +28836,6 @@
   ]
  },
  {
-  "name": "fuelTank_long",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/fuelTankT800_v1/fuelTankT800.cfg",
-  "category": "FuelTank",
-  "tech": "fuelSystems",
-  "cost": 800,
-  "entryCost": 4800,
-  "mass": 0.5,
-  "maxTemp": 2000,
-  "title": "FL-T800 Fuel Tank",
-  "modules": [],
-  "module_fields": {
-   "LiquidFuel": {
-    "name": "LiquidFuel",
-    "amount": "360",
-    "maxAmount": "360"
-   },
-   "Oxidizer": {
-    "name": "Oxidizer",
-    "amount": "440",
-    "maxAmount": "440"
-   }
-  },
-  "resources": [
-   {
-    "name": "LiquidFuel",
-    "amount": "360",
-    "maxAmount": "360"
-   },
-   {
-    "name": "Oxidizer",
-    "amount": "440",
-    "maxAmount": "440"
-   }
-  ]
- },
- {
   "name": "miniFuelTank",
   "path": "game-data/Squad/Parts/FuelTank/fuelTankOscarB/fuelTankOscarB.cfg",
   "category": "FuelTank",
@@ -28571,6 +28844,7 @@
   "entryCost": 4200,
   "mass": 0.025,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Oscar-B Fuel Tank",
   "modules": [
    "ModuleCargoPart"
@@ -28613,6 +28887,7 @@
   "entryCost": 84000,
   "mass": 7.14,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Rocket Fuel Fuselage Long",
   "modules": [],
   "module_fields": {
@@ -28649,6 +28924,7 @@
   "entryCost": 21000,
   "mass": 1.79,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Rocket Fuel Fuselage Short",
   "modules": [],
   "module_fields": {
@@ -28685,6 +28961,7 @@
   "entryCost": 42000,
   "mass": 3.57,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Rocket Fuel Fuselage",
   "modules": [],
   "module_fields": {
@@ -28721,6 +28998,7 @@
   "entryCost": 84000,
   "mass": 7.14,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Liquid Fuel Fuselage Long",
   "modules": [],
   "module_fields": {
@@ -28747,6 +29025,7 @@
   "entryCost": 21000,
   "mass": 1.79,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Liquid Fuel Fuselage Short",
   "modules": [],
   "module_fields": {
@@ -28773,6 +29052,7 @@
   "entryCost": 42000,
   "mass": 3.57,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Liquid Fuel Fuselage",
   "modules": [],
   "module_fields": {
@@ -28799,6 +29079,7 @@
   "entryCost": 14000,
   "mass": 1.4,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Monopropellant Tank",
   "modules": [],
   "module_fields": {
@@ -28825,6 +29106,7 @@
   "entryCost": 6200,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Stratus-V Roundified Monopropellant Tank",
   "modules": [
    "ModuleCargoPart"
@@ -28857,6 +29139,7 @@
   "entryCost": 4500,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-R20 RCS Fuel Tank",
   "modules": [
    "ModuleCargoPart"
@@ -28889,6 +29172,7 @@
   "entryCost": 5400,
   "mass": 0.03,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Stratus-V Cylindrified Monopropellant Tank",
   "modules": [
    "ModuleCargoPart"
@@ -28922,6 +29206,7 @@
   "entryCost": 8800,
   "mass": 0.024,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "PB-X150 Xenon Container",
   "modules": [
    "ModuleCargoPart"
@@ -28954,6 +29239,7 @@
   "entryCost": 9800,
   "mass": 0.19,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "PB-X750 Xenon Container",
   "modules": [
    "ModuleCargoPart"
@@ -28986,6 +29272,7 @@
   "entryCost": 7800,
   "mass": 0.0135,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "PB-X50R Xenon Container",
   "modules": [
    "ModuleCargoPart"
@@ -29018,6 +29305,7 @@
   "entryCost": 500,
   "mass": 0.022,
   "maxTemp": 1000,
+  "emissiveConstant": 0.95,
   "title": "LY-01 Fixed Landing Gear",
   "modules": [
    "ModuleWheelBase",
@@ -29089,6 +29377,7 @@
   "entryCost": 1500,
   "mass": 0.015,
   "maxTemp": 1000,
+  "emissiveConstant": 0.95,
   "title": "LY-05 Steerable Landing Gear",
   "modules": [
    "ModuleWheelBase",
@@ -29186,6 +29475,7 @@
   "entryCost": 8000,
   "mass": 0.6,
   "maxTemp": 2700,
+  "emissiveConstant": 0.95,
   "title": "LY-99 Extra Large Landing Gear",
   "modules": [
    "ModuleWheelBase",
@@ -29335,6 +29625,7 @@
   "entryCost": 6400,
   "mass": 0.4,
   "maxTemp": 2700,
+  "emissiveConstant": 0.95,
   "title": "LY-60 Large Landing Gear",
   "modules": [
    "ModuleWheelBase",
@@ -29489,6 +29780,7 @@
   "entryCost": 4800,
   "mass": 0.25,
   "maxTemp": 2600,
+  "emissiveConstant": 0.95,
   "title": "LY-35 Medium Landing Gear",
   "modules": [
    "ModuleWheelBase",
@@ -29675,6 +29967,7 @@
   "entryCost": 3800,
   "mass": 0.045,
   "maxTemp": 2600,
+  "emissiveConstant": 0.95,
   "title": "LY-10 Small Landing Gear",
   "modules": [
    "ModuleWheelBase",
@@ -29861,6 +30154,7 @@
   "entryCost": 2900,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LT-1 Landing Struts",
   "modules": [
    "ModuleWheelBase",
@@ -29966,6 +30260,7 @@
   "entryCost": 4100,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LT-2 Landing Strut",
   "modules": [
    "ModuleWheelBase",
@@ -30071,6 +30366,7 @@
   "entryCost": 820,
   "mass": 0.015,
   "maxTemp": 1200,
+  "emissiveConstant": 0.8,
   "title": "LT-05 Micro Landing Strut",
   "modules": [
    "ModuleWheelBase",
@@ -30163,6 +30459,7 @@
   "entryCost": 5200,
   "mass": 0.075,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "RoveMax Model M1",
   "modules": [
    "ModuleWheelBase",
@@ -30354,6 +30651,7 @@
   "entryCost": 3100,
   "mass": 0.05,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "RoveMax Model S2",
   "modules": [
    "ModuleWheelBase",
@@ -30517,6 +30815,7 @@
   "entryCost": 11200,
   "mass": 1.25,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "RoveMax Model XL3",
   "modules": [
    "ModuleWheelBase",
@@ -30654,6 +30953,7 @@
   "entryCost": 7000,
   "mass": 0.025,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "RoveMax M1-F Rover Wheel",
   "modules": [
    "ModuleWheelBase",
@@ -30868,6 +31168,7 @@
   "entryCost": 7000,
   "mass": 0.105,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "TR-2L Ruggedized Vehicular Wheel",
   "modules": [
    "ModuleWheelBase",
@@ -31011,6 +31312,7 @@
   "entryCost": 1000,
   "mass": 0.1,
   "maxTemp": 2900,
+  "emissiveConstant": 0.95,
   "title": "Service Bay (1.25m)",
   "modules": [
    "ModuleAnimateGeneric",
@@ -31055,6 +31357,7 @@
   "entryCost": 1000,
   "mass": 0.3,
   "maxTemp": 2900,
+  "emissiveConstant": 0.95,
   "title": "Service Bay (2.5m)",
   "modules": [
    "ModuleAnimateGeneric",
@@ -31100,6 +31403,7 @@
   "entryCost": 3000,
   "mass": 0.15,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "SM-18 Service Module",
   "modules": [
    "ModuleServiceModule",
@@ -31154,6 +31458,7 @@
   "entryCost": 17200,
   "mass": 0.5,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "SM-25 Service Module",
   "modules": [
    "ModuleServiceModule",
@@ -31222,6 +31527,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "SM-6A Service Module",
   "modules": [
    "ModuleServiceModule",
@@ -31273,6 +31579,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "AE-FF1 Airstream Protective Shell (1.25m)",
   "modules": [
    "ModuleProceduralFairing",
@@ -31551,6 +31858,7 @@
   "entryCost": 4500,
   "mass": 0.15,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "#autoLOC_8310132 //#autoLOC_8310132 = AE-FF1.5 Airstream Protective Shell (1.875m) //Needs new autoloc for size",
   "modules": [
    "ModuleProceduralFairing",
@@ -31830,6 +32138,7 @@
   "entryCost": 6100,
   "mass": 0.175,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "AE-FF2 Airstream Protective Shell (2.5m)",
   "modules": [
    "ModuleProceduralFairing",
@@ -32113,6 +32422,7 @@
   "entryCost": 9200,
   "mass": 0.475,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "AE-FF3 Airstream Protective Shell (3.75m)",
   "modules": [
    "ModuleProceduralFairing",
@@ -32390,6 +32700,7 @@
   "entryCost": 12500,
   "mass": 0.8,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "#autoLOC_8310134 //#autoLOC_8310134 = AE-FF5 Airstream Protective Shell (5m) //Needs autoloc with new size",
   "modules": [
    "ModuleProceduralFairing",
@@ -32665,6 +32976,7 @@
   "entryCost": 17200,
   "mass": 0.5,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Cargo Bay CRG-08",
   "modules": [
    "ModuleLiftingSurface",
@@ -32719,6 +33031,7 @@
   "entryCost": 11500,
   "mass": 0.25,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Cargo Bay CRG-04",
   "modules": [
    "ModuleLiftingSurface",
@@ -32773,6 +33086,7 @@
   "entryCost": 32000,
   "mass": 6,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Cargo Bay CRG-100",
   "modules": [
    "ModuleAnimateGeneric",
@@ -32813,6 +33127,7 @@
   "entryCost": 32000,
   "mass": 3,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Cargo Bay CRG-50",
   "modules": [
    "ModuleAnimateGeneric",
@@ -32853,6 +33168,7 @@
   "entryCost": 32000,
   "mass": 1.5,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Cargo Bay CRG-25",
   "modules": [
    "ModuleAnimateGeneric",
@@ -32893,6 +33209,7 @@
   "entryCost": 32000,
   "mass": 4,
   "maxTemp": 2700,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Cargo Ramp",
   "modules": [
    "ModuleAnimateGeneric",
@@ -32931,6 +33248,7 @@
   "entryCost": 52500,
   "mass": 0.2,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": "Probodobodyne HECS2",
   "modules": [
    "ModuleDataTransmitter",
@@ -33058,6 +33376,7 @@
   "entryCost": 8200,
   "mass": 1.355,
   "maxTemp": 1000,
+  "emissiveConstant": null,
   "title": "Munar Excursion Module (M.E.M.)",
   "modules": [
    "ModuleCommand",
@@ -33295,6 +33614,7 @@
   "entryCost": 2600,
   "mass": 1.25,
   "maxTemp": 1100,
+  "emissiveConstant": null,
   "title": "Mk1 Cockpit",
   "modules": [
    "ModuleCommand",
@@ -33460,6 +33780,7 @@
   "entryCost": 5800,
   "mass": 1,
   "maxTemp": 1100,
+  "emissiveConstant": null,
   "title": "Mk1 Inline Cockpit",
   "modules": [
    "ModuleCommand",
@@ -33625,6 +33946,7 @@
   "entryCost": 4000,
   "mass": 1.56,
   "maxTemp": 2200,
+  "emissiveConstant": null,
   "title": "Mk2 Command Pod",
   "modules": [
    "ModuleCommand",
@@ -33791,6 +34113,7 @@
   "entryCost": 34700,
   "mass": 0.395,
   "maxTemp": 2200,
+  "emissiveConstant": null,
   "title": "MPO Probe",
   "modules": [
    "ModuleCommand",
@@ -33937,6 +34260,7 @@
   "entryCost": 15000,
   "mass": 0.415,
   "maxTemp": 2200,
+  "emissiveConstant": null,
   "title": "MTM Stage",
   "modules": [
    "ModuleCommand",
@@ -34064,6 +34388,7 @@
   "entryCost": 10200,
   "mass": 0.94,
   "maxTemp": 1000,
+  "emissiveConstant": null,
   "title": "PPD-12 Cupola Module",
   "modules": [
    "ModuleCommand",
@@ -34243,6 +34568,7 @@
   "entryCost": 0,
   "mass": 0.75,
   "maxTemp": 1400,
+  "emissiveConstant": null,
   "title": "KV-1 'Onion' Reentry Module",
   "modules": [
    "ModuleCommand",
@@ -34425,6 +34751,7 @@
   "entryCost": 3000,
   "mass": 1.5,
   "maxTemp": 1400,
+  "emissiveConstant": null,
   "title": "KV-2 'Onion' Reentry Module",
   "modules": [
    "ModuleCommand",
@@ -34605,6 +34932,7 @@
   "entryCost": 4000,
   "mass": 2.25,
   "maxTemp": 1400,
+  "emissiveConstant": null,
   "title": "KV-3 'Tato' Reentry Module",
   "modules": [
    "ModuleCommand",
@@ -34795,6 +35123,7 @@
   "entryCost": 6800,
   "mass": 0.6,
   "maxTemp": 1000,
+  "emissiveConstant": null,
   "title": "Mk1 Lander Can",
   "modules": [
    "ModuleCommand",
@@ -34979,6 +35308,7 @@
   "entryCost": 7600,
   "mass": 2.6,
   "maxTemp": 1400,
+  "emissiveConstant": null,
   "title": "Mk1-3 Command Pod",
   "modules": [
    "ModuleCommand",
@@ -35197,6 +35527,7 @@
   "entryCost": 0,
   "mass": 0.8,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Mk1 Command Pod",
   "modules": [
    "ModuleCommand",
@@ -35424,6 +35755,7 @@
   "entryCost": 20000,
   "mass": 2,
   "maxTemp": 1400,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Inline Cockpit",
   "modules": [
    "ModuleCommand",
@@ -35598,6 +35930,7 @@
   "entryCost": 20000,
   "mass": 2,
   "maxTemp": 1400,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Cockpit",
   "modules": [
    "ModuleCommand",
@@ -35772,6 +36105,7 @@
   "entryCost": 22000,
   "mass": 0.2,
   "maxTemp": 2500,
+  "emissiveConstant": null,
   "title": "MK2 Drone Core",
   "modules": [
    "ModuleCommand",
@@ -35884,6 +36218,7 @@
   "entryCost": 8200,
   "mass": 1.355,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Mk2 Lander Can",
   "modules": [
    "ModuleCommand",
@@ -36114,6 +36449,7 @@
   "entryCost": 50000,
   "mass": 3.5,
   "maxTemp": 1500,
+  "emissiveConstant": 0.9,
   "title": "Mk3 Cockpit",
   "modules": [
    "ModuleCommand",
@@ -36267,6 +36603,81 @@
  },
  {
   "name": "probeCoreCube",
+  "path": "game-data/Squad/zDeprecated/Parts/Command/probeCoreCube_v1/probeCoreCube.cfg",
+  "category": "Pods",
+  "tech": "unmannedTech",
+  "cost": 360,
+  "entryCost": 3800,
+  "mass": 0.07,
+  "maxTemp": 1200,
+  "emissiveConstant": null,
+  "title": "Probodobodyne QBE",
+  "modules": [
+   "ModuleCommand",
+   "ModuleSAS",
+   "ModuleKerbNetAccess",
+   "ModuleDataTransmitter"
+  ],
+  "module_fields": {
+   "ModuleCommand": {
+    "name": "ModuleCommand",
+    "minimumCrew": "0",
+    "hasHibernation": "True",
+    "_blocks": [
+     {
+      "type": "RESOURCE",
+      "fields": {
+       "name": "ElectricCharge",
+       "rate": "0.025"
+      }
+     }
+    ]
+   },
+   "ElectricCharge": {
+    "name": "ElectricCharge",
+    "amount": "5.0",
+    "maxAmount": "5.0"
+   },
+   "ModuleSAS": {
+    "name": "ModuleSAS"
+   },
+   "ModuleKerbNetAccess": {
+    "name": "ModuleKerbNetAccess",
+    "MinimumFoV": "13",
+    "MaximumFoV": "72",
+    "AnomalyDetection": "0.18",
+    "_blocks": [
+     {
+      "type": "DISPLAY_MODES",
+      "fields": {
+       "Mode": "Terrain,#autoLOC_438839"
+      }
+     }
+    ]
+   },
+   "ModuleDataTransmitter": {
+    "name": "ModuleDataTransmitter",
+    "antennaType": "INTERNAL",
+    "packetInterval": "1.0",
+    "packetSize": "2",
+    "packetResourceCost": "12.0",
+    "requiredResource": "ElectricCharge",
+    "antennaPower": "5000",
+    "optimumRange": "2500",
+    "packetFloor": ".1",
+    "packetCeiling": "5"
+   }
+  },
+  "resources": [
+   {
+    "name": "ElectricCharge",
+    "amount": "5.0",
+    "maxAmount": "5.0"
+   }
+  ]
+ },
+ {
+  "name": "probeCoreCube",
   "path": "game-data/Squad/Parts/Command/probeCoreCube/probeCoreCube.cfg",
   "category": "Pods",
   "tech": "unmannedTech",
@@ -36274,6 +36685,7 @@
   "entryCost": 3800,
   "mass": 0.07,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne QBE",
   "modules": [
    "ModuleCommand",
@@ -36362,80 +36774,6 @@
   ]
  },
  {
-  "name": "probeCoreCube",
-  "path": "game-data/Squad/zDeprecated/Parts/Command/probeCoreCube_v1/probeCoreCube.cfg",
-  "category": "Pods",
-  "tech": "unmannedTech",
-  "cost": 360,
-  "entryCost": 3800,
-  "mass": 0.07,
-  "maxTemp": 1200,
-  "title": "Probodobodyne QBE",
-  "modules": [
-   "ModuleCommand",
-   "ModuleSAS",
-   "ModuleKerbNetAccess",
-   "ModuleDataTransmitter"
-  ],
-  "module_fields": {
-   "ModuleCommand": {
-    "name": "ModuleCommand",
-    "minimumCrew": "0",
-    "hasHibernation": "True",
-    "_blocks": [
-     {
-      "type": "RESOURCE",
-      "fields": {
-       "name": "ElectricCharge",
-       "rate": "0.025"
-      }
-     }
-    ]
-   },
-   "ElectricCharge": {
-    "name": "ElectricCharge",
-    "amount": "5.0",
-    "maxAmount": "5.0"
-   },
-   "ModuleSAS": {
-    "name": "ModuleSAS"
-   },
-   "ModuleKerbNetAccess": {
-    "name": "ModuleKerbNetAccess",
-    "MinimumFoV": "13",
-    "MaximumFoV": "72",
-    "AnomalyDetection": "0.18",
-    "_blocks": [
-     {
-      "type": "DISPLAY_MODES",
-      "fields": {
-       "Mode": "Terrain,#autoLOC_438839"
-      }
-     }
-    ]
-   },
-   "ModuleDataTransmitter": {
-    "name": "ModuleDataTransmitter",
-    "antennaType": "INTERNAL",
-    "packetInterval": "1.0",
-    "packetSize": "2",
-    "packetResourceCost": "12.0",
-    "requiredResource": "ElectricCharge",
-    "antennaPower": "5000",
-    "optimumRange": "2500",
-    "packetFloor": ".1",
-    "packetCeiling": "5"
-   }
-  },
-  "resources": [
-   {
-    "name": "ElectricCharge",
-    "amount": "5.0",
-    "maxAmount": "5.0"
-   }
-  ]
- },
- {
   "name": "probeCoreHex_v2",
   "path": "game-data/Squad/Parts/Command/probeCoreHex_v2/probeCoreHex_v2.cfg",
   "category": "Pods",
@@ -36444,6 +36782,7 @@
   "entryCost": 4900,
   "mass": 0.1,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne HECS",
   "modules": [
    "ModuleCommand",
@@ -36557,6 +36896,7 @@
   "entryCost": 7500,
   "mass": 0.04,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne OKTO2",
   "modules": [
    "ModuleCommand",
@@ -36657,6 +36997,7 @@
   "entryCost": 2800,
   "mass": 0.1,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne OKTO",
   "modules": [
    "ModuleCommand",
@@ -36769,6 +37110,7 @@
   "entryCost": 1400,
   "mass": 0.05,
   "maxTemp": 1800,
+  "emissiveConstant": null,
   "title": "Probodobodyne Stayputnik",
   "modules": [
    "ModuleCommand",
@@ -36854,6 +37196,7 @@
   "entryCost": 24800,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RC-L01 Remote Guidance Unit",
   "modules": [
    "ModuleProbeControlPoint",
@@ -36979,6 +37322,7 @@
   "entryCost": 17800,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RC-001S Remote Guidance Unit",
   "modules": [
    "ModuleProbeControlPoint",
@@ -37104,6 +37448,7 @@
   "entryCost": 8100,
   "mass": 0.05,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "EAS-1 External Command Seat",
   "modules": [
    "KerbalSeat",
@@ -37134,6 +37479,7 @@
   "entryCost": 46600,
   "mass": 9,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S3-14400 Tank",
   "modules": [
    "ModulePartVariants"
@@ -37189,6 +37535,7 @@
   "entryCost": 32600,
   "mass": 4.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S3-7200 Tank",
   "modules": [
    "ModulePartVariants"
@@ -37244,6 +37591,7 @@
   "entryCost": 18800,
   "mass": 2.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne S3-3600 Tank",
   "modules": [
    "ModulePartVariants"
@@ -37292,6 +37640,43 @@
  },
  {
   "name": "externalTankCapsule",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/FoilTanks_v1/RadialTank_Capsule.cfg",
+  "category": "Propulsion",
+  "tech": "propulsionSystems",
+  "cost": 50,
+  "entryCost": 1500,
+  "mass": 0.03375,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "R-11 'Baguette' External Tank",
+  "modules": [],
+  "module_fields": {
+   "LiquidFuel": {
+    "name": "LiquidFuel",
+    "amount": "24.3",
+    "maxAmount": "24.3"
+   },
+   "Oxidizer": {
+    "name": "Oxidizer",
+    "amount": "29.7",
+    "maxAmount": "29.7"
+   }
+  },
+  "resources": [
+   {
+    "name": "LiquidFuel",
+    "amount": "24.3",
+    "maxAmount": "24.3"
+   },
+   {
+    "name": "Oxidizer",
+    "amount": "29.7",
+    "maxAmount": "29.7"
+   }
+  ]
+ },
+ {
+  "name": "externalTankCapsule",
   "path": "game-data/Squad/Parts/FuelTank/FoilTanks/RadialTank_Capsule.cfg",
   "category": "Propulsion",
   "tech": "propulsionSystems",
@@ -37299,6 +37684,7 @@
   "entryCost": 1500,
   "mass": 0.03375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "R-11 'Baguette' External Tank",
   "modules": [
    "ModulePartVariants",
@@ -37352,38 +37738,39 @@
   ]
  },
  {
-  "name": "externalTankCapsule",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/FoilTanks_v1/RadialTank_Capsule.cfg",
+  "name": "externalTankRound",
+  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/FoilTanks_v1/RadialTank_Round.cfg",
   "category": "Propulsion",
-  "tech": "propulsionSystems",
+  "tech": "precisionPropulsion",
   "cost": 50,
-  "entryCost": 1500,
-  "mass": 0.03375,
+  "entryCost": 1200,
+  "mass": 0.01375,
   "maxTemp": 2000,
-  "title": "R-11 'Baguette' External Tank",
+  "emissiveConstant": null,
+  "title": "R-4 'Dumpling' External Tank",
   "modules": [],
   "module_fields": {
    "LiquidFuel": {
     "name": "LiquidFuel",
-    "amount": "24.3",
-    "maxAmount": "24.3"
+    "amount": "9.9",
+    "maxAmount": "9.9"
    },
    "Oxidizer": {
     "name": "Oxidizer",
-    "amount": "29.7",
-    "maxAmount": "29.7"
+    "amount": "12.1",
+    "maxAmount": "12.1"
    }
   },
   "resources": [
    {
     "name": "LiquidFuel",
-    "amount": "24.3",
-    "maxAmount": "24.3"
+    "amount": "9.9",
+    "maxAmount": "9.9"
    },
    {
     "name": "Oxidizer",
-    "amount": "29.7",
-    "maxAmount": "29.7"
+    "amount": "12.1",
+    "maxAmount": "12.1"
    }
   ]
  },
@@ -37396,6 +37783,7 @@
   "entryCost": 1200,
   "mass": 0.01375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "R-4 'Dumpling' External Tank",
   "modules": [
    "ModulePartVariants",
@@ -37449,42 +37837,6 @@
   ]
  },
  {
-  "name": "externalTankRound",
-  "path": "game-data/Squad/zDeprecated/Parts/FuelTank/FoilTanks_v1/RadialTank_Round.cfg",
-  "category": "Propulsion",
-  "tech": "precisionPropulsion",
-  "cost": 50,
-  "entryCost": 1200,
-  "mass": 0.01375,
-  "maxTemp": 2000,
-  "title": "R-4 'Dumpling' External Tank",
-  "modules": [],
-  "module_fields": {
-   "LiquidFuel": {
-    "name": "LiquidFuel",
-    "amount": "9.9",
-    "maxAmount": "9.9"
-   },
-   "Oxidizer": {
-    "name": "Oxidizer",
-    "amount": "12.1",
-    "maxAmount": "12.1"
-   }
-  },
-  "resources": [
-   {
-    "name": "LiquidFuel",
-    "amount": "9.9",
-    "maxAmount": "9.9"
-   },
-   {
-    "name": "Oxidizer",
-    "amount": "12.1",
-    "maxAmount": "12.1"
-   }
-  ]
- },
- {
   "name": "miniFuselage",
   "path": "game-data/Squad/Parts/FuelTank/miniFuselage/miniFuselage.cfg",
   "category": "Propulsion",
@@ -37493,6 +37845,7 @@
   "entryCost": 3000,
   "mass": 0.025,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Mk0 Liquid Fuel Fuselage",
   "modules": [
    "ModuleCargoPart"
@@ -37525,6 +37878,7 @@
   "entryCost": 18500,
   "mass": 0.57,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Liquid Fuel Fuselage",
   "modules": [
    "ModuleLiftingSurface"
@@ -37560,6 +37914,7 @@
   "entryCost": 18500,
   "mass": 0.57,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Rocket Fuel Fuselage",
   "modules": [
    "ModuleLiftingSurface"
@@ -37605,6 +37960,7 @@
   "entryCost": 18500,
   "mass": 0.29,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Rocket Fuel Fuselage Short",
   "modules": [
    "ModuleLiftingSurface",
@@ -37656,6 +38012,7 @@
   "entryCost": 18500,
   "mass": 0.29,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Liquid Fuel Fuselage Short",
   "modules": [
    "ModuleLiftingSurface",
@@ -37697,6 +38054,7 @@
   "entryCost": 18500,
   "mass": 0.29,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Monopropellant Tank",
   "modules": [
    "ModuleLiftingSurface",
@@ -37738,6 +38096,7 @@
   "entryCost": 14600,
   "mass": 0.29,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 to 1.25m Adapter",
   "modules": [
    "ModuleLiftingSurface",
@@ -37789,6 +38148,7 @@
   "entryCost": 17500,
   "mass": 0.57,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 to 1.25m Adapter Long",
   "modules": [
    "ModuleLiftingSurface"
@@ -37834,6 +38194,7 @@
   "entryCost": 19800,
   "mass": 0.29,
   "maxTemp": 2500,
+  "emissiveConstant": 0.8,
   "title": "Mk2 Bicoupler",
   "modules": [
    "ModuleLiftingSurface",
@@ -37885,6 +38246,7 @@
   "entryCost": 3600,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Stratus-V Minified Monopropellant Tank",
   "modules": [
    "ModuleCargoPart"
@@ -37917,6 +38279,7 @@
   "entryCost": 6500,
   "mass": 0.1,
   "maxTemp": 2400,
+  "emissiveConstant": 0.95,
   "title": "NCS Adapter",
   "modules": [
    "ModuleAnimateHeat"
@@ -37949,6 +38312,7 @@
   "entryCost": 1200,
   "mass": 0.6,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "R121 Turboshaft Engine",
   "modules": [
    "ModuleDynamicNodes",
@@ -38110,6 +38474,7 @@
   "entryCost": 5000,
   "mass": 1.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "R7000 Turboshaft Engine",
   "modules": [
    "ModuleDynamicNodes",
@@ -38265,6 +38630,7 @@
   "entryCost": 8000,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "KAL-1000 Controller",
   "modules": [
    "ModuleRoboticController",
@@ -38300,6 +38666,7 @@
   "entryCost": 2500,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "G-11 Hinge",
   "modules": [
    "ModuleRoboticServoHinge",
@@ -38385,6 +38752,7 @@
   "entryCost": 1000,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "G-00 Hinge",
   "modules": [
    "ModuleRoboticServoHinge",
@@ -38471,6 +38839,7 @@
   "entryCost": 3600,
   "mass": null,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "G-12L Alligator Hinge",
   "modules": [
    "ModuleRoboticServoHinge",
@@ -38563,6 +38932,7 @@
   "entryCost": 2100,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "G-01L Alligator Hinge",
   "modules": [
    "ModuleRoboticServoHinge",
@@ -38655,6 +39025,7 @@
   "entryCost": 4000,
   "mass": 0.4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "G-32W Hinge",
   "modules": [
    "ModuleRoboticServoHinge",
@@ -38761,6 +39132,7 @@
   "entryCost": 2500,
   "mass": 0.16,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "3P6 Hydraulic Cylinder",
   "modules": [
    "ModuleRoboticServoPiston",
@@ -38853,6 +39225,7 @@
   "entryCost": 1000,
   "mass": 0.032,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "1P2 Hydraulic Cylinder",
   "modules": [
    "ModuleRoboticServoPiston",
@@ -38945,6 +39318,7 @@
   "entryCost": 4500,
   "mass": 0.3,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "3PT Telescoping Hydraulic Cylinder",
   "modules": [
    "ModuleRoboticServoPiston",
@@ -39038,6 +39412,7 @@
   "entryCost": 2200,
   "mass": 0.048,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "1P4 Telescoping Hydraulic Cylinder",
   "modules": [
    "ModuleRoboticServoPiston",
@@ -39131,6 +39506,7 @@
   "entryCost": 1000,
   "mass": 0.016,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rotation Servo M-06",
   "modules": [
    "ModuleRoboticRotationServo",
@@ -39217,6 +39593,7 @@
   "entryCost": 2500,
   "mass": 0.06,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rotation Servo F-12",
   "modules": [
    "ModuleRoboticRotationServo",
@@ -39302,6 +39679,7 @@
   "entryCost": 3500,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rotation Servo M-12",
   "modules": [
    "ModuleRoboticRotationServo",
@@ -39387,6 +39765,7 @@
   "entryCost": 6400,
   "mass": 0.48,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rotation Servo M-25",
   "modules": [
    "ModuleRoboticRotationServo",
@@ -39473,6 +39852,7 @@
   "entryCost": 1400,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EM-16 Light Duty Rotor",
   "modules": [
    "ModuleDynamicNodes",
@@ -39609,6 +39989,7 @@
   "entryCost": 1400,
   "mass": 0.018,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EM-16S Light Duty Rotor",
   "modules": [
    "ModuleDynamicNodes",
@@ -39746,6 +40127,7 @@
   "entryCost": 4000,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EM-32 Standard Rotor",
   "modules": [
    "ModuleDynamicNodes",
@@ -39882,6 +40264,7 @@
   "entryCost": 4000,
   "mass": 0.09,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EM-32S Standard Rotor",
   "modules": [
    "ModuleDynamicNodes",
@@ -40019,6 +40402,7 @@
   "entryCost": 8200,
   "mass": 0.6,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EM-64 Heavy Rotor",
   "modules": [
    "ModuleDynamicNodes",
@@ -40156,6 +40540,7 @@
   "entryCost": 8200,
   "mass": 0.55,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EM-64S Heavy Rotor",
   "modules": [
    "ModuleDynamicNodes",
@@ -40295,6 +40680,7 @@
   "entryCost": 0,
   "mass": 0.05,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Mystery Goo\u2122 Containment Unit\\u0020",
   "modules": [
    "ModuleAnimateGeneric",
@@ -40342,6 +40728,7 @@
   "entryCost": 9000,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SENTINEL Infrared Telescope",
   "modules": [
    "ModuleScienceExperiment",
@@ -40391,6 +40778,7 @@
   "entryCost": 10400,
   "mass": 3.5,
   "maxTemp": 1000,
+  "emissiveConstant": null,
   "title": "Mobile Processing Lab MPL-LG-2",
   "modules": [
    "ModuleScienceContainer",
@@ -40546,6 +40934,7 @@
   "entryCost": 7500,
   "mass": 0.05,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Magnetometer Boom",
   "modules": [
    "ModuleDeployablePart",
@@ -40602,6 +40991,7 @@
   "entryCost": 3000,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M4435 Narrow-Band Scanner",
   "modules": [
    "ModuleGPS",
@@ -40670,6 +41060,7 @@
   "entryCost": 4200,
   "mass": 0.06,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "CRSY Light Scanning Arm",
   "modules": [
    "ModuleRobotArmScanner",
@@ -40751,6 +41142,7 @@
   "entryCost": 6500,
   "mass": 0.14,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SPRT Medium Scanning Arm",
   "modules": [
    "ModuleRobotArmScanner",
@@ -40833,6 +41225,7 @@
   "entryCost": 8000,
   "mass": 0.3,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "OPPO Large Scanning Arm",
   "modules": [
    "ModuleRobotArmScanner",
@@ -40921,6 +41314,7 @@
   "entryCost": 2200,
   "mass": 0.05,
   "maxTemp": 2900,
+  "emissiveConstant": 0.95,
   "title": "Experiment Storage Unit",
   "modules": [
    "ModuleConductionMultiplier",
@@ -40959,6 +41353,7 @@
   "entryCost": 2400,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Surface Scanning Module",
   "modules": [
    "ModuleGPS",
@@ -41009,6 +41404,7 @@
   "entryCost": 4500,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M700 Survey Scanner",
   "modules": [
    "ModuleOrbitalSurveyor",
@@ -41052,6 +41448,7 @@
   "entryCost": 5500,
   "mass": 0.2,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "SC-9001 Science Jr.",
   "modules": [
    "ModuleAnimateGeneric",
@@ -41100,6 +41497,7 @@
   "entryCost": 8200,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Double-C Seismic Accelerometer",
   "modules": [
    "ModuleEnviroSensor",
@@ -41143,6 +41541,7 @@
   "entryCost": 12200,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Atmospheric Fluid Spectro-Variometer",
   "modules": [
    "ModuleScienceExperiment",
@@ -41182,6 +41581,7 @@
   "entryCost": 2200,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "PresMat Barometer",
   "modules": [
    "ModuleEnviroSensor",
@@ -41225,6 +41625,7 @@
   "entryCost": 12200,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "GRAVMAX Negative Gravioli Detector",
   "modules": [
    "ModuleEnviroSensor",
@@ -41268,6 +41669,7 @@
   "entryCost": 2500,
   "mass": 0.005,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "2HOT Thermometer",
   "modules": [
    "ModuleEnviroSensor",
@@ -41305,6 +41707,50 @@
  },
  {
   "name": "EquiTriangle0",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle0.cfg",
+  "category": "Structural",
+  "tech": "composites",
+  "cost": 10,
+  "entryCost": 5000,
+  "mass": 0.01,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "SP-T06 Structural Panel",
+  "modules": [
+   "ModulePartVariants"
+  ],
+  "module_fields": {
+   "ModulePartVariants": {
+    "name": "ModulePartVariants",
+    "primaryColor": "#ffffff",
+    "baseDisplayName": "#autoLOC_8007116",
+    "baseThemeName": "White",
+    "_blocks": [
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "Dark",
+       "displayName": "#autoLOC_8007117",
+       "themeName": "Dark",
+       "primaryColor": "#4c4f47"
+      }
+     },
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "Gold",
+       "displayName": "#autoLOC_8007118",
+       "themeName": "Gold",
+       "primaryColor": "#fccb0a"
+      }
+     }
+    ]
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "EquiTriangle0",
   "path": "game-data/SquadExpansion/MakingHistory/Parts/Structural/EquiTriangle0.cfg",
   "category": "Structural",
   "tech": "composites",
@@ -41312,6 +41758,7 @@
   "entryCost": 5000,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-T06 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -41368,15 +41815,16 @@
   "resources": []
  },
  {
-  "name": "EquiTriangle0",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle0.cfg",
+  "name": "EquiTriangle1",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle1.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 10,
-  "entryCost": 5000,
-  "mass": 0.01,
+  "cost": 20,
+  "entryCost": 6800,
+  "mass": 0.04,
   "maxTemp": 2000,
-  "title": "SP-T06 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-T12 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -41419,6 +41867,7 @@
   "entryCost": 6800,
   "mass": 0.04,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-T12 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -41474,15 +41923,16 @@
   "resources": []
  },
  {
-  "name": "EquiTriangle1",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle1.cfg",
+  "name": "EquiTriangle1p5",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle1p5.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 20,
-  "entryCost": 6800,
-  "mass": 0.04,
+  "cost": 45,
+  "entryCost": 8000,
+  "mass": 0.085,
   "maxTemp": 2000,
-  "title": "SP-T12 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-T18 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -41525,6 +41975,7 @@
   "entryCost": 8000,
   "mass": 0.085,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-T18 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -41580,15 +42031,16 @@
   "resources": []
  },
  {
-  "name": "EquiTriangle1p5",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle1p5.cfg",
+  "name": "EquiTriangle2",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle2.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 45,
-  "entryCost": 8000,
-  "mass": 0.085,
+  "cost": 60,
+  "entryCost": 9000,
+  "mass": 0.15,
   "maxTemp": 2000,
-  "title": "SP-T18 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-T25 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -41631,6 +42083,7 @@
   "entryCost": 9000,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-T25 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -41686,15 +42139,38 @@
   "resources": []
  },
  {
-  "name": "EquiTriangle2",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/EquiTriangle2.cfg",
+  "name": "Mk1FuselageStructural",
+  "path": "game-data/Squad/Parts/Structural/mk1Parts/mk1Structural.cfg",
+  "category": "Structural",
+  "tech": "generalConstruction",
+  "cost": 380,
+  "entryCost": 2500,
+  "mass": 0.1,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "Structural Fuselage",
+  "modules": [
+   "ModuleCargoPart"
+  ],
+  "module_fields": {
+   "ModuleCargoPart": {
+    "name": "ModuleCargoPart",
+    "packedVolume": "-1"
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "Panel0",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel0.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 60,
-  "entryCost": 9000,
-  "mass": 0.15,
+  "cost": 15,
+  "entryCost": 5300,
+  "mass": 0.02,
   "maxTemp": 2000,
-  "title": "SP-T25 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-S06 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -41729,27 +42205,6 @@
   "resources": []
  },
  {
-  "name": "Mk1FuselageStructural",
-  "path": "game-data/Squad/Parts/Structural/mk1Parts/mk1Structural.cfg",
-  "category": "Structural",
-  "tech": "generalConstruction",
-  "cost": 380,
-  "entryCost": 2500,
-  "mass": 0.1,
-  "maxTemp": 2000,
-  "title": "Structural Fuselage",
-  "modules": [
-   "ModuleCargoPart"
-  ],
-  "module_fields": {
-   "ModuleCargoPart": {
-    "name": "ModuleCargoPart",
-    "packedVolume": "-1"
-   }
-  },
-  "resources": []
- },
- {
   "name": "Panel0",
   "path": "game-data/SquadExpansion/MakingHistory/Parts/Structural/Panel0.cfg",
   "category": "Structural",
@@ -41758,6 +42213,7 @@
   "entryCost": 5300,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-S06 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -41808,15 +42264,16 @@
   "resources": []
  },
  {
-  "name": "Panel0",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel0.cfg",
+  "name": "Panel1",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel1.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 15,
-  "entryCost": 5300,
-  "mass": 0.02,
+  "cost": 30,
+  "entryCost": 7200,
+  "mass": 0.075,
   "maxTemp": 2000,
-  "title": "SP-S06 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-S12 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -41859,6 +42316,7 @@
   "entryCost": 7200,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-S12 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -41909,15 +42367,16 @@
   "resources": []
  },
  {
-  "name": "Panel1",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel1.cfg",
+  "name": "Panel1p5",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel1p5.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 30,
-  "entryCost": 7200,
-  "mass": 0.075,
+  "cost": 60,
+  "entryCost": 8400,
+  "mass": 0.17,
   "maxTemp": 2000,
-  "title": "SP-S12 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-S18 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -41960,6 +42419,7 @@
   "entryCost": 8400,
   "mass": 0.17,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-S18 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -42010,15 +42470,16 @@
   "resources": []
  },
  {
-  "name": "Panel1p5",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel1p5.cfg",
+  "name": "Panel2",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel2.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 60,
-  "entryCost": 8400,
-  "mass": 0.17,
+  "cost": 90,
+  "entryCost": 9800,
+  "mass": 0.3,
   "maxTemp": 2000,
-  "title": "SP-S18 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-S25 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -42061,6 +42522,7 @@
   "entryCost": 9800,
   "mass": 0.3,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-S25 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -42111,15 +42573,16 @@
   "resources": []
  },
  {
-  "name": "Panel2",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Panel2.cfg",
+  "name": "Triangle0",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle0.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 90,
-  "entryCost": 9800,
-  "mass": 0.3,
+  "cost": 10,
+  "entryCost": 5000,
+  "mass": 0.01,
   "maxTemp": 2000,
-  "title": "SP-S25 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-R06 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -42162,6 +42625,7 @@
   "entryCost": 5000,
   "mass": 0.01,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-R06 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -42218,15 +42682,16 @@
   "resources": []
  },
  {
-  "name": "Triangle0",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle0.cfg",
+  "name": "Triangle1",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle1.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 10,
-  "entryCost": 5000,
-  "mass": 0.01,
+  "cost": 20,
+  "entryCost": 6800,
+  "mass": 0.04,
   "maxTemp": 2000,
-  "title": "SP-R06 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-R12 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -42269,6 +42734,7 @@
   "entryCost": 6800,
   "mass": 0.04,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-R12 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -42324,15 +42790,16 @@
   "resources": []
  },
  {
-  "name": "Triangle1",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle1.cfg",
+  "name": "Triangle1p5",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle1p5.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 20,
-  "entryCost": 6800,
-  "mass": 0.04,
+  "cost": 45,
+  "entryCost": 8000,
+  "mass": 0.085,
   "maxTemp": 2000,
-  "title": "SP-R12 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-R18 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -42375,6 +42842,7 @@
   "entryCost": 8000,
   "mass": 0.085,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-R18 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -42430,15 +42898,16 @@
   "resources": []
  },
  {
-  "name": "Triangle1p5",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle1p5.cfg",
+  "name": "Triangle2",
+  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle2.cfg",
   "category": "Structural",
   "tech": "composites",
-  "cost": 45,
-  "entryCost": 8000,
-  "mass": 0.085,
+  "cost": 60,
+  "entryCost": 9000,
+  "mass": 0.15,
   "maxTemp": 2000,
-  "title": "SP-R18 Structural Panel",
+  "emissiveConstant": null,
+  "title": "SP-R25 Structural Panel",
   "modules": [
    "ModulePartVariants"
   ],
@@ -42481,6 +42950,7 @@
   "entryCost": 9000,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "SP-R25 Structural Panel",
   "modules": [
    "ModulePartVariants",
@@ -42536,49 +43006,6 @@
   "resources": []
  },
  {
-  "name": "Triangle2",
-  "path": "game-data/SquadExpansion/MakingHistory/zDeprecated/Parts/Structural/Panels_v1/Triangle2.cfg",
-  "category": "Structural",
-  "tech": "composites",
-  "cost": 60,
-  "entryCost": 9000,
-  "mass": 0.15,
-  "maxTemp": 2000,
-  "title": "SP-R25 Structural Panel",
-  "modules": [
-   "ModulePartVariants"
-  ],
-  "module_fields": {
-   "ModulePartVariants": {
-    "name": "ModulePartVariants",
-    "primaryColor": "#ffffff",
-    "baseDisplayName": "#autoLOC_8007116",
-    "baseThemeName": "White",
-    "_blocks": [
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "Dark",
-       "displayName": "#autoLOC_8007117",
-       "themeName": "Dark",
-       "primaryColor": "#4c4f47"
-      }
-     },
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "Gold",
-       "displayName": "#autoLOC_8007118",
-       "themeName": "Gold",
-       "primaryColor": "#fccb0a"
-      }
-     }
-    ]
-   }
-  },
-  "resources": []
- },
- {
   "name": "Tube1",
   "path": "game-data/SquadExpansion/MakingHistory/Parts/Structural/Tube1.cfg",
   "category": "Structural",
@@ -42587,6 +43014,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "T-12 Structural Tube",
   "modules": [
    "ModulePartVariants",
@@ -42677,6 +43105,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "T-18 Structural Tube",
   "modules": [
    "ModulePartVariants",
@@ -42768,6 +43197,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "T-25 Structural Tube",
   "modules": [
    "ModulePartVariants",
@@ -42859,6 +43289,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "T-37 Structural Tube",
   "modules": [
    "ModulePartVariants"
@@ -42944,6 +43375,7 @@
   "entryCost": 3000,
   "mass": 0.075,
   "maxTemp": 2600,
+  "emissiveConstant": 0.8,
   "title": "T-50 Structural Tube",
   "modules": [
    "ModulePartVariants"
@@ -43029,7 +43461,23 @@
   "entryCost": 42000,
   "mass": 0.7,
   "maxTemp": 2600,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Engine Mount",
+  "modules": [],
+  "module_fields": {},
+  "resources": []
+ },
+ {
+  "name": "adapterLargeSmallBi",
+  "path": "game-data/Squad/zDeprecated/Parts/Structural/adapterLargeSmallBi_v1/adapterLargeSmallBi.cfg",
+  "category": "Structural",
+  "tech": "metaMaterials",
+  "cost": 400,
+  "entryCost": 7800,
+  "mass": 0.1,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "TVR-200L Stack Bi-Adapter",
   "modules": [],
   "module_fields": {},
   "resources": []
@@ -43043,78 +43491,8 @@
   "entryCost": 7800,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-200L Stack Bi-Adapter",
-  "modules": [
-   "ModulePartVariants",
-   "ModuleCargoPart"
-  ],
-  "module_fields": {
-   "ModulePartVariants": {
-    "name": "ModulePartVariants",
-    "baseVariant": "Dark",
-    "useMultipleDragCubes": "false",
-    "_blocks": [
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "Dark",
-       "displayName": "#autoLOC_8007117",
-       "themeName": "Dark",
-       "primaryColor": "#000000"
-      }
-     },
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "White",
-       "displayName": "#autoLOC_8007116",
-       "themeName": "White",
-       "primaryColor": "#ffffff"
-      }
-     },
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "Orange",
-       "displayName": "#autoLOC_8007123",
-       "themeName": "Orange",
-       "primaryColor": "#f49841",
-       "secondaryColor": "#4c4f47"
-      }
-     }
-    ]
-   },
-   "ModuleCargoPart": {
-    "name": "ModuleCargoPart",
-    "packedVolume": "-1"
-   }
-  },
-  "resources": []
- },
- {
-  "name": "adapterLargeSmallBi",
-  "path": "game-data/Squad/zDeprecated/Parts/Structural/adapterLargeSmallBi_v1/adapterLargeSmallBi.cfg",
-  "category": "Structural",
-  "tech": "metaMaterials",
-  "cost": 400,
-  "entryCost": 7800,
-  "mass": 0.1,
-  "maxTemp": 2000,
-  "title": "TVR-200L Stack Bi-Adapter",
-  "modules": [],
-  "module_fields": {},
-  "resources": []
- },
- {
-  "name": "adapterLargeSmallQuad",
-  "path": "game-data/Squad/Parts/Structural/stackAdapters/adapterLargeSmallQuad.cfg",
-  "category": "Structural",
-  "tech": "metaMaterials",
-  "cost": 800,
-  "entryCost": 7000,
-  "mass": 0.2,
-  "maxTemp": 2000,
-  "title": "TVR-400L Stack Quad-Adapter",
   "modules": [
    "ModulePartVariants",
    "ModuleCargoPart"
@@ -43171,21 +43549,23 @@
   "entryCost": 7000,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-400L Stack Quad-Adapter",
   "modules": [],
   "module_fields": {},
   "resources": []
  },
  {
-  "name": "adapterLargeSmallTri",
-  "path": "game-data/Squad/Parts/Structural/stackAdapters/adapterLargeSmallTri.cfg",
+  "name": "adapterLargeSmallQuad",
+  "path": "game-data/Squad/Parts/Structural/stackAdapters/adapterLargeSmallQuad.cfg",
   "category": "Structural",
   "tech": "metaMaterials",
-  "cost": 600,
-  "entryCost": 6400,
-  "mass": 0.15,
+  "cost": 800,
+  "entryCost": 7000,
+  "mass": 0.2,
   "maxTemp": 2000,
-  "title": "TVR-300L Stack Tri-Adapter",
+  "emissiveConstant": null,
+  "title": "TVR-400L Stack Quad-Adapter",
   "modules": [
    "ModulePartVariants",
    "ModuleCargoPart"
@@ -43242,7 +43622,81 @@
   "entryCost": 6400,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-300L Stack Tri-Adapter",
+  "modules": [],
+  "module_fields": {},
+  "resources": []
+ },
+ {
+  "name": "adapterLargeSmallTri",
+  "path": "game-data/Squad/Parts/Structural/stackAdapters/adapterLargeSmallTri.cfg",
+  "category": "Structural",
+  "tech": "metaMaterials",
+  "cost": 600,
+  "entryCost": 6400,
+  "mass": 0.15,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "TVR-300L Stack Tri-Adapter",
+  "modules": [
+   "ModulePartVariants",
+   "ModuleCargoPart"
+  ],
+  "module_fields": {
+   "ModulePartVariants": {
+    "name": "ModulePartVariants",
+    "baseVariant": "Dark",
+    "useMultipleDragCubes": "false",
+    "_blocks": [
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "Dark",
+       "displayName": "#autoLOC_8007117",
+       "themeName": "Dark",
+       "primaryColor": "#000000"
+      }
+     },
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "White",
+       "displayName": "#autoLOC_8007116",
+       "themeName": "White",
+       "primaryColor": "#ffffff"
+      }
+     },
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "Orange",
+       "displayName": "#autoLOC_8007123",
+       "themeName": "Orange",
+       "primaryColor": "#f49841",
+       "secondaryColor": "#4c4f47"
+      }
+     }
+    ]
+   },
+   "ModuleCargoPart": {
+    "name": "ModuleCargoPart",
+    "packedVolume": "-1"
+   }
+  },
+  "resources": []
+ },
+ {
+  "name": "adapterSmallMiniShort",
+  "path": "game-data/Squad/zDeprecated/Parts/Structural/adapterSmallMiniShort_v1/adapterSmallMiniShort.cfg",
+  "category": "Structural",
+  "tech": "miniaturization",
+  "cost": 100,
+  "entryCost": 4800,
+  "mass": 0.04,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "FL-A5 Adapter",
   "modules": [],
   "module_fields": {},
   "resources": []
@@ -43256,6 +43710,7 @@
   "entryCost": 4800,
   "mass": 0.04,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-A5 Adapter",
   "modules": [
    "ModulePartVariants",
@@ -43296,15 +43751,16 @@
   "resources": []
  },
  {
-  "name": "adapterSmallMiniShort",
-  "path": "game-data/Squad/zDeprecated/Parts/Structural/adapterSmallMiniShort_v1/adapterSmallMiniShort.cfg",
+  "name": "adapterSmallMiniTall",
+  "path": "game-data/Squad/zDeprecated/Parts/Structural/adapterSmallMiniTall_v1/adapterSmallMiniTall.cfg",
   "category": "Structural",
   "tech": "miniaturization",
-  "cost": 100,
-  "entryCost": 4800,
-  "mass": 0.04,
+  "cost": 150,
+  "entryCost": 4400,
+  "mass": 0.05,
   "maxTemp": 2000,
-  "title": "FL-A5 Adapter",
+  "emissiveConstant": null,
+  "title": "FL-A10 Adapter",
   "modules": [],
   "module_fields": {},
   "resources": []
@@ -43318,6 +43774,7 @@
   "entryCost": 4400,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "FL-A10 Adapter",
   "modules": [
    "ModulePartVariants",
@@ -43358,20 +43815,6 @@
   "resources": []
  },
  {
-  "name": "adapterSmallMiniTall",
-  "path": "game-data/Squad/zDeprecated/Parts/Structural/adapterSmallMiniTall_v1/adapterSmallMiniTall.cfg",
-  "category": "Structural",
-  "tech": "miniaturization",
-  "cost": 150,
-  "entryCost": 4400,
-  "mass": 0.05,
-  "maxTemp": 2000,
-  "title": "FL-A10 Adapter",
-  "modules": [],
-  "module_fields": {},
-  "resources": []
- },
- {
   "name": "lGripPad",
   "path": "game-data/SquadExpansion/Serenity/Parts/Structural/gripPads/lGripPad.cfg",
   "category": "Structural",
@@ -43380,6 +43823,7 @@
   "entryCost": 3400,
   "mass": 0.078,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011087 //GP-156 Grip Pad",
   "modules": [
    "ModulePartVariants",
@@ -43444,6 +43888,7 @@
   "entryCost": 3400,
   "mass": 0.078,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011093 //GPS-156 Grip Strip",
   "modules": [
    "ModulePhysicMaterial",
@@ -43474,55 +43919,6 @@
  },
  {
   "name": "largeAdapter",
-  "path": "game-data/Squad/Parts/Utility/rockomaxAdapters/largeAdapter.cfg",
-  "category": "Structural",
-  "tech": "generalConstruction",
-  "cost": 500,
-  "entryCost": 3300,
-  "mass": 0.1,
-  "maxTemp": 2000,
-  "title": "Rockomax Brand Adapter",
-  "modules": [
-   "ModulePartVariants",
-   "ModuleCargoPart"
-  ],
-  "module_fields": {
-   "ModulePartVariants": {
-    "name": "ModulePartVariants",
-    "baseVariant": "BlackAndWhite",
-    "useMultipleDragCubes": "false",
-    "_blocks": [
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "BlackAndWhite",
-       "displayName": "#autoLOC_8007122",
-       "themeName": "White",
-       "primaryColor": "#ffffff",
-       "secondaryColor": "#000000"
-      }
-     },
-     {
-      "type": "VARIANT",
-      "fields": {
-       "name": "Orange",
-       "displayName": "#autoLOC_8007123",
-       "themeName": "Orange",
-       "primaryColor": "#ffffff",
-       "secondaryColor": "#f49841"
-      }
-     }
-    ]
-   },
-   "ModuleCargoPart": {
-    "name": "ModuleCargoPart",
-    "packedVolume": "-1"
-   }
-  },
-  "resources": []
- },
- {
-  "name": "largeAdapter",
   "path": "game-data/Squad/zDeprecated/Parts/Utility/largeAdapter_v1/largeAdapter.cfg",
   "category": "Structural",
   "tech": "generalConstruction",
@@ -43530,21 +43926,23 @@
   "entryCost": 3300,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax Brand Adapter",
   "modules": [],
   "module_fields": {},
   "resources": []
  },
  {
-  "name": "largeAdapter2",
-  "path": "game-data/Squad/Parts/Utility/rockomaxAdapters/largeAdapterShort.cfg",
+  "name": "largeAdapter",
+  "path": "game-data/Squad/Parts/Utility/rockomaxAdapters/largeAdapter.cfg",
   "category": "Structural",
-  "tech": "advConstruction",
-  "cost": 450,
-  "entryCost": 3000,
-  "mass": 0.08,
+  "tech": "generalConstruction",
+  "cost": 500,
+  "entryCost": 3300,
+  "mass": 0.1,
   "maxTemp": 2000,
-  "title": "Rockomax Brand Adapter 02",
+  "emissiveConstant": null,
+  "title": "Rockomax Brand Adapter",
   "modules": [
    "ModulePartVariants",
    "ModuleCargoPart"
@@ -43593,9 +43991,60 @@
   "entryCost": 3000,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax Brand Adapter 02",
   "modules": [],
   "module_fields": {},
+  "resources": []
+ },
+ {
+  "name": "largeAdapter2",
+  "path": "game-data/Squad/Parts/Utility/rockomaxAdapters/largeAdapterShort.cfg",
+  "category": "Structural",
+  "tech": "advConstruction",
+  "cost": 450,
+  "entryCost": 3000,
+  "mass": 0.08,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "Rockomax Brand Adapter 02",
+  "modules": [
+   "ModulePartVariants",
+   "ModuleCargoPart"
+  ],
+  "module_fields": {
+   "ModulePartVariants": {
+    "name": "ModulePartVariants",
+    "baseVariant": "BlackAndWhite",
+    "useMultipleDragCubes": "false",
+    "_blocks": [
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "BlackAndWhite",
+       "displayName": "#autoLOC_8007122",
+       "themeName": "White",
+       "primaryColor": "#ffffff",
+       "secondaryColor": "#000000"
+      }
+     },
+     {
+      "type": "VARIANT",
+      "fields": {
+       "name": "Orange",
+       "displayName": "#autoLOC_8007123",
+       "themeName": "Orange",
+       "primaryColor": "#ffffff",
+       "secondaryColor": "#f49841"
+      }
+     }
+    ]
+   },
+   "ModuleCargoPart": {
+    "name": "ModuleCargoPart",
+    "packedVolume": "-1"
+   }
+  },
   "resources": []
  },
  {
@@ -43607,6 +44056,7 @@
   "entryCost": 1800,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TT18-A Launch Stability Enhancer",
   "modules": [
    "LaunchClamp",
@@ -43681,6 +44131,7 @@
   "entryCost": 2600,
   "mass": 0.018,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011089 //GP-036 Grip Pad",
   "modules": [
    "ModulePartVariants",
@@ -43745,6 +44196,7 @@
   "entryCost": 1100,
   "mass": 0.002,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011091 //GP-004 Grip Pad",
   "modules": [
    "ModulePartVariants",
@@ -43810,6 +44262,7 @@
   "entryCost": 1500,
   "mass": 0.012,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "#autoLOC_6011095 //GPS025",
   "modules": [
    "ModulePhysicMaterial",
@@ -43848,6 +44301,7 @@
   "entryCost": 6800,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Small Hardpoint",
   "modules": [
    "ModuleDecouple",
@@ -44008,6 +44462,7 @@
   "entryCost": 3200,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-200 Stack Bi-Coupler",
   "modules": [
    "ModulePartVariants",
@@ -44065,6 +44520,7 @@
   "entryCost": 1200,
   "mass": 0.04,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "BZ-52 Radial Attachment Point",
   "modules": [
    "ModuleCargoPart"
@@ -44079,6 +44535,21 @@
  },
  {
   "name": "stackQuadCoupler",
+  "path": "game-data/Squad/zDeprecated/Parts/Utility/stackQuadCoupler_v1/stackQuadCoupler.cfg",
+  "category": "Structural",
+  "tech": "advMetalworks",
+  "cost": 2000,
+  "entryCost": 4200,
+  "mass": 0.175,
+  "maxTemp": 2000,
+  "emissiveConstant": null,
+  "title": "TVR-2160C Mk2 Stack Quad-Coupler",
+  "modules": [],
+  "module_fields": {},
+  "resources": []
+ },
+ {
+  "name": "stackQuadCoupler",
   "path": "game-data/Squad/Parts/Utility/stackCouplers/stackQuadCoupler.cfg",
   "category": "Structural",
   "tech": "advMetalworks",
@@ -44086,6 +44557,7 @@
   "entryCost": 4200,
   "mass": 0.175,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-2160C Mk2 Stack Quad-Coupler",
   "modules": [
    "ModulePartVariants",
@@ -44135,20 +44607,6 @@
   "resources": []
  },
  {
-  "name": "stackQuadCoupler",
-  "path": "game-data/Squad/zDeprecated/Parts/Utility/stackQuadCoupler_v1/stackQuadCoupler.cfg",
-  "category": "Structural",
-  "tech": "advMetalworks",
-  "cost": 2000,
-  "entryCost": 4200,
-  "mass": 0.175,
-  "maxTemp": 2000,
-  "title": "TVR-2160C Mk2 Stack Quad-Coupler",
-  "modules": [],
-  "module_fields": {},
-  "resources": []
- },
- {
   "name": "stackTriCoupler_v2",
   "path": "game-data/Squad/Parts/Utility/stackCouplers/stackTriCoupler_v2.cfg",
   "category": "Structural",
@@ -44157,6 +44615,7 @@
   "entryCost": 2100,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-1180C Mk1 Stack Tri-Coupler",
   "modules": [
    "ModulePartVariants",
@@ -44214,6 +44673,7 @@
   "entryCost": 10800,
   "mass": 1.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax HubMax Multi-Point Connector",
   "modules": [
    "ModuleCargoPart"
@@ -44236,6 +44696,7 @@
   "entryCost": 7800,
   "mass": 0.08,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M-Beam 650 I-Beam",
   "modules": [
    "ModuleCargoPart"
@@ -44257,6 +44718,7 @@
   "entryCost": 6800,
   "mass": 0.375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M-Beam 200 I-Beam",
   "modules": [
    "ModuleCargoPart"
@@ -44278,6 +44740,7 @@
   "entryCost": 6200,
   "mass": 0.1875,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M-Beam 200 I-Beam Pocket Edition",
   "modules": [
    "ModuleCargoPart"
@@ -44299,6 +44762,7 @@
   "entryCost": 9800,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "The Not-Rockomax Micronode",
   "modules": [
    "ModuleCargoPart"
@@ -44320,6 +44784,7 @@
   "entryCost": 7200,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M-1x1 Structural Panel",
   "modules": [
    "ModuleCargoPart"
@@ -44341,6 +44806,7 @@
   "entryCost": 9800,
   "mass": 0.3,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "M-2x2 Structural Panel",
   "modules": [
    "ModuleCargoPart"
@@ -44362,6 +44828,7 @@
   "entryCost": 6800,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Structural Pylon",
   "modules": [
    "ModuleDecouple",
@@ -44521,6 +44988,7 @@
   "entryCost": 2800,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "EAS-4 Strut Connector",
   "modules": [
    "CModuleLinkedMesh",
@@ -44587,6 +45055,7 @@
   "entryCost": 5800,
   "mass": 0.001,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Cubic Octagonal Strut",
   "modules": [
    "ModuleCargoPart"
@@ -44609,6 +45078,7 @@
   "entryCost": 6400,
   "mass": 0.001,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Octagonal Strut",
   "modules": [
    "ModuleCargoPart"
@@ -44630,6 +45100,7 @@
   "entryCost": 4800,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Modular Girder Adapter",
   "modules": [
    "ModuleCargoPart"
@@ -44651,6 +45122,7 @@
   "entryCost": 0,
   "mass": 0.125,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Modular Girder Segment",
   "modules": [
    "ModuleCargoPart"
@@ -44672,6 +45144,7 @@
   "entryCost": 7800,
   "mass": 0.375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Segment XL",
   "modules": [
    "ModuleCargoPart"
@@ -44693,6 +45166,7 @@
   "entryCost": 600,
   "mass": 0.025,
   "maxTemp": 3300,
+  "emissiveConstant": null,
   "title": "Heat Shield (0.625m)",
   "modules": [
    "ModuleAblator",
@@ -45029,6 +45503,7 @@
   "entryCost": 600,
   "mass": 0.1,
   "maxTemp": 3300,
+  "emissiveConstant": null,
   "title": "Heat Shield (1.25m)",
   "modules": [
    "ModuleJettison",
@@ -45377,6 +45852,7 @@
   "entryCost": 900,
   "mass": 0.3,
   "maxTemp": 3300,
+  "emissiveConstant": null,
   "title": "Heat Shield (1.875m)",
   "modules": [
    "ModuleJettison",
@@ -45725,6 +46201,7 @@
   "entryCost": 1200,
   "mass": 0.5,
   "maxTemp": 3300,
+  "emissiveConstant": null,
   "title": "Heat Shield (2.5m)",
   "modules": [
    "ModuleJettison",
@@ -46074,6 +46551,7 @@
   "entryCost": 1800,
   "mass": 1,
   "maxTemp": 3300,
+  "emissiveConstant": null,
   "title": "Heat Shield (3.75m)",
   "modules": [
    "ModuleJettison",
@@ -46417,6 +46895,7 @@
   "entryCost": 6400,
   "mass": 1.5,
   "maxTemp": 3250,
+  "emissiveConstant": 0.9,
   "title": "Heat Shield (10m)",
   "modules": [
    "ModuleAnimateGeneric",
@@ -46693,6 +47172,7 @@
   "entryCost": 45000,
   "mass": 1,
   "maxTemp": 2500,
+  "emissiveConstant": 0.9,
   "title": "Thermal Control System (large)",
   "modules": [
    "ModuleDeployableRadiator",
@@ -46740,6 +47220,7 @@
   "entryCost": 11000,
   "mass": 0.25,
   "maxTemp": 2500,
+  "emissiveConstant": 0.9,
   "title": "Thermal Control System (medium)",
   "modules": [
    "ModuleDeployableRadiator",
@@ -46792,6 +47273,7 @@
   "entryCost": 2200,
   "mass": 0.05,
   "maxTemp": 2500,
+  "emissiveConstant": 0.9,
   "title": "Thermal Control System (small)",
   "modules": [
    "ModuleDeployableRadiator",
@@ -46844,6 +47326,7 @@
   "entryCost": 2200,
   "mass": 0.03,
   "maxTemp": 2500,
+  "emissiveConstant": 0.9,
   "title": "Radiator Panel (edge)",
   "modules": [
    "ModuleActiveRadiator",
@@ -46882,6 +47365,7 @@
   "entryCost": 2200,
   "mass": 0.05,
   "maxTemp": 2500,
+  "emissiveConstant": 0.9,
   "title": "Radiator Panel (large)",
   "modules": [
    "ModuleActiveRadiator",
@@ -46920,6 +47404,7 @@
   "entryCost": 1500,
   "mass": 0.01,
   "maxTemp": 2500,
+  "emissiveConstant": 0.9,
   "title": "Radiator Panel (small)",
   "modules": [
    "ModuleActiveRadiator",
@@ -46958,6 +47443,7 @@
   "entryCost": 24000,
   "mass": 4.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Convert-O-Tron 250",
   "modules": [
    "ModuleOverheatDisplay",
@@ -47078,6 +47564,7 @@
   "entryCost": 4500,
   "mass": 0.9,
   "maxTemp": 2700,
+  "emissiveConstant": 0.95,
   "title": "Launch Escape System",
   "modules": [
    "ModuleEnginesFX",
@@ -47406,6 +47893,7 @@
   "entryCost": 2600,
   "mass": 1,
   "maxTemp": 1000,
+  "emissiveConstant": null,
   "title": "Mk1 Crew Cabin",
   "modules": [
    "ModuleScienceExperiment",
@@ -47524,6 +48012,7 @@
   "entryCost": 3000,
   "mass": 0.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Drill-O-Matic Junior' Mining Excavator",
   "modules": [
    "ModuleOverheatDisplay",
@@ -47729,6 +48218,7 @@
   "entryCost": 4000,
   "mass": 1.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Convert-O-Tron 125",
   "modules": [
    "ModuleOverheatDisplay",
@@ -47844,6 +48334,7 @@
   "entryCost": 18000,
   "mass": 1.25,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Drill-O-Matic' Mining Excavator",
   "modules": [
    "ModuleOverheatDisplay",
@@ -48046,6 +48537,7 @@
   "entryCost": 12400,
   "mass": 2.25,
   "maxTemp": 1000,
+  "emissiveConstant": null,
   "title": "PPD-10 Hitchhiker Storage Container",
   "modules": [
    "ModuleColorChanger",
@@ -48150,6 +48642,7 @@
   "entryCost": 700,
   "mass": 0.002,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Domelight Mk1",
   "modules": [
    "ModuleLight",
@@ -48209,6 +48702,7 @@
   "entryCost": 50,
   "mass": 0.03,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Starshot-32",
   "modules": [
    "ModuleCargoPart",
@@ -48237,6 +48731,7 @@
   "entryCost": 400,
   "mass": 0.00125,
   "maxTemp": 1500,
+  "emissiveConstant": null,
   "title": "Starshot-8",
   "modules": [
    "ModuleCargoPart",
@@ -48265,6 +48760,7 @@
   "entryCost": 2000,
   "mass": 0.00015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-F Flag Flat",
   "modules": [
    "FlagDecalBackground",
@@ -48483,6 +48979,7 @@
   "entryCost": 750,
   "mass": 2.5e-05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-0 Flag (.625m)",
   "modules": [
    "FlagDecalBackground",
@@ -48753,6 +49250,7 @@
   "entryCost": 500,
   "mass": 5e-05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-1 Flag  (1.25m)",
   "modules": [
    "FlagDecalBackground",
@@ -49023,6 +49521,7 @@
   "entryCost": 850,
   "mass": 0.000125,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-1.5 Flag  (1.875m)",
   "modules": [
    "FlagDecalBackground",
@@ -49293,6 +49792,7 @@
   "entryCost": 1300,
   "mass": 0.000225,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-2 Flag  (2.5m)",
   "modules": [
    "FlagDecalBackground",
@@ -49563,6 +50063,7 @@
   "entryCost": 1800,
   "mass": 0.0005,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-3 Flag  (3.75m)",
   "modules": [
    "FlagDecalBackground",
@@ -49833,6 +50334,7 @@
   "entryCost": 2000,
   "mass": 0.0009,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "RFP-4 Flag  (5m)",
   "modules": [
    "FlagDecalBackground",
@@ -50102,6 +50604,7 @@
   "entryCost": 500,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Pegasus I Mobility Enhancer",
   "modules": [
    "ModuleCargoPart"
@@ -50124,6 +50627,7 @@
   "entryCost": 12000,
   "mass": 2.03,
   "maxTemp": 1400,
+  "emissiveConstant": 0.8,
   "title": "MK2 Crew Cabin",
   "modules": [
    "ModuleScienceExperiment",
@@ -50237,6 +50741,7 @@
   "entryCost": 120000,
   "mass": 7.9,
   "maxTemp": 1500,
+  "emissiveConstant": 0.87,
   "title": "Mk3 Passenger Module",
   "modules": [
    "ModuleScienceExperiment",
@@ -50336,6 +50841,7 @@
   "entryCost": 750,
   "mass": 0.001,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Navigation Light Mk1",
   "modules": [
    "ModuleLight",
@@ -50395,6 +50901,7 @@
   "entryCost": 3500,
   "mass": 0.2,
   "maxTemp": 2500,
+  "emissiveConstant": 0.7,
   "title": "Mk25 Parachute",
   "modules": [
    "ModuleParachute",
@@ -50645,6 +51152,7 @@
   "entryCost": 4600,
   "mass": 0.3,
   "maxTemp": 2500,
+  "emissiveConstant": 0.7,
   "title": "Mk16-XL Parachute",
   "modules": [
    "ModuleParachute",
@@ -50893,6 +51401,7 @@
   "entryCost": 2800,
   "mass": 0.1,
   "maxTemp": 2500,
+  "emissiveConstant": 0.7,
   "title": "Mk2-R Radial-Mount Parachute",
   "modules": [
    "ModuleParachute",
@@ -51141,6 +51650,7 @@
   "entryCost": 0,
   "mass": 0.1,
   "maxTemp": 2500,
+  "emissiveConstant": 0.7,
   "title": "Mk16 Parachute",
   "modules": [
    "ModuleParachute",
@@ -51389,6 +51899,7 @@
   "entryCost": 600,
   "mass": 0.075,
   "maxTemp": 2500,
+  "emissiveConstant": 0.7,
   "title": "Mk12-R Radial-Mount Drogue Chute",
   "modules": [
    "ModuleParachute",
@@ -51640,6 +52151,7 @@
   "entryCost": 800,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Illuminator Mk1",
   "modules": [
    "ModuleLight",
@@ -51696,6 +52208,7 @@
   "entryCost": 800,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Illuminator Mk2",
   "modules": [
    "ModuleLight",
@@ -51752,6 +52265,7 @@
   "entryCost": 800,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Spotlight Mk1",
   "modules": [
    "ModuleLight",
@@ -51820,6 +52334,7 @@
   "entryCost": 1000,
   "mass": 0.001,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "LightStrip Mk1",
   "modules": [
    "ModuleLight",
@@ -51879,6 +52394,7 @@
   "entryCost": 3100,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Kelus Mobility Enhancer",
   "modules": [
    "RetractableLadder",
@@ -51907,6 +52423,7 @@
   "entryCost": 4000,
   "mass": 0.005,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "Kelus-LV Bay Mobility Enhancer",
   "modules": [
    "RetractableLadder",
@@ -51935,6 +52452,7 @@
   "entryCost": 52500,
   "mass": 0.2,
   "maxTemp": null,
+  "emissiveConstant": null,
   "title": "Probodobodyne HECS2",
   "modules": [
    "ModuleDataTransmitter",
@@ -52040,6 +52558,7 @@
   "entryCost": 0,
   "mass": 0.07,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "HG-5 High Gain Antenna",
   "modules": [
    "ModuleDeployableAntenna",
@@ -52085,6 +52604,7 @@
   "entryCost": 0,
   "mass": 4,
   "maxTemp": 1400,
+  "emissiveConstant": null,
   "title": "Mk1-2 Command Pod",
   "modules": [
    "ModuleCommand",
@@ -52264,6 +52784,7 @@
   "entryCost": 0,
   "mass": 150,
   "maxTemp": 2500,
+  "emissiveConstant": null,
   "title": "A potato like comet",
   "modules": [
    "ModuleComet",
@@ -52298,6 +52819,7 @@
   "entryCost": 0,
   "mass": 150,
   "maxTemp": 2500,
+  "emissiveConstant": null,
   "title": "A potato like rock",
   "modules": [
    "ModuleAsteroid",
@@ -52332,6 +52854,7 @@
   "entryCost": 0,
   "mass": 0.05,
   "maxTemp": 1500,
+  "emissiveConstant": null,
   "title": "RV-105 RCS Thruster Block",
   "modules": [
    "ModuleRCSFX",
@@ -52375,6 +52898,7 @@
   "entryCost": 0,
   "mass": 0.1,
   "maxTemp": 2900,
+  "emissiveConstant": 0.95,
   "title": "Service Bay (1.25m)",
   "modules": [
    "ModuleAnimateGeneric",
@@ -52423,6 +52947,7 @@
   "entryCost": 0,
   "mass": 0.3,
   "maxTemp": 2900,
+  "emissiveConstant": 0.95,
   "title": "Service Bay (2.5m)",
   "modules": [
    "ModuleAnimateGeneric",
@@ -52471,6 +52996,7 @@
   "entryCost": 0,
   "mass": 10.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LFB KR-1x2 \"Twin-Boar\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -52808,6 +53334,7 @@
   "entryCost": 0,
   "mass": 0.2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Kerbodyne ADTP-2-3",
   "modules": [],
   "module_fields": {},
@@ -52822,6 +53349,7 @@
   "entryCost": 0,
   "mass": 0.4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax Brand Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -52851,6 +53379,7 @@
   "entryCost": 0,
   "mass": 3,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-I5 \"Skipper\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -53183,6 +53712,7 @@
   "entryCost": 0,
   "mass": 2,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax X200-32 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -53219,6 +53749,7 @@
   "entryCost": 0,
   "mass": 1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax X200-16 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -53255,6 +53786,7 @@
   "entryCost": 0,
   "mass": 4,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax Jumbo-64 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -53291,6 +53823,7 @@
   "entryCost": 0,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Rockomax X200-8 Fuel Tank",
   "modules": [],
   "module_fields": {
@@ -53327,6 +53860,7 @@
   "entryCost": 0,
   "mass": 1.25,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-T30 \"Reliant\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -53429,6 +53963,7 @@
   "entryCost": 0,
   "mass": 6,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-M3 \"Mainsail\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -53761,6 +54296,7 @@
   "entryCost": 0,
   "mass": 1.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-T45 \"Swivel\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -54099,6 +54635,7 @@
   "entryCost": 0,
   "mass": 1.75,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "RE-L10 \"Poodle\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -54431,6 +54968,7 @@
   "entryCost": 0,
   "mass": 0.5,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-909 \"Terrier\" Liquid Fuel Engine",
   "modules": [
    "ModuleEngines",
@@ -54755,6 +55293,7 @@
   "entryCost": 0,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "48-7S \"Spark\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -55062,6 +55601,7 @@
   "entryCost": 0,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-1 \"Ant\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -55355,6 +55895,7 @@
   "entryCost": 0,
   "mass": 0.8,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Mk1 Command Pod",
   "modules": [
    "ModuleCommand",
@@ -55534,6 +56075,7 @@
   "entryCost": 0,
   "mass": 2.5,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Mk2 Lander Can",
   "modules": [
    "ModuleCommand",
@@ -55705,6 +56247,7 @@
   "entryCost": 0,
   "mass": 0.1,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne HECS",
   "modules": [
    "ModuleCommand",
@@ -55801,6 +56344,7 @@
   "entryCost": 0,
   "mass": 0.1,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne OKTO",
   "modules": [
    "ModuleCommand",
@@ -55896,6 +56440,7 @@
   "entryCost": 0,
   "mass": 0.04,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne OKTO2",
   "modules": [
    "ModuleCommand",
@@ -55979,6 +56524,7 @@
   "entryCost": 0,
   "mass": 0.05,
   "maxTemp": 1800,
+  "emissiveConstant": null,
   "title": "Probodobodyne Stayputnik",
   "modules": [
    "ModuleCommand",
@@ -56055,6 +56601,7 @@
   "entryCost": 0,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "LV-1R \"Spider\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -56354,6 +56901,7 @@
   "entryCost": 0,
   "mass": 0.2,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Protective Rocket Nose Cone Mk7",
   "modules": [],
   "module_fields": {},
@@ -56368,6 +56916,7 @@
   "entryCost": 0,
   "mass": 0.2,
   "maxTemp": 2400,
+  "emissiveConstant": 0.7,
   "title": "Protective Rocket Nose Cone Mk7",
   "modules": [
    "ModulePartVariants",
@@ -56428,6 +56977,7 @@
   "entryCost": 0,
   "mass": 0.15,
   "maxTemp": 1200,
+  "emissiveConstant": null,
   "title": "Probodobodyne RoveMate",
   "modules": [
    "ModuleCommand",
@@ -56514,6 +57064,7 @@
   "entryCost": 0,
   "mass": 0.8,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TR-38-D",
   "modules": [
    "ModuleDecouple",
@@ -56543,6 +57094,7 @@
   "entryCost": 0,
   "mass": 0.09,
   "maxTemp": 2000,
+  "emissiveConstant": 0.8,
   "title": "24-77 \"Twitch\" Liquid Fuel Engine",
   "modules": [
    "ModuleEnginesFX",
@@ -56841,6 +57393,7 @@
   "entryCost": 0,
   "mass": 0.75,
   "maxTemp": 2000,
+  "emissiveConstant": 0.5,
   "title": "RT-10 \"Hammer\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -57170,6 +57723,7 @@
   "entryCost": 0,
   "mass": 0.45,
   "maxTemp": 2000,
+  "emissiveConstant": 0.5,
   "title": "RT-5 \"Flea\" Solid Fuel Booster",
   "modules": [
    "ModuleEngines",
@@ -57491,6 +58045,7 @@
   "entryCost": 0,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Illuminator Mk1",
   "modules": [
    "ModuleLight"
@@ -57518,6 +58073,7 @@
   "entryCost": 0,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "Illuminator Mk2",
   "modules": [
    "ModuleLight"
@@ -57545,6 +58101,7 @@
   "entryCost": 0,
   "mass": 0.1,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-200 Stack Bi-Coupler",
   "modules": [],
   "module_fields": {},
@@ -57559,6 +58116,7 @@
   "entryCost": 0,
   "mass": 0.05,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TR-18A Stack Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -57588,6 +58146,7 @@
   "entryCost": 0,
   "mass": 0.015,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TR-2V Stack Decoupler",
   "modules": [
    "ModuleDecouple",
@@ -57617,6 +58176,7 @@
   "entryCost": 0,
   "mass": 0.075,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TR-18D Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -57646,6 +58206,7 @@
   "entryCost": 0,
   "mass": 0.45,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TR-XL Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -57675,6 +58236,7 @@
   "entryCost": 0,
   "mass": 0.02,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TR-2C Stack Separator",
   "modules": [
    "ModuleDecouple",
@@ -57704,6 +58266,7 @@
   "entryCost": 0,
   "mass": 0.15,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "TVR-1180C Mk1 Stack Tri-Coupler",
   "modules": [],
   "module_fields": {},
@@ -57718,6 +58281,7 @@
   "entryCost": 0,
   "mass": 0.0375,
   "maxTemp": 2000,
+  "emissiveConstant": null,
   "title": "ROUND-8 Toroidal Fuel Tank",
   "modules": [],
   "module_fields": {

@@ -64,6 +64,16 @@ pub struct Part {
     /// Stage whose activation ignites this engine.
     /// Engines stay attached until their own `drop_stage`.
     pub burn_stage: Option<u32>,
+    /// Current temperature, K (M4 heating model; starts at ambient).
+    pub temperature_k: f64,
+    /// Damage accumulated above the part's stock `maxTemp`; >= 1 destroys it.
+    pub damage: f64,
+    /// Remaining heat-shield ablator mass, kg (0 for non-shields).
+    pub shield_mass_kg: f64,
+    /// Stock parachute state; `None` = unarmed (or not a chute) — chutes
+    /// arm at runtime when their stage activates below the deploy
+    /// altitude (`parachutes::step_parachutes`).
+    pub chute_state: Option<crate::parachutes::ChuteState>,
 }
 
 impl Part {
@@ -148,7 +158,22 @@ impl Vessel {
     pub fn cda(&self) -> f64 {
         self.parts
             .iter()
-            .map(|p| p.def.drag_cd * p.def.drag_area_m2)
+            .map(|p| {
+                // A deployed chute replaces the part's own drag (KSP's
+                // ModuleDragModifier cubes override the part drag cube).
+                if let Some(state) = p.chute_state {
+                    match state {
+                        crate::parachutes::ChuteState::SemiDeployed
+                        | crate::parachutes::ChuteState::FullyDeployed => {
+                            if let Some(spec) = crate::thermal::chute_by_name(&p.def.name) {
+                                return crate::parachutes::chute_cda(spec, state);
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                p.def.drag_cd * p.def.drag_area_m2
+            })
             .sum()
     }
 
@@ -259,12 +284,22 @@ impl Vessel {
 /// Build a part instance from a definition.
 pub fn part(def: PartDef, drop_stage: Option<u32>, burn_stage: Option<u32>) -> Part {
     let fuel_kg = def.fuel_kg;
+    let is_shield = crate::thermal::by_name(&def.name).map_or(false, |t| t.is_heat_shield);
+    // Heat shields carry ablator: half the dry mass (documented
+    // approximation — the real ablator fraction lives in the decompiled
+    // Part code / material configs, which are PC-only).
+    let shield_mass_kg = if is_shield { def.mass_dry_kg * 0.5 } else { 0.0 };
+    let chute_state = None; // chutes arm at runtime (parachutes::step_parachutes)
     Part {
         def,
         fuel_kg,
         ignited: false,
         drop_stage,
         burn_stage,
+        temperature_k: crate::heating::AMBIENT_K,
+        damage: 0.0,
+        shield_mass_kg,
+        chute_state,
     }
 }
 

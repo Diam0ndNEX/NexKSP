@@ -13,12 +13,15 @@ pub mod atmo;
 pub mod bodies;
 pub mod catalog;
 pub mod flight;
+pub mod heating;
 pub mod maneuver;
 pub mod orbit;
+pub mod parachutes;
 pub mod part_stats;
 pub mod rails;
 pub mod save;
 pub mod sfs;
+pub mod thermal;
 pub mod vab;
 pub mod vessel;
 
