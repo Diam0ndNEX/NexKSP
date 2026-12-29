@@ -1,7 +1,9 @@
-//! NexKSP — M1: launch demo.
+//! NexKSP — M3: VAB + launch demo.
 //!
-//! Runs the deterministic sim core (`nksp_sim`) at a fixed 50 Hz tick and
-//! renders the template rocket on the pad. Controls:
+//! Boots into the Vehicle Assembly Builder (2D list editor over the
+//! 506-part stock catalog); LAUNCH builds the vessel from `nksp_sim`'s
+//! catalog and spawns the flight scene. The sim core runs at a fixed
+//! 50 Hz tick. Flight controls:
 //!
 //! - `Space`  fire next stage
 //! - `W`/`S`  SAS pitch target up/down
@@ -12,10 +14,13 @@
 //! crossrange) -> render (X, Y, Z); altitude is `pos[0] - R`. The single
 //! f64->f32 crossing lives in `render_sync` (PLAN.md §5.2).
 
+mod vab_ui;
+
 use bevy::prelude::*;
 use nksp_sim::bodies::KERBIN;
 use nksp_sim::flight::{self, ControlInput, VesselState};
 use nksp_sim::vessel::{template_rocket, Vessel};
+use vab_ui::{GameMode, VabState};
 
 const DT: f64 = flight::DT;
 
@@ -72,6 +77,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
         .insert_resource(Sim {
+            // Placeholder until LAUNCH replaces it with the built vessel.
             vessel: template_rocket("Nex-1"),
             state: VesselState::on_pad(),
             accumulator: 0.0,
@@ -82,21 +88,37 @@ fn main() {
             sas_on: true,
         })
         .insert_resource(RenderedState::default())
+        .insert_resource(GameMode::Vab)
+        .insert_resource(VabState::default())
         .add_systems(Startup, setup)
         .add_systems(
             Update,
-            (simulate, update_rocket_visuals, render_sync, follow_camera, update_hud).chain(),
+            (
+                vab_ui::vab_ui_system,
+                simulate,
+                update_rocket_visuals,
+                render_sync,
+                follow_camera,
+                update_hud,
+            )
+                .chain(),
         )
         .run();
 }
 
 fn setup(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.insert_resource(ClearColor(Srgba::hex("#87b5e5").unwrap().into()));
+    vab_ui::setup_vab(&mut commands);
+}
 
+/// The flight scene: world, camera, HUD. Spawned on LAUNCH.
+fn setup_flight(
+    mut commands: Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
     // Ground (top face at y = 0).
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(8000.0, 1.0, 8000.0))),
@@ -197,7 +219,11 @@ fn simulate(
     mut sim: ResMut<Sim>,
     mut ctrl: ResMut<FlightControl>,
     keys: Res<ButtonInput<KeyCode>>,
+    mode: Res<GameMode>,
 ) {
+    if *mode != GameMode::Flight {
+        return;
+    }
     // Per-frame input (once per frame, not per tick).
     if keys.just_pressed(KeyCode::Space) {
         sim.vessel.fire_stage();
@@ -240,10 +266,14 @@ fn simulate(
 fn update_rocket_visuals(
     mut commands: Commands,
     sim: Res<Sim>,
+    mode: Res<GameMode>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut rendered: ResMut<RenderedState>,
 ) {
+    if *mode != GameMode::Flight {
+        return;
+    }
     let v = &sim.vessel;
     let sig: u64 = v
         .parts
@@ -325,10 +355,14 @@ fn update_rocket_visuals(
 
 fn render_sync(
     sim: Res<Sim>,
+    mode: Res<GameMode>,
     rendered: Res<RenderedState>,
     mut roots: Query<&mut Transform, (With<RocketRoot>, Without<PartVisual>)>,
     mut visuals: Query<&mut Transform, (With<PartVisual>, Without<RocketRoot>)>,
 ) {
+    if *mode != GameMode::Flight {
+        return;
+    }
     let s = &sim.state;
     let pos = render_pos(s);
     let rot = Quat::from_rotation_z(-s.pitch as f32);
@@ -345,7 +379,14 @@ fn render_sync(
     }
 }
 
-fn follow_camera(sim: Res<Sim>, mut cam: Single<&mut Transform, With<Camera>>) {
+fn follow_camera(
+    sim: Res<Sim>,
+    mode: Res<GameMode>,
+    mut cam: Single<&mut Transform, With<Camera>>,
+) {
+    if *mode != GameMode::Flight {
+        return;
+    }
     let target = render_pos(&sim.state) + Vec3::Y * 8.0;
     cam.translation = target + Vec3::new(45.0, 18.0, 75.0);
     cam.look_at(target, Vec3::Y);
@@ -354,9 +395,16 @@ fn follow_camera(sim: Res<Sim>, mut cam: Single<&mut Transform, With<Camera>>) {
 fn update_hud(
     sim: Res<Sim>,
     ctrl: Res<FlightControl>,
-    hud: Res<HudTexts>,
+    // HudTexts only exists after LAUNCH; Option lets the system no-op
+    // in VAB mode (parameter validation runs before the mode gate).
+    hud: Option<Res<HudTexts>>,
+    mode: Res<GameMode>,
     mut q: Query<&mut Text>,
 ) {
+    let Some(hud) = hud else { return; };
+    if *mode != GameMode::Flight {
+        return;
+    }
     let v = &sim.vessel;
     let s = &sim.state;
     let speed = (s.vel[0] * s.vel[0] + s.vel[1] * s.vel[1] + s.vel[2] * s.vel[2]).sqrt();

@@ -287,6 +287,23 @@ dev-log entry in this file (status updates below).
   the template's totals (mass/fuel/thrust) and staging semantics.
   49/49. Next: M3 step 3 — the Bevy VAB UI (parts list, placement,
   stage +/- assignment) on top of `vab.rs`.
+- 2026-12-29 — **M3 step 3: VAB screen** (`nksp-app/src/vab_ui.rs`).
+  The app now boots into the Vehicle Assembly Builder: 506-part stock
+  catalog browsable by 18 categories (paged, 8/page), root-first
+  placement, per-part stage ± (KSP `inverseStage` semantics, clamped
+  -1..15), remove/clear, live build summary (parts/mass/cost/fuel/
+  stage presses/liftoff TWR via `vab::summarize`), and LAUNCH — which
+  builds the vessel, swaps the sim's placeholder, despawns the editor
+  and spawns the flight scene (ground/pad/camera/HUD). Flight systems
+  gate on `GameMode`; `update_hud` takes `Option<Res<HudTexts>>`
+  because the resource only exists after launch (parameter validation
+  runs before the in-body mode gate). Bevy 0.20 notes: `Interaction`
+  is deprecated-but-working (kept for full World access in the click
+  system); `despawn_recursive` is gone → `despawn_children() +
+  despawn()`; `ResMut::reborrow` now returns `Mut` → `as_mut()`.
+  Smoke-run: window up, 20 s stable, no panic. 53/53 (49 sim + 4 UI).
+  Next: M3 step 4 — drag-attach + 3D craft preview (needs .mu meshes),
+  then EVA/docking.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
