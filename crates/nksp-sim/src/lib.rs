@@ -21,6 +21,7 @@ pub mod orbit;
 pub mod parachutes;
 pub mod part_stats;
 pub mod rails;
+pub mod recovery;
 pub mod save;
 pub mod science;
 pub mod science_defs;

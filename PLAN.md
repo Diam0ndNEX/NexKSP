@@ -400,7 +400,7 @@ dev-log entry in this file (status updates below).
   embedded + 1 save round-trip) → **75/75 green**. Also: one-off
   `cargo fmt` across the tree (the repo was never formatted; the
   landing commit carries it). Remaining M4: vessel recovery,
-  app-side chute/leg indicators.
+  app-side chute/leg indicators. *(recovery done in chunk 4)*
 - 2026-12-29 — **M4 chunk 3: science data layer.**
   `tools/gen_science.py` → `science_defs.rs`: all 18 stock
   `EXPERIMENT_DEFINITION`s from the install's `ScienceDefs.cfg`
@@ -419,6 +419,16 @@ dev-log entry in this file (status updates below).
   Biomes unmodelled until M6; per-body multipliers default 1.0
   (overrides PC-only); persistence deferred to the science UI/economy
   chunk. 5 new tests → **80/80 green**.
+- 2026-12-29 — **M4 chunk 4: vessel recovery.** `recovery.rs`:
+  `recover(&RailsFlight) -> RecoveryReport` (vessel name, mass,
+  science/funds hooks). Documented simplifications: no economy yet
+  (funds 0 — stock recovery scales with part cost/entryCost, which the
+  catalog carries for the M5 economy chunk); no experiment behaviour
+  yet (science 0 — `ScienceStore` is the bank they will feed); KSP
+  allows recovering any built vessel, pre-launch ones simply pay
+  nothing. 2 new tests → **82/82 green**. **M4 sim-side list complete**
+  (landing, science, recovery); remaining M4: per-body atmosphere
+  polish + app-side chute/leg/landing indicators.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
