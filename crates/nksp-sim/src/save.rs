@@ -52,6 +52,7 @@ use crate::career::CareerState;
 use crate::flight::{ControlInput, VesselState};
 use crate::orbit::{self, Elements};
 use crate::rails::{FlightMode, RailsFlight};
+#[cfg(test)]
 use crate::science::ScienceStore;
 use crate::sfs::{self, ConfigNode, SfsError, fmt_f32_g9};
 use crate::tech::TechState;

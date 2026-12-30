@@ -28,8 +28,10 @@
 //!   independent modules — a `Career` aggregate is a tracking-station-
 //!   chunk decision.
 
+use bevy_ecs::prelude::*;
+
 /// One career's economy state.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Resource)]
 pub struct CareerState {
     /// Funds (stock start: 25 000).
     pub funds: f64,

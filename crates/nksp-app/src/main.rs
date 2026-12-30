@@ -16,11 +16,18 @@
 //! crossrange) -> render (X, Y, Z); altitude is `pos[0] - R`. The single
 //! f64->f32 crossing lives in `render_sync` (PLAN.md §5.2).
 
+mod contracts_ui;
+mod persistence;
+mod rd_ui;
+mod tracking_ui;
 mod vab_ui;
 
 use bevy::prelude::*;
 use nksp_sim::bodies::KERBIN;
+use nksp_sim::career::CareerState;
 use nksp_sim::flight::{self, ControlInput, VesselState};
+use nksp_sim::science::ScienceStore;
+use nksp_sim::tech::TechState;
 use nksp_sim::vessel::{Vessel, template_rocket};
 use vab_ui::{GameMode, VabState};
 
@@ -71,6 +78,10 @@ struct HudTexts {
     gear: Entity,
     /// M4: peak part temperature (blank below 400 K).
     temp: Entity,
+    /// M5: career funds (stock start 25 000).
+    funds: Entity,
+    /// M5: career reputation (stock start 0).
+    reputation: Entity,
 }
 
 /// Sim state -> render position (the only f64->f32 crossing).
@@ -83,8 +94,21 @@ fn render_pos(s: &VesselState) -> Vec3 {
 }
 
 fn main() {
-    App::new()
-        .add_plugins(DefaultPlugins)
+    // M5 chunk 12: stock KSP1 restores the career from persistent.sfs
+    // at startup. Load the saved career triple when a save exists;
+    // fall back to fresh stock defaults otherwise (a corrupt save warns
+    // on stderr but never bricks the app).
+    let (tech, career, science) = match persistence::load_career() {
+        Ok(Some(loaded)) => (loaded.tech, loaded.career, loaded.science),
+        Ok(None) => (TechState::new(), CareerState::new(), ScienceStore::new()),
+        Err(e) => {
+            eprintln!("warning: {e} — starting a fresh career");
+            (TechState::new(), CareerState::new(), ScienceStore::new())
+        }
+    };
+
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugins)
         .insert_resource(Sim {
             // Placeholder until LAUNCH replaces it with the built vessel.
             vessel: template_rocket("Nex-1"),
@@ -99,11 +123,45 @@ fn main() {
         .insert_resource(RenderedState::default())
         .insert_resource(GameMode::Vab)
         .insert_resource(VabState::default())
+        // M5 career state (M5 chunk 12: restored from the save file when
+        // one exists — fresh career = stock defaults, 25 000 funds,
+        // 0 reputation, only the `start` tech node unlocked). The VAB
+        // gates its parts list on the tech state; the flight HUD shows
+        // funds/reputation.
+        .insert_resource(tech)
+        .insert_resource(career)
+        .insert_resource(science)
+        // M5 chunk 13: R&D screen state. RdHud's entities are placeholders
+        // until the first setup_rd (like HudTexts after LAUNCH); the R&D
+        // system no-ops outside GameMode::Rd.
+        .insert_resource(rd_ui::RdState::default())
+        .insert_resource(rd_ui::RdHud {
+            science: Entity::PLACEHOLDER,
+            detail: Entity::PLACEHOLDER,
+            error: Entity::PLACEHOLDER,
+        })
+        // M5 chunk 14: Mission Control contract state (offers + active).
+        .insert_resource(contracts_ui::ContractManager::default())
+        // M5 chunk 14: Mission Control HUD entities are placeholders
+        // until the screen is first opened (setup_contracts re-inserts
+        // them with the real spawned entities).
+        .insert_resource(contracts_ui::ContractsHud {
+            status: Entity::PLACEHOLDER,
+            error: Entity::PLACEHOLDER,
+        })
+        // M5 chunk 15: the career vessel registry (tracking station).
+        .insert_resource(tracking_ui::TrackingRegistry::default())
+        .insert_resource(tracking_ui::TrackingHud {
+            status: Entity::PLACEHOLDER,
+        })
         .add_systems(Startup, setup)
         .add_systems(
             Update,
             (
                 vab_ui::vab_ui_system,
+                rd_ui::rd_ui_system,
+                contracts_ui::contracts_ui_system,
+                tracking_ui::tracking_ui_system,
                 simulate,
                 update_rocket_visuals,
                 render_sync,
@@ -111,8 +169,22 @@ fn main() {
                 update_hud,
             )
                 .chain(),
-        )
-        .run();
+        );
+    app.run();
+
+    // M5 chunk 12: stock writes persistent.sfs on quit — do the same.
+    // Only the career triple persists for now (the flight vessel is a
+    // launch placeholder; vessel/facility saving is a later milestone).
+    let (Some(career), Some(tech), Some(science)) = (
+        app.world().get_resource::<CareerState>(),
+        app.world().get_resource::<TechState>(),
+        app.world().get_resource::<ScienceStore>(),
+    ) else {
+        return;
+    };
+    if let Err(e) = persistence::save_career(career, tech, science) {
+        eprintln!("failed to save career: {e}");
+    }
 }
 
 fn setup(mut commands: Commands) {
@@ -194,6 +266,8 @@ fn setup_flight(
     let status = commands.spawn((mk("Status: PRELAUNCH"), hud(160.0))).id();
     let gear = commands.spawn((mk(""), hud(184.0))).id();
     let temp = commands.spawn((mk(""), hud(208.0))).id();
+    let funds = commands.spawn((mk("Funds: 25 000"), hud(232.0))).id();
+    let reputation = commands.spawn((mk("Reputation: 0"), hud(256.0))).id();
     let hint = commands
         .spawn((
             Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS · G: gear"),
@@ -220,6 +294,8 @@ fn setup_flight(
         status,
         gear,
         temp,
+        funds,
+        reputation,
     });
 }
 
@@ -417,6 +493,7 @@ fn update_hud(
     // in VAB mode (parameter validation runs before the mode gate).
     hud: Option<Res<HudTexts>>,
     mode: Res<GameMode>,
+    career: Res<CareerState>,
     mut q: Query<&mut Text>,
 ) {
     let Some(hud) = hud else {
@@ -509,5 +586,13 @@ fn update_hud(
         } else {
             String::new()
         };
+    }
+    // --- M5 career indicators: funds + reputation (stock HUD shows
+    // both; formatting is app-side — stock uses its own number format).
+    if let Ok(mut t) = q.get_mut(hud.funds) {
+        t.0 = format!("Funds: {:.0}", career.funds);
+    }
+    if let Ok(mut t) = q.get_mut(hud.reputation) {
+        t.0 = format!("Reputation: {:.0}", career.reputation);
     }
 }

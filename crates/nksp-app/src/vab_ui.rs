@@ -18,9 +18,15 @@
 
 use bevy::prelude::*;
 use nksp_sim::catalog::{self, CatalogPart};
+use nksp_sim::tech::TechState;
 use nksp_sim::vab::{self, PASSIVE, VabPartSpec};
 
+use super::contracts_ui::{ContractManager, setup_contracts};
+use super::rd_ui::setup_rd;
+use super::tracking_ui::{TrackingRegistry, setup_tracking};
 use super::{Sim, setup_flight};
+use nksp_sim::career::CareerState;
+use nksp_sim::contracts::ContractEvent;
 use nksp_sim::flight::VesselState;
 
 /// Rows per page in the parts catalog list.
@@ -36,6 +42,12 @@ pub enum GameMode {
     #[default]
     Vab,
     Flight,
+    /// M5 chunk 13: the R&D / tech-tree screen.
+    Rd,
+    /// M5 chunk 14: the Mission Control (contracts) screen.
+    Contracts,
+    /// M5 chunk 15: the tracking station (vessel registry) screen.
+    Tracking,
 }
 
 /// Categories in cycle order (KSP VAB order-ish: the ones a player
@@ -130,6 +142,12 @@ pub enum ActionKind {
     BuildPageNext,
     Clear,
     Launch,
+    /// M5 chunk 13: open the R&D / tech-tree screen.
+    OpenRd,
+    /// M5 chunk 14: open the Mission Control (contracts) screen.
+    OpenContracts,
+    /// M5 chunk 15: open the tracking station (vessel registry) screen.
+    OpenTracking,
 }
 
 #[derive(Component)]
@@ -372,6 +390,33 @@ pub fn setup_vab(commands: &mut Commands) {
         64.0,
         ACCENT,
     ));
+    commands.spawn(button(
+        "RESEARCH & DEVELOPMENT",
+        ActionKind::OpenRd,
+        894.0,
+        548.0,
+        354.0,
+        40.0,
+        ACCENT,
+    ));
+    commands.spawn(button(
+        "MISSION CONTROL",
+        ActionKind::OpenContracts,
+        894.0,
+        496.0,
+        354.0,
+        40.0,
+        ACCENT,
+    ));
+    commands.spawn(button(
+        "TRACKING STATION",
+        ActionKind::OpenTracking,
+        894.0,
+        452.0,
+        354.0,
+        40.0,
+        ACCENT,
+    ));
 
     commands.insert_resource(VabHud {
         category_label,
@@ -389,6 +434,10 @@ pub fn vab_ui_system(
     mut mode: ResMut<GameMode>,
     mut vab: ResMut<VabState>,
     mut hud: ResMut<VabHud>,
+    tech: Res<TechState>,
+    mut contracts: ResMut<ContractManager>,
+    mut career: ResMut<CareerState>,
+    mut reg: ResMut<TrackingRegistry>,
     clicks: Query<(Entity, &Interaction, &VabAction), Changed<Interaction>>,
     vab_entities: Query<Entity, With<VabUi>>,
     rows: Query<Entity, Or<(With<CatalogRow>, With<BuildRow>)>>,
@@ -408,6 +457,13 @@ pub fn vab_ui_system(
         match action.0 {
             ActionKind::Add(name) => {
                 if let Some(cp) = catalog::by_name(name) {
+                    // Defensive: the list is already tech-filtered, but
+                    // a stale click must never place a locked part.
+                    if !vab::part_unlocked(cp, &tech) {
+                        vab.error = Some(format!("{name} is not researched yet."));
+                        vab.dirty = true;
+                        continue;
+                    }
                     vab.specs.push(VabPartSpec {
                         name,
                         stage: default_stage(cp),
@@ -445,7 +501,7 @@ pub fn vab_ui_system(
                 vab.dirty = true;
             }
             ActionKind::PagePrev => {
-                let n = filtered_idx(vab.category_idx).len();
+                let n = filtered_idx(vab.category_idx, &tech).len();
                 vab.page = if vab.page == 0 {
                     page_count(n) - 1
                 } else {
@@ -454,7 +510,7 @@ pub fn vab_ui_system(
                 vab.dirty = true;
             }
             ActionKind::PageNext => {
-                let n = filtered_idx(vab.category_idx).len();
+                let n = filtered_idx(vab.category_idx, &tech).len();
                 vab.page = (vab.page + 1) % page_count(n);
                 vab.dirty = true;
             }
@@ -498,10 +554,49 @@ pub fn vab_ui_system(
                             commands.entity(e).despawn_children();
                             commands.entity(e).despawn();
                         }
+                        // M5 chunk 14: launching advances active contracts.
+                        contracts.apply_event(&ContractEvent::Launched, &mut career);
                         *mode = GameMode::Flight;
                         return;
                     }
                 }
+            }
+            ActionKind::OpenRd => {
+                // M5 chunk 13: leave the VAB for the R&D screen — spawn
+                // it, wipe the VAB UI, switch mode.
+                setup_rd(&mut commands);
+                for e in vab_entities.iter() {
+                    commands.entity(e).despawn_children();
+                    commands.entity(e).despawn();
+                }
+                *mode = GameMode::Rd;
+                return;
+            }
+            ActionKind::OpenContracts => {
+                // M5 chunk 14: leave the VAB for Mission Control — spawn
+                // it, wipe the VAB UI, flag the manager for a rebuild,
+                // switch mode.
+                contracts.dirty = true;
+                setup_contracts(&mut commands);
+                for e in vab_entities.iter() {
+                    commands.entity(e).despawn_children();
+                    commands.entity(e).despawn();
+                }
+                *mode = GameMode::Contracts;
+                return;
+            }
+            ActionKind::OpenTracking => {
+                // M5 chunk 15: leave the VAB for the tracking station —
+                // spawn it, wipe the VAB UI, flag the registry for a
+                // rebuild, switch mode.
+                reg.dirty = true;
+                setup_tracking(&mut commands);
+                for e in vab_entities.iter() {
+                    commands.entity(e).despawn_children();
+                    commands.entity(e).despawn();
+                }
+                *mode = GameMode::Tracking;
+                return;
             }
         }
     }
@@ -510,18 +605,27 @@ pub fn vab_ui_system(
         return;
     }
     vab.dirty = false;
-    rebuild(&mut commands, vab.as_mut(), hud.as_mut(), &mut texts, &rows);
+    rebuild(
+        &mut commands,
+        vab.as_mut(),
+        hud.as_mut(),
+        &mut texts,
+        &rows,
+        &tech,
+    );
 }
 
-fn filtered(category: &str) -> Vec<&'static CatalogPart> {
+/// Parts in one category that the tech state has unlocked (M5 chunk 8:
+/// the VAB lists only unlocked parts — stock greys locked ones out of
+/// the buildable list).
+fn filtered(category: &str, tech: &TechState) -> Vec<&'static CatalogPart> {
     catalog::CATALOG
         .iter()
-        .filter(|p| p.category == category)
+        .filter(|p| p.category == category && vab::part_unlocked(p, tech))
         .collect()
 }
-
-fn filtered_idx(idx: usize) -> Vec<&'static CatalogPart> {
-    filtered(CATEGORIES[idx.min(CATEGORIES.len() - 1)])
+fn filtered_idx(idx: usize, tech: &TechState) -> Vec<&'static CatalogPart> {
+    filtered(CATEGORIES[idx.min(CATEGORIES.len() - 1)], tech)
 }
 
 /// Rebuild the two lists and the in-place labels/summary.
@@ -531,6 +635,7 @@ fn rebuild(
     hud: &mut VabHud,
     texts: &mut Query<&mut Text>,
     rows: &Query<Entity, Or<(With<CatalogRow>, With<BuildRow>)>>,
+    tech: &TechState,
 ) {
     // Wipe previous rows (buttons ride along: they carry the row marker).
     for e in rows.iter() {
@@ -540,7 +645,7 @@ fn rebuild(
 
     // Catalog rows.
     let cat = CATEGORIES[vab.category_idx.min(CATEGORIES.len() - 1)];
-    let parts = filtered_idx(vab.category_idx);
+    let parts = filtered_idx(vab.category_idx, tech);
     let pages = page_count(parts.len());
     vab.page = vab.page.min(pages - 1);
     let base = vab.page * CATALOG_ROWS;
@@ -803,5 +908,49 @@ mod tests {
                 p.category
             );
         }
+    }
+
+    #[test]
+    fn tech_gating_hides_locked_parts() {
+        use nksp_sim::science::ScienceStore;
+        use nksp_sim::tech_tree::NODES;
+
+        // A composites-gated part is hidden in a fresh career...
+        let locked = catalog::CATALOG
+            .iter()
+            .find(|p| p.tech == "composites")
+            .expect("catalog has composites parts");
+        let cat_idx = CATEGORIES
+            .iter()
+            .position(|c| *c == locked.category)
+            .unwrap();
+        let fresh = TechState::new();
+        assert!(
+            filtered_idx(cat_idx, &fresh)
+                .iter()
+                .all(|p| p.name != locked.name),
+            "locked {} appeared in a fresh career",
+            locked.name
+        );
+
+        // ...and appears once the whole tree is researched.
+        let mut ts = TechState::new();
+        let mut store = ScienceStore { points: 100_000.0 };
+        for _ in 0..NODES.len() {
+            match ts.researchable_ids().into_iter().find(|id| *id != "start") {
+                Some(id) => {
+                    ts.research(id, &mut store).unwrap();
+                }
+                None => break,
+            }
+        }
+        assert!(ts.is_unlocked("composites"));
+        assert!(
+            filtered_idx(cat_idx, &ts)
+                .iter()
+                .any(|p| p.name == locked.name),
+            "{} did not appear after researching composites",
+            locked.name
+        );
     }
 }

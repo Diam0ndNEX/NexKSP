@@ -36,6 +36,7 @@
 //!   chunk wires it into the save format.
 
 use crate::science_defs::{self, ExperimentDef};
+use bevy_ecs::prelude::*;
 
 /// Situation bits (ScienceDefs.cfg header — authoritative).
 pub const SRFLANDED: u8 = 1;
@@ -107,7 +108,7 @@ pub fn available(mask: u8) -> impl Iterator<Item = &'static ExperimentDef> {
 
 /// Career-science ledger. In-memory until the science UI/economy chunk
 /// wires persistence (documented in the module header).
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Resource)]
 pub struct ScienceStore {
     /// Total science points banked.
     pub points: f64,

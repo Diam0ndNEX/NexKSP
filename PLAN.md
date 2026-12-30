@@ -606,6 +606,50 @@ dev-log entry in this file (status updates below).
   `tech.rs`: `TechState::restore` (unknown ids skipped, dedup).
   ScienceGainMultiplier/RepLossDeclined written as stock constant 1
   (documented gap). 2 new tests → **121/121 green**.
+- 2026-12-30 — **M5 chunk 12: career persistence in the app save flow.**
+  New `nksp-app/persistence.rs`: `save_career`/`load_career` write and
+  read the career triple (`GAME` + `CAREER` + `SCENARIO×3` roots via
+  `sfs::to_sfs`/`sfs::parse`, atomic tmp+rename) to `persistent.sfs`
+  in the CWD (stock-shaped name; stock path is
+  `<game>/saves/default/persistent.sfs`). `main.rs`: loads at startup
+  (fresh stock defaults on missing/corrupt save, warning on stderr),
+  saves after `app.run()` returns (stock writes persistent.sfs on
+  quit). `ScienceStore` inserted as a resource; banked `points`
+  round-trip as the R&D scenario's `sci`. Vessel/facility saving
+  deferred — the flight vessel is a launch placeholder, stock saves
+  every vessel. 3 new app-side tests (round-trip, missing save,
+  missing CAREER); chunk 8's VAB-gating test and these run in the
+  full-workspace gate for the first time.
+- 2026-12-30 — **M5 chunk 13: R&D / tech-tree screen.** New
+  `nksp-app/rd_ui.rs`: draws the stock tree from `tech_tree::NODES`,
+  node boxes coloured by `node_state` (locked / researchable /
+  unlocked / selected), select-then-research gated on banked
+  science, `format_tech_error` surfaced on the HUD error line; the
+  VAB gains an R&D button (`GameMode::Rd`, `ActionKind::OpenRd`).
+  `short_title` truncates long node titles to the node-box width.
+- 2026-12-30 — **M5 chunk 14: Mission Control / contracts screen.**
+  New `nksp-app/contracts_ui.rs`: `ContractManager` holds the seeded
+  offer list (`contracts::generate`) and the accepted contracts,
+  renders each offer's prestige/body-scaled reward, advance and
+  deadline, accepts/declines via `contracts::accept`/`decline`, and
+  shows a career HUD (funds / rep / completed / failed). Launching
+  fires `ContractEvent::Launched` → `apply_event`, which advances
+  active contracts (payout on completion, penalty on failure). The
+  VAB gains a MISSION CONTROL button (`GameMode::Contracts`).
+- 2026-12-30 — **M5 chunk 15: tracking station screen.** New
+  `nksp-app/tracking_ui.rs`: `TrackingRegistry` wraps
+  `tracking::TrackingStation`; entering the screen snapshots the
+  current vessel (`RailsFlight::new` + `tracking::snapshot`:
+  pid / name / situation / mass / altitude around Kerbin) and
+  registers it, then renders the tracked-vessel list. The VAB gains
+  a TRACKING STATION button (`GameMode::Tracking`).
+- 2026-12-30 — **M5 code-complete (chunks 12–15).** Committed as one
+  unit — verified green together; the intermediate per-chunk app
+  states were not individually compiled. Full-workspace gate green:
+  **nksp-sim 121 + nksp-app 22 = 143 tests, 0 failures**. Playable
+  demo = the Windows x64 build (CI). Remaining M5 items are
+  cosmetic/deferred: stock tech-tree connection lines, per-type
+  contract objective decoding, vessel+facility saving.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

@@ -17,9 +17,10 @@
 
 use crate::science::ScienceStore;
 use crate::tech_tree::{NODES, by_id};
+use bevy_ecs::prelude::*;
 
 /// One career's research state: which nodes are unlocked.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Resource)]
 pub struct TechState {
     unlocked: Vec<&'static str>,
 }

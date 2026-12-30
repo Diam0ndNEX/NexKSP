@@ -7,3 +7,7 @@ license.workspace = true
 
 [dependencies]
 # (serde removed 2026-12-29: unused in nksp-sim)
+# bevy_ecs: headless ECS core, ONLY for #[derive(Resource)] on the career
+# state types (TechState/CareerState/ScienceStore) that nksp-app inserts
+# as Bevy resources. No rendering, no windowing — the sim stays headless.
+bevy_ecs = "0.20"
