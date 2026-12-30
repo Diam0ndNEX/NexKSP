@@ -48,10 +48,13 @@
 //!   exists (M4).
 
 use crate::bodies::{Body, PROGRESSION};
+use crate::career::CareerState;
 use crate::flight::{ControlInput, VesselState};
 use crate::orbit::{self, Elements};
 use crate::rails::{FlightMode, RailsFlight};
+use crate::science::ScienceStore;
 use crate::sfs::{self, ConfigNode, SfsError, fmt_f32_g9};
+use crate::tech::TechState;
 use crate::vessel::{EngineDef, Part, PartDef, Vessel};
 
 /// Generate a KSP-style vessel id: 32 hex chars like the `pid` values in
@@ -590,12 +593,164 @@ pub fn idle_input() -> ControlInput {
     ControlInput::default()
 }
 
+// ── M5 chunk 11 — career persistence (CAREER + SCENARIO nodes) ──────────
+//
+// Stock layout (cross-checked against three independent persistent.sfs
+// samples + KSPDocsSite): the `CAREER` node carries the starting values
+// and the gain/loss multipliers; the live funds/reputation/science/tech
+// state lives in SCENARIO modules:
+//   SCENARIO { name = Funding … funds = <f64> }
+//   SCENARIO { name = Reputation … rep = <f64> }
+//   SCENARIO { name = ResearchAndDevelopment … sci = <f64>
+//              Tech { id = <id> state = Available cost = <int> } … }
+// RDTech.State is only {Unavailable, Available} — stock persists UNLOCKED
+// nodes only (locked ones derive from TechTree.cfg + parent state),
+// written as `state = Available`.
+
+/// Everything a save must carry to restore a career.
+pub struct CareerPersistence {
+    pub career: CareerState,
+    pub unlocked: Vec<&'static str>,
+    pub science: f64,
+}
+
+/// Serialize career state as stock root nodes: `[CAREER, SCENARIO×3]`.
+///
+/// `ScienceGainMultiplier` and `RepLossDeclined` are written as stock's
+/// constant 1 — NexKSP does not model them yet (documented gap).
+pub fn career_to_nodes(
+    career: &CareerState,
+    tech: &TechState,
+    science_points: f64,
+) -> Vec<ConfigNode> {
+    let mut c = ConfigNode::new("CAREER");
+    // Stock value; the sample saves show the ModuleManager-rewritten path.
+    c.set("TechTreeUrl", "GameData\\Squad\\Resources\\TechTree.cfg");
+    c.set_f64("StartingFunds", crate::career::STARTING_FUNDS);
+    c.set_f64("StartingScience", 0.0);
+    c.set_f64("StartingReputation", crate::career::STARTING_REPUTATION);
+    c.set_f64("FundsGainMultiplier", career.funds_gain_mult);
+    c.set_f64("RepGainMultiplier", career.rep_gain_mult);
+    c.set_f64("ScienceGainMultiplier", 1.0);
+    c.set_f64("FundsLossMultiplier", career.funds_loss_mult);
+    c.set_f64("RepLossMultiplier", career.rep_loss_mult);
+    c.set_f64("RepLossDeclined", 1.0);
+
+    let mut funding = ConfigNode::new("SCENARIO");
+    funding.set("name", "Funding");
+    funding.set("scene", "7, 8, 5, 6");
+    funding.set_f64("funds", career.funds);
+
+    let mut rep = ConfigNode::new("SCENARIO");
+    rep.set("name", "Reputation");
+    rep.set("scene", "7, 8, 5, 6");
+    rep.set_f64("rep", career.reputation);
+
+    let mut rnd = ConfigNode::new("SCENARIO");
+    rnd.set("name", "ResearchAndDevelopment");
+    rnd.set("scene", "7, 8, 5, 6");
+    rnd.set_f64("sci", science_points);
+    for id in tech.unlocked() {
+        let mut t = ConfigNode::new("Tech");
+        t.set("id", id);
+        t.set("state", "Available"); // RDTech.State is {Unavailable, Available}
+        if let Some(node) = crate::tech_tree::by_id(id) {
+            t.set_i64("cost", node.cost as i64); // stock costs are ints
+        }
+        rnd.add(t);
+    }
+
+    vec![c, funding, rep, rnd]
+}
+
+/// Restore a career from stock root nodes. Unknown `Tech` ids are
+/// skipped (closed tree: every stock id resolves against
+/// [`crate::tech_tree::NODES`]); missing scenarios fall back to the
+/// [`CareerState::new`] defaults.
+pub fn career_from_nodes(roots: &[ConfigNode]) -> Result<CareerPersistence, SfsError> {
+    let find = |name: &str| roots.iter().find(|n| n.name == name);
+    let scenario = |name: &str| {
+        roots
+            .iter()
+            .find(|n| n.name == "SCENARIO" && n.get("name") == Some(name))
+    };
+    let c = find("CAREER").ok_or_else(|| SfsError("missing CAREER node".into()))?;
+    let mut career = CareerState {
+        funds_gain_mult: c.get_f64("FundsGainMultiplier").unwrap_or(1.0),
+        funds_loss_mult: c.get_f64("FundsLossMultiplier").unwrap_or(1.0),
+        rep_gain_mult: c.get_f64("RepGainMultiplier").unwrap_or(1.0),
+        rep_loss_mult: c.get_f64("RepLossMultiplier").unwrap_or(1.0),
+        ..CareerState::new()
+    };
+    if let Some(f) = scenario("Funding") {
+        if let Some(v) = f.get_f64("funds") {
+            career.funds = v;
+        }
+    }
+    if let Some(r) = scenario("Reputation") {
+        if let Some(v) = r.get_f64("rep") {
+            career.reputation = v;
+        }
+    }
+    let mut science = 0.0;
+    let mut unlocked_ids: Vec<&'static str> = Vec::new();
+    if let Some(rnd) = scenario("ResearchAndDevelopment") {
+        if let Some(v) = rnd.get_f64("sci") {
+            science = v;
+        }
+        for t in rnd.nodes_named("Tech") {
+            if let Some(id) = t.get("id") {
+                if let Some(node) = crate::tech_tree::by_id(id) {
+                    unlocked_ids.push(node.id);
+                }
+            }
+        }
+    }
+    Ok(CareerPersistence {
+        career,
+        unlocked: TechState::restore(&unlocked_ids).unlocked().to_vec(),
+        science,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::bodies::KERBIN;
     use crate::flight::DT;
     use crate::vessel::template_rocket_orbital;
+
+    #[test]
+    fn career_persistence_round_trip() {
+        let mut career = CareerState::new();
+        career.funds = 123_456.789;
+        career.reputation = 42.5;
+        career.funds_gain_mult = 1.25;
+        career.rep_loss_mult = 0.8;
+        let mut tech = TechState::new();
+        let mut store = ScienceStore { points: 77.5 };
+        for id in ["basicRocketry", "engineering101"] {
+            let _ = tech.research(id, &mut store);
+        }
+        let nodes = career_to_nodes(&career, &tech, store.points);
+        let restored = career_from_nodes(&nodes).expect("parse");
+        assert_eq!(restored.career.funds, 123_456.789);
+        assert_eq!(restored.career.reputation, 42.5);
+        assert_eq!(restored.career.funds_gain_mult, 1.25);
+        assert_eq!(restored.career.rep_loss_mult, 0.8);
+        assert_eq!(restored.science, store.points);
+        let ts = TechState::restore(&restored.unlocked);
+        assert!(ts.is_unlocked("start"));
+        assert!(ts.is_unlocked("basicRocketry"));
+        assert!(ts.is_unlocked("engineering101"));
+        assert!(!ts.is_unlocked("advRocketry")); // untouched nodes stay locked
+    }
+
+    #[test]
+    fn career_from_nodes_missing_career_errors() {
+        let empty: Vec<ConfigNode> = vec![];
+        assert!(career_from_nodes(&empty).is_err());
+    }
 
     fn fuel_of(v: &Vessel, name: &str) -> f64 {
         v.parts

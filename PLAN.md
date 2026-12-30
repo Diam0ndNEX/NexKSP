@@ -596,6 +596,16 @@ dev-log entry in this file (status updates below).
   advance active contracts; reaching the type target completes and
   pays the pre-scaled rewards through `CareerState` (gain/loss
   multipliers + clamps). 4 new tests → **119/119 green**.
+- 2026-12-30 — **M5 chunk 11: career persistence (CAREER + SCENARIO
+  nodes).** Stock layout decoded from three independent persistent.sfs
+  samples + KSPDocsSite: `CAREER` (starting values + gain/loss
+  multipliers) + `SCENARIO {Funding/Reputation/ResearchAndDevelopment}`
+  (live funds/rep/sci + unlocked `Tech` entries — `RDTech.State` is
+  {Unavailable, Available}, stock persists unlocked nodes only).
+  `save.rs`: `career_to_nodes`/`career_from_nodes`/`CareerPersistence`;
+  `tech.rs`: `TechState::restore` (unknown ids skipped, dedup).
+  ScienceGainMultiplier/RepLossDeclined written as stock constant 1
+  (documented gap). 2 new tests → **121/121 green**.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

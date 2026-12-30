@@ -49,6 +49,20 @@ impl TechState {
         self.unlocked.iter().any(|u| *u == id)
     }
 
+    /// Restore from parsed save data (M5 chunk 11): unknown ids are
+    /// skipped (closed tree) and duplicates collapse. Stock derives
+    /// locked nodes from TechTree.cfg + parent state — they are never
+    /// persisted (RDTech.State is {Unavailable, Available} only).
+    pub fn restore(ids: &[&'static str]) -> Self {
+        let mut unlocked: Vec<&'static str> = Vec::new();
+        for id in ids {
+            if crate::tech_tree::by_id(id).is_some() && !unlocked.contains(id) {
+                unlocked.push(id);
+            }
+        }
+        Self { unlocked }
+    }
+
     /// Unlocked node ids (save/persistence order).
     pub fn unlocked(&self) -> &[&'static str] {
         &self.unlocked
