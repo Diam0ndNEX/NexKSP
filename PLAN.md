@@ -568,6 +568,24 @@ dev-log entry in this file (status updates below).
   docking merge keeps one entry (follow-up). Crew names carried but
   unassigned (Vessel has no crew field yet — kerbal.rs wiring is a
   follow-up). 3 new tests → **113/113 green**.
+- 2026-12-30 — **M5 chunk 8: app-side career wiring.**
+  `main.rs` inserts `TechState::new()` (start-only) +
+  `CareerState::new()` (stock 25 000 funds / 0 rep) as resources; the
+  flight HUD gains Funds + Reputation lines. `vab_ui.rs`: the parts
+  catalog is now tech-gated (`filtered`/`filtered_idx` take the
+  `TechState`; a stale click on a locked part is rejected with an
+  error line) — closing the "VAB shows all 506 parts" gap. New test
+  `tech_gating_hides_locked_parts` (composites part hidden in a fresh
+  career, appears after researching the tree). Verification: the
+  workspace gate (`cargo test --workspace`) is the authority — bevy
+  was still compiling on the iPad when this chunk landed.
+- 2026-12-30 — **M5 chunk 9: science behaviour (experiment collect).**
+  Closes the M4 follow-up "experiments awarding through ScienceStore":
+  `science::collect(store, exp, situation, multiplier)` — the
+  situation-mask gate (stock greys invalid experiments out) +
+  immediate banking via `award`. Simplified stock pipeline documented
+  (transmit-vs-recovery split deferred — the full `ScienceExperiment`
+  pipeline is PC-only). 2 new tests → **115/115 green**.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

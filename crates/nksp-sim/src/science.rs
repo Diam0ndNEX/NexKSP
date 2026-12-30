@@ -140,9 +140,76 @@ impl ScienceStore {
     }
 }
 
+/// Run one experiment in the current situation (M5 chunk 9 — science
+/// behaviour; closes the M4 follow-up "experiments awarding through
+/// ScienceStore").
+///
+/// Stock pipeline (simplified — the full `ScienceExperiment.cs` /
+/// `ScienceService` pipeline is PC-only): the experiment must be valid
+/// for the current situation (its `situationMask`; stock greys invalid
+/// experiments out), then its science is banked immediately via
+/// [`ScienceStore::award`]. Stock distinguishes *transmit* (immediate,
+/// reduced) from *recovery* (full value on vessel recovery); this
+/// collapses both into `award` — the recovery multiplier is the
+/// caller's job (documented follow-up).
+///
+/// `situation` is the caller's [`situation_mask`] result. Returns
+/// `None` when the situation is invalid, `Some(points)` on success.
+pub fn collect(
+    store: &mut ScienceStore,
+    exp: &ExperimentDef,
+    situation: u8,
+    multiplier: f64,
+) -> Option<f64> {
+    if exp.situation_mask & situation == 0 {
+        return None;
+    }
+    Some(store.award(exp, multiplier))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn collect_gates_on_situation_and_awards() {
+        let mut store = ScienceStore::new();
+        // surfaceSample: mask 3 (SRFLANDED | SRFSPLASHED), base 30, cap 40.
+        let sample = science_defs::by_id("surfaceSample").unwrap();
+        // Invalid situation (flying low): no points, None.
+        assert!(collect(&mut store, sample, FLYINGLOW, 1.0).is_none());
+        assert_eq!(store.points, 0.0);
+        // Valid situation (landed): 30 × 1.0 = 30 (under the 40 cap).
+        let gained = collect(&mut store, sample, SRFLANDED, 1.0).unwrap();
+        assert_eq!(gained, 30.0);
+        assert_eq!(store.points, 30.0);
+        // Multiplier applies and the cap binds: 30 × 2 = 60 → 40.
+        let gained2 = collect(&mut store, sample, SRFLANDED, 2.0).unwrap();
+        assert_eq!(gained2, 40.0);
+        assert_eq!(store.points, 70.0);
+    }
+
+    #[test]
+    fn collect_valid_everywhere_experiment() {
+        let mut store = ScienceStore::new();
+        // crewReport: mask 63 — valid in every situation class.
+        let report = science_defs::by_id("crewReport").unwrap();
+        assert_eq!(report.situation_mask, 63);
+        for sit in [
+            SRFLANDED,
+            SRFSPLASHED,
+            FLYINGLOW,
+            FLYINGHIGH,
+            INSPACELow,
+            INSPACEHIGH,
+        ] {
+            assert!(
+                collect(&mut store, report, sit, 1.0).is_some(),
+                "crewReport rejected in situation bit {sit}"
+            );
+        }
+        assert!(store.points > 0.0);
+    }
 
     #[test]
     fn situation_mask_cases() {
