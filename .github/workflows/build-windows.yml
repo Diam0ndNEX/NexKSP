@@ -1,0 +1,47 @@
+name: Build Windows
+
+# The game's target platform is Windows x86_64 (the PC), while development
+# and the test gate run on the iPad (ARM64 Linux). This workflow produces the
+# real Windows executable and catches Windows-only compile/test issues that an
+# ARM64 build cannot. Triggered on every push to main plus manual dispatch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows:
+    name: Build Windows x64
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry + target
+        uses: Swatinem/rust-cache@v2
+
+      # Build first so the deliverable (.exe) is produced and uploaded even if
+      # a Windows-specific test later fails.
+      - name: Build (release)
+        run: cargo build --release --workspace
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexksp-windows-x64
+          path: target/release/nksp-app.exe
+          if-no-files-found: error
+
+      # Informational: run the test suite on Windows to surface platform
+      # differences (path separators, etc.). Non-blocking so it never hides
+      # the built artifact.
+      - name: Run tests on Windows
+        continue-on-error: true
+        run: cargo test --workspace --no-fail-fast
