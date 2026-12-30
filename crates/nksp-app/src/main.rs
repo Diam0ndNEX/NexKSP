@@ -154,7 +154,7 @@ fn main() {
         .insert_resource(tracking_ui::TrackingHud {
             status: Entity::PLACEHOLDER,
         })
-        .add_systems(Startup, setup)
+        .add_systems(Startup, (setup, load_default_font))
         .add_systems(
             Update,
             (
@@ -190,6 +190,26 @@ fn main() {
 fn setup(mut commands: Commands) {
     commands.insert_resource(ClearColor(Srgba::hex("#87b5e5").unwrap().into()));
     vab_ui::setup_vab(&mut commands);
+}
+
+/// M6: replace Bevy's bundled `FiraMono-subset` default font with DejaVu
+/// Sans. The stock subset lacks `·`, `—`, `◀`, `▶`, `…`, `→`, `×`, `±`,
+/// `°`, `⚠`, `§` — they rendered as tofu (□) boxes across the UI. DejaVu
+/// Sans carries full Unicode coverage. `include_bytes!` bakes the font
+/// into the binary, so dev, CI, and the shipped Windows exe all behave
+/// identically (no runtime asset folder to deploy).
+fn load_default_font(mut fonts: ResMut<Assets<bevy::text::Font>>) {
+    let dejavu =
+        bevy::text::Font::from_bytes(include_bytes!("../assets/fonts/DejaVuSans.ttf").to_vec());
+    // `AssetId::default()` is the slot `Handle::<Font>::default()` — i.e.
+    // every `TextFont` that does not set `font:` explicitly — resolves to;
+    // it is where `TextPlugin` installs the FiraMono subset.
+    if fonts
+        .insert(bevy::asset::AssetId::default(), dejavu)
+        .is_err()
+    {
+        eprintln!("warning: failed to install the DejaVu Sans default font");
+    }
 }
 
 /// The flight scene: world, camera, HUD. Spawned on LAUNCH.

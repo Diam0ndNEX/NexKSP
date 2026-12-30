@@ -661,6 +661,18 @@ dev-log entry in this file (status updates below).
   `RdAction(Select(id))`; `RdNode` becomes a unit marker (its id
   payload was never read). Gate green: **nksp-sim 121 + nksp-app 26 =
   147 tests, 0 failures** (+4 line-geometry tests).
+- 2026-12-30 — **M6 chunk 2: DejaVu Sans default font (tofu fix).**
+  Bevy's bundled default (`FiraMono-subset.ttf`) is a *subset* that
+  lacks `·`, `—`, `◀`, `▶`, `…`, `→`, `×`, `±`, `°`, `⚠`, `§` —
+  they rendered as tofu (□) boxes across every screen (VAB part
+  rows, R&D, tracking). KSP's own UI font is packed inside Unity
+  assets (no loose .ttf in the install to lift), so the fix embeds
+  DejaVu Sans (full Unicode coverage) via `include_bytes!` and
+  installs it at `Assets<Font>`'s `AssetId::default()` — the slot
+  every default `TextFont` (`Handle::<Font>::default()`) resolves
+  to — replacing the subset. Baked into the binary, so dev, CI, and
+  the shipped Windows exe render identically. Gate green:
+  **nksp-sim 121 + nksp-app 26 = 147 tests, 0 failures**.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
