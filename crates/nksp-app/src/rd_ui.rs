@@ -13,10 +13,9 @@
 //! Clicking a node selects it and shows its title/description/cost in
 //! the side panel; the RESEARCH button spends science via
 //! [`TechState::research`] (which enforces the any/all parent rule and
-//! the science bank). Stock tech-tree *connection lines* between nodes
-//! are M6 polish — this chunk delivers the functional tree (layout,
-//! states, selection, research); the spatial arrangement already
-//! mirrors the stock graph.
+//! the science bank). Stock tech-tree *connection lines* between parent
+//! and child nodes are drawn (M6) as thin segments beneath the node
+//! boxes; the spatial arrangement mirrors the stock graph.
 //!
 //! Structure mirrors [`super::vab_ui`]: a [`GameMode::Rd`] gate, a
 //! `dirty` rebuild flag, wholesale despawn via the [`RdUi`] marker, and
@@ -38,7 +37,11 @@ pub struct RdUi;
 
 /// Marker: one tech-tree node box (rebuilt on every change).
 #[derive(Component)]
-pub struct RdNode(pub &'static str);
+pub struct RdNode;
+
+/// Marker: one stock tech-tree connection line (rebuilt with the nodes).
+#[derive(Component)]
+pub struct RdEdge;
 
 /// What a clicked R&D button does.
 #[derive(Clone, Copy)]
@@ -99,6 +102,8 @@ const RESEARCHABLE: Color = Color::srgb(0.85, 0.45, 0.1);
 const LOCKED: Color = Color::srgb(0.32, 0.35, 0.42);
 const SELECTED: Color = Color::srgb(0.95, 0.8, 0.3);
 const SCIENCE: Color = Color::srgb(0.45, 0.85, 0.95);
+const LINE_COLOR: Color = Color::srgba(0.55, 0.58, 0.66, 0.85);
+const LINE_W: f32 = 2.0;
 
 // ── Stock-canvas → screen mapping ──────────────────────────────────────
 //
@@ -263,7 +268,11 @@ fn spawn_node(commands: &mut Commands, node: &TechNode, color: Color) {
     let sy = map_y(node.pos.1);
     commands.spawn((
         RdUi,
-        RdNode(node.id),
+        RdNode,
+        // Nodes are clickable: carry the same action a button does so the
+        // `Changed<Interaction>` query (which requires `RdAction`) routes a
+        // node press to node selection.
+        RdAction(RdActionKind::Select(node.id)),
         Interaction::default(),
         Node {
             position_type: PositionType::Absolute,
@@ -287,6 +296,67 @@ fn spawn_node(commands: &mut Commands, node: &TechNode, color: Color) {
             TextColor(Color::WHITE),
         )],
     ));
+}
+
+/// Every stock parent→child connection, as a pair of stock-canvas
+/// positions `(parent.pos, child.pos)`. Pure + unit-tested; the renderer
+/// maps these to screen space and draws one segment per edge.
+pub fn tree_edges() -> Vec<((f32, f32), (f32, f32))> {
+    let mut edges = Vec::new();
+    for child in NODES {
+        for parent_id in child.parents {
+            if let Some(parent) = NODES.iter().find(|n| n.id == *parent_id) {
+                edges.push((parent.pos, child.pos));
+            }
+        }
+    }
+    edges
+}
+
+/// Geometry for one connection line drawn as a rotated UI bar in the
+/// CSS-like Bevy-UI model: `left`/`top` place the bar's top-left corner
+/// and `Transform` rotation pivots around its centre (Bevy stores a node
+/// centre in its global transform). Returns
+/// `(left, top, width, height, rotation_z)`, centred on the segment's
+/// midpoint so the bar spans exactly `a`→`b`. `None` when the segment is
+/// degenerate (< 1 px).
+pub fn line_bar(a: (f32, f32), b: (f32, f32), thickness: f32) -> Option<(f32, f32, f32, f32, f32)> {
+    let dx = b.0 - a.0;
+    let dy = b.1 - a.1;
+    let len = (dx * dx + dy * dy).sqrt();
+    if len < 1.0 {
+        return None;
+    }
+    let ang = dy.atan2(dx);
+    let mx = (a.0 + b.0) * 0.5;
+    let my = (a.1 + b.1) * 0.5;
+    Some((mx - len * 0.5, my - thickness * 0.5, len, thickness, ang))
+}
+
+/// Spawn the stock connection lines (one thin segment per parent→child
+/// edge) beneath the node boxes.
+fn spawn_edges(commands: &mut Commands) {
+    for (pp, cp) in tree_edges() {
+        // Node-box centres in screen space.
+        let a = (map_x(pp.0) + NODE_W / 2.0, map_y(pp.1) + NODE_H / 2.0);
+        let b = (map_x(cp.0) + NODE_W / 2.0, map_y(cp.1) + NODE_H / 2.0);
+        if let Some((left, top, width, height, ang)) = line_bar(a, b, LINE_W) {
+            commands.spawn((
+                RdUi,
+                RdEdge,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(left),
+                    top: px(top),
+                    width: px(width),
+                    height: px(height),
+                    ..default()
+                },
+                BackgroundColor(LINE_COLOR),
+                Transform::from_rotation(Quat::from_rotation_z(ang)),
+            ));
+        }
+    }
 }
 
 /// Spawn the R&D screen: 2D camera, panels, static labels, buttons.
@@ -373,6 +443,7 @@ pub fn rd_ui_system(
     clicks: Query<(Entity, &Interaction, &RdAction), Changed<Interaction>>,
     rd_entities: Query<Entity, With<RdUi>>,
     nodes: Query<Entity, With<RdNode>>,
+    edges: Query<Entity, With<RdEdge>>,
     mut texts: Query<&mut Text>,
 ) {
     if *mode != GameMode::Rd {
@@ -421,6 +492,7 @@ pub fn rd_ui_system(
         hud.as_mut(),
         &mut texts,
         &nodes,
+        &edges,
         &tech,
         &science,
     );
@@ -433,6 +505,7 @@ fn rebuild(
     hud: &mut RdHud,
     texts: &mut Query<&mut Text>,
     nodes: &Query<Entity, With<RdNode>>,
+    edges: &Query<Entity, With<RdEdge>>,
     tech: &TechState,
     science: &ScienceStore,
 ) {
@@ -441,6 +514,13 @@ fn rebuild(
         commands.entity(e).despawn_children();
         commands.entity(e).despawn();
     }
+    // Wipe previous connection lines.
+    for e in edges.iter() {
+        commands.entity(e).despawn();
+    }
+
+    // Connection lines first so the node boxes render on top of them.
+    spawn_edges(commands);
 
     // One box per stock node, at its mapped position, in its state colour.
     for node in NODES {
@@ -504,6 +584,49 @@ mod tests {
     fn map_y_maps_canvas_extremes_to_view_box() {
         assert!((map_y(TREE_MIN_Y) - VIEW_TOP).abs() < 1e-3);
         assert!((map_y(TREE_MAX_Y) - (VIEW_TOP + VIEW_H - NODE_H)).abs() < 1e-3);
+    }
+
+    #[test]
+    fn tree_edges_match_the_stock_parent_links() {
+        let edges = tree_edges();
+        // One edge per parent link across all nodes (every reference resolves).
+        let links: usize = NODES.iter().map(|n| n.parents.len()).sum();
+        assert_eq!(edges.len(), links);
+        // `start` is the root: it is never a child (second element).
+        let start_pos = NODES.iter().find(|n| n.id == "start").unwrap().pos;
+        assert!(edges.iter().all(|e| e.1 != start_pos));
+        // A known stock edge exists: start -> basicRocketry.
+        let br = NODES.iter().find(|n| n.id == "basicRocketry").unwrap().pos;
+        assert!(edges.contains(&(start_pos, br)));
+    }
+
+    #[test]
+    fn line_bar_is_centred_on_and_spans_the_segment() {
+        // Horizontal segment (0,0)->(100,0): centre (50,0), no rotation.
+        let (left, top, width, height, ang) = line_bar((0.0, 0.0), (100.0, 0.0), 2.0).unwrap();
+        assert!((width - 100.0).abs() < 1e-3);
+        assert!((height - 2.0).abs() < 1e-3);
+        assert!(ang.abs() < 1e-4);
+        assert!((left + width / 2.0 - 50.0).abs() < 1e-3);
+        assert!((top + height / 2.0).abs() < 1e-3);
+        assert!(left.abs() < 1e-3);
+        assert!((top + 1.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn line_bar_diagonal_rotation_and_centre() {
+        // 3-4-5 triangle: length 50, midpoint (15, 20).
+        let (left, top, width, height, ang) = line_bar((0.0, 0.0), (30.0, 40.0), 2.0).unwrap();
+        assert!((width - 50.0).abs() < 1e-3);
+        assert!((ang - 40.0f32.atan2(30.0)).abs() < 1e-5);
+        assert!((left + width / 2.0 - 15.0).abs() < 1e-3);
+        assert!((top + height / 2.0 - 20.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn line_bar_degenerate_segment_is_none() {
+        assert!(line_bar((10.0, 10.0), (10.0, 10.0), 2.0).is_none());
+        assert!(line_bar((10.0, 10.0), (10.5, 10.0), 2.0).is_none());
     }
 
     #[test]

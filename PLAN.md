@@ -650,6 +650,17 @@ dev-log entry in this file (status updates below).
   demo = the Windows x64 build (CI). Remaining M5 items are
   cosmetic/deferred: stock tech-tree connection lines, per-type
   contract objective decoding, vessel+facility saving.
+- 2026-12-30 — **M6 chunk 1: tech-tree connection lines + node
+  selection.** The R&D screen now draws stock-style connection lines
+  between parent/child nodes (`tree_edges` resolves every `parents`
+  link; `line_bar` yields a centre-pivoted rotated bar per segment,
+  Bevy UI rotating about a node's centre; `spawn_edges` draws them
+  beneath the boxes). Also fixes a latent defect: node boxes had
+  `RdNode` + `Interaction` but no `RdAction`, which the click query
+  requires, so clicking a node never selected it. Nodes now carry
+  `RdAction(Select(id))`; `RdNode` becomes a unit marker (its id
+  payload was never read). Gate green: **nksp-sim 121 + nksp-app 26 =
+  147 tests, 0 failures** (+4 line-geometry tests).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
