@@ -26,11 +26,14 @@
 //!   `GameVariables` code; until then every prestige tier offers the
 //!   same pool (weights only).
 //! - Planet-specific *objective* parameters (waypoint counts, survey
-//!   ranges, …) live in the generated extras; wiring them into
-//!   objectives is a later chunk.
+//!   ranges, …) live in the generated extras; **M5 chunk 10** wires a
+//!   generic event-count completion model (below) — the per-type
+//!   parameter decode (e.g. Survey's prestige-tier waypoint counts
+//!   1/2/3) is still a follow-up.
 //! - No `rand` dependency: stock passes a seed, and a seeded xorshift64*
 //!   keeps generation deterministic and testable.
 
+use crate::career::CareerState;
 use crate::contract_defs::{ContractTypeDef, WEIGHTS, by_id};
 
 /// Stock `Contract.ContractPrestige` — the difficulty tiers.
@@ -121,6 +124,8 @@ pub struct ContractInstance {
     /// template's [expire_min, expire_max] range, seeded).
     pub expires_in_days: i64,
     pub state: ContractState,
+    /// Objective progress (M5 chunk 10 — generic event-count model).
+    pub progress: u32,
 }
 
 /// Seeded xorshift64* — deterministic stand-in for stock's seeded
@@ -200,6 +205,7 @@ pub fn generate(
         deadline_days: template.deadline_days,
         expires_in_days: rng.range(lo, hi),
         state: ContractState::Offered,
+        progress: 0,
     }
 }
 
@@ -262,6 +268,102 @@ impl WeightBook {
                 WEIGHTS.withdraw_read_delta as i64
             },
         );
+    }
+}
+
+// ── M5 chunk 10 — contract objectives and completion ───────────────────
+//
+// Stock: every contract type implements its own completion rules
+// (Survey = visit N waypoints, Satellite = reach orbit parameters
+// around a body, Science = run experiments at a body, …). The
+// generated extras carry the raw per-type cfg values; decoding them
+// into structured objectives is a follow-up. Until then this is a
+// documented **generic event-count model**: body-aware events advance
+// an active contract's progress; reaching the type's target completes
+// it and pays the (already-scaled) rewards.
+
+/// A stock-style event that can advance an active contract.
+#[derive(Clone, Debug)]
+pub enum ContractEvent {
+    /// A vessel was launched (body-agnostic; advances any contract).
+    Launched,
+    /// Reached orbit around `body`.
+    ReachedOrbit { body: String },
+    /// Touched down on `body`.
+    Landed { body: String },
+    /// Splashed down on `body`.
+    SplashedDown { body: String },
+    /// Collected `points` of science at `body`.
+    ScienceCollected { body: String, points: f64 },
+    /// Recovered a vessel (`pid`).
+    VesselRecovered { pid: String },
+}
+
+impl ContractInstance {
+    /// Stock: accepting activates the contract (the advance payout is
+    /// the caller's job — [`CareerState::earn_funds`]).
+    pub fn accept(&mut self) -> bool {
+        if self.state == ContractState::Offered {
+            self.state = ContractState::Active;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Generic objective target per type (documented simplification:
+    /// stock's per-type parameters live in the generated extras —
+    /// e.g. Survey's prestige-tier waypoint counts 1/2/3 wire in a
+    /// follow-up; Survey defaults to the hardest tier's 3 here).
+    fn target(&self) -> u32 {
+        match self.type_id {
+            "Survey" => 3,
+            "Science" => 2,
+            _ => 1,
+        }
+    }
+
+    /// Does this event advance this contract? Body-aware for
+    /// destination/science contracts; generic otherwise (documented).
+    fn matches(&self, event: &ContractEvent) -> bool {
+        match event {
+            ContractEvent::Launched | ContractEvent::VesselRecovered { .. } => true,
+            ContractEvent::ReachedOrbit { body }
+            | ContractEvent::Landed { body }
+            | ContractEvent::SplashedDown { body }
+            | ContractEvent::ScienceCollected { body, .. } => body == &self.body,
+        }
+    }
+
+    /// Apply an event to an ACTIVE contract. Returns true when the
+    /// contract completed on this event (state → Completed).
+    pub fn apply(&mut self, event: &ContractEvent) -> bool {
+        if self.state != ContractState::Active || !self.matches(event) {
+            return false;
+        }
+        self.progress += 1;
+        if self.progress >= self.target() {
+            self.state = ContractState::Completed;
+            return true;
+        }
+        false
+    }
+
+    /// Pay the completion rewards into the career. Stock scales funds
+    /// and reputation by the gain multipliers — [`CareerState::
+    /// earn_funds`] / [`CareerState::change_reputation`] apply them;
+    /// the science reward is banked by the caller's `ScienceStore`.
+    pub fn payout(&self, career: &mut CareerState) {
+        career.earn_funds(self.reward_funds);
+        career.change_reputation(self.reward_reputation);
+    }
+
+    /// Pay the failure penalties (loss multipliers via the career
+    /// helpers; a failed contract whose penalty exceeds the bank simply
+    /// floors at 0 funds — stock behaviour).
+    pub fn penalty(&self, career: &mut CareerState) {
+        career.spend_funds(self.failure_funds);
+        career.change_reputation(-self.failure_reputation);
     }
 }
 
@@ -348,5 +450,83 @@ mod tests {
         // Zero-weight types are skipped.
         wb.adjust("Flag", -100); // clamps to 10, not 0 — stock clamps too
         assert_eq!(wb.get("Flag"), 10);
+    }
+
+    #[test]
+    fn accept_activates_and_matching_event_completes() {
+        let flag = by_id("Flag").unwrap();
+        let mut rng = Rng::new(1);
+        let mut c = generate(flag, Prestige::Trivial, "Kerbin", &mut rng);
+        // Not active yet: events do nothing.
+        assert!(!c.apply(&ContractEvent::Launched));
+        assert!(c.accept());
+        assert!(!c.accept()); // already active
+        // Flag's target is 1 (generic): the first matching event wins.
+        assert!(c.apply(&ContractEvent::Launched));
+        assert_eq!(c.state, ContractState::Completed);
+        assert_eq!(c.progress, 1);
+    }
+
+    #[test]
+    fn events_are_body_aware() {
+        let flag = by_id("Flag").unwrap();
+        let mut rng = Rng::new(2);
+        let mut c = generate(flag, Prestige::Trivial, "Mun", &mut rng);
+        c.accept();
+        // Wrong body: no progress.
+        assert!(!c.apply(&ContractEvent::Landed {
+            body: "Kerbin".into()
+        }));
+        assert_eq!(c.progress, 0);
+        // Right body: completes.
+        assert!(c.apply(&ContractEvent::Landed { body: "Mun".into() }));
+        assert_eq!(c.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn survey_needs_three_events() {
+        let survey = by_id("Survey").unwrap();
+        let mut rng = Rng::new(3);
+        let mut c = generate(survey, Prestige::Trivial, "Kerbin", &mut rng);
+        c.accept();
+        assert!(!c.apply(&ContractEvent::ReachedOrbit {
+            body: "Kerbin".into()
+        }));
+        assert!(!c.apply(&ContractEvent::Landed {
+            body: "Kerbin".into()
+        }));
+        assert_eq!(c.progress, 2);
+        assert!(c.apply(&ContractEvent::SplashedDown {
+            body: "Kerbin".into()
+        }));
+        assert_eq!(c.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn payout_and_penalty_move_the_career() {
+        // Flag, Trivial × Kerbin: advance 23 000, reward 58 000 funds,
+        // +14 rep on completion, −7 rep on failure (cfg values pass
+        // through at multiplier 1.0).
+        let flag = by_id("Flag").unwrap();
+        let mut rng = Rng::new(4);
+        let mut c = generate(flag, Prestige::Trivial, "Kerbin", &mut rng);
+        let mut career = CareerState::new();
+        // Accept advance (caller's job).
+        career.earn_funds(c.advance);
+        assert_eq!(career.funds, 48_000.0);
+        // Complete + payout.
+        c.accept();
+        assert!(c.apply(&ContractEvent::Launched));
+        c.payout(&mut career);
+        assert_eq!(career.funds, 48_000.0 + 58_000.0);
+        assert_eq!(career.reputation, 14.0);
+        // Failure penalty on a second career.
+        let mut c2 = generate(flag, Prestige::Trivial, "Kerbin", &mut rng);
+        let mut career2 = CareerState::new();
+        c2.accept();
+        c2.state = ContractState::Failed;
+        c2.penalty(&mut career2);
+        assert_eq!(career2.funds, 25_000.0); // Flag failure funds = 0
+        assert_eq!(career2.reputation, -7.0);
     }
 }

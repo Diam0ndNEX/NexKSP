@@ -586,6 +586,16 @@ dev-log entry in this file (status updates below).
   immediate banking via `award`. Simplified stock pipeline documented
   (transmit-vs-recovery split deferred — the full `ScienceExperiment`
   pipeline is PC-only). 2 new tests → **115/115 green**.
+- 2026-12-30 — **M5 chunk 10: contract objectives and completion.**
+  `contracts.rs`: `ContractEvent` (Launched/ReachedOrbit/Landed/
+  SplashedDown/ScienceCollected/VesselRecovered), `ContractInstance::
+  accept/apply/payout/penalty` + `progress` field. Generic
+  event-count completion model (documented simplification — stock's
+  per-type rules and the Survey prestige-tier waypoint counts 1/2/3
+  wire from the generated extras in a follow-up): body-aware events
+  advance active contracts; reaching the type target completes and
+  pays the pre-scaled rewards through `CareerState` (gain/loss
+  multipliers + clamps). 4 new tests → **119/119 green**.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 
