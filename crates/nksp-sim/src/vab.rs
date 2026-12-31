@@ -46,7 +46,7 @@ use crate::vessel::{EngineDef, PartDef, Vessel};
 pub const PASSIVE: i32 = -1;
 
 /// One part in a VAB build.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct VabPartSpec {
     /// Internal catalog name (KSP's `part = <name>` id).
     pub name: &'static str,

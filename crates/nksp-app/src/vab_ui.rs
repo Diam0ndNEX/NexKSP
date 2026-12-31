@@ -10,6 +10,9 @@
 //! [`nksp_sim::vessel::Vessel`] replaces the sim's placeholder and the
 //! flight scene spawns.
 //!
+//! Phase 1 #1 commit B: the design library — SAVE/LOAD the current build
+//! as stock-layout `.craft` files in fixed slots under `Ships/VAB/`.
+//!
 //! Bevy 0.20 notes: buttons use the still-supported `Interaction`
 //! component + `Changed<Interaction>` (deprecated in 0.20 in favour of
 //! the `bevy_ui_widgets` `Activate` event, but it keeps full World
@@ -22,6 +25,7 @@ use nksp_sim::tech::TechState;
 use nksp_sim::vab::{self, PASSIVE, VabPartSpec};
 
 use super::contracts_ui::{ContractManager, setup_contracts};
+use super::designs as design_lib;
 use super::rd_ui::setup_rd;
 use super::tracking_ui::{TrackingRegistry, setup_tracking};
 use super::{Sim, setup_flight};
@@ -84,8 +88,11 @@ pub struct VabState {
     pub page: usize,
     /// Current page of the build list.
     pub build_page: usize,
-    /// Last build error (shown under the summary).
+    /// Last build error (shown under the summary). Also carries design
+    /// library feedback (saved/loaded messages) — the only message channel.
     pub error: Option<String>,
+    /// Selected design-library slot (Phase 1 #1 commit B).
+    pub design_slot: usize,
     /// Set by any change; the UI rebuild consumes it.
     pub dirty: bool,
 }
@@ -97,6 +104,7 @@ impl Default for VabState {
             category_idx: 0,
             page: 0,
             build_page: 0,
+            design_slot: 0,
             error: None,
             dirty: true, // build the first frame
         }
@@ -111,6 +119,7 @@ pub struct VabHud {
     pub build_page_label: Entity,
     pub summary: Entity,
     pub error: Entity,
+    pub design_label: Entity,
 }
 
 /// Marker: every VAB UI entity (despawned wholesale on launch).
@@ -148,6 +157,13 @@ pub enum ActionKind {
     OpenContracts,
     /// M5 chunk 15: open the tracking station (vessel registry) screen.
     OpenTracking,
+    /// Phase 1 #1 commit B: cycle the design-library slot selector.
+    DesignPrev,
+    DesignNext,
+    /// Phase 1 #1 commit B: save the current build to the selected slot.
+    SaveDesign,
+    /// Phase 1 #1 commit B: load the selected slot into the build.
+    LoadDesign,
 }
 
 #[derive(Component)]
@@ -418,12 +434,53 @@ pub fn setup_vab(commands: &mut Commands) {
         ACCENT,
     ));
 
+    // Design library (Phase 1 #1 commit B): fixed-slot .craft library.
+    commands.spawn(label("DESIGN LIBRARY", 890.0, 196.0, 15.0, Color::WHITE));
+    commands.spawn(button(
+        "◀",
+        ActionKind::DesignPrev,
+        890.0,
+        232.0,
+        40.0,
+        30.0,
+        BUTTON,
+    ));
+    commands.spawn(button(
+        "▶",
+        ActionKind::DesignNext,
+        936.0,
+        232.0,
+        40.0,
+        30.0,
+        BUTTON,
+    ));
+    let design_label = commands.spawn(label("", 986.0, 236.0, 13.0, STAGE)).id();
+    commands.spawn(button(
+        "SAVE DESIGN",
+        ActionKind::SaveDesign,
+        890.0,
+        272.0,
+        170.0,
+        32.0,
+        BUTTON,
+    ));
+    commands.spawn(button(
+        "LOAD DESIGN",
+        ActionKind::LoadDesign,
+        1070.0,
+        272.0,
+        170.0,
+        32.0,
+        BUTTON,
+    ));
+
     commands.insert_resource(VabHud {
         category_label,
         page_label,
         build_page_label,
         summary,
         error,
+        design_label,
     });
 }
 
@@ -598,6 +655,53 @@ pub fn vab_ui_system(
                 *mode = GameMode::Tracking;
                 return;
             }
+            ActionKind::DesignPrev => {
+                vab.design_slot =
+                    (vab.design_slot + design_lib::DESIGN_SLOTS - 1) % design_lib::DESIGN_SLOTS;
+                vab.dirty = true;
+            }
+            ActionKind::DesignNext => {
+                vab.design_slot = (vab.design_slot + 1) % design_lib::DESIGN_SLOTS;
+                vab.dirty = true;
+            }
+            ActionKind::SaveDesign => {
+                if vab.specs.is_empty() {
+                    vab.error = Some("Add at least one part before saving.".into());
+                    vab.dirty = true;
+                    continue;
+                }
+                let name = format!("Design {}", vab.design_slot + 1);
+                match design_lib::save_design(
+                    &design_lib::design_path(vab.design_slot),
+                    &name,
+                    &vab.specs,
+                ) {
+                    Ok(()) => {
+                        vab.error = Some(format!("Saved {} part(s) to {}.", vab.specs.len(), name));
+                    }
+                    Err(e) => vab.error = Some(e),
+                }
+                vab.dirty = true;
+            }
+            ActionKind::LoadDesign => {
+                let slot = vab.design_slot;
+                match design_lib::load_design(&design_lib::design_path(slot)) {
+                    Ok(Some((_name, parts))) => {
+                        vab.specs = parts;
+                        vab.build_page = 0;
+                        vab.error = Some(format!("Loaded design {}.", slot + 1));
+                        vab.dirty = true;
+                    }
+                    Ok(None) => {
+                        vab.error = Some(format!("Design {} is empty.", slot + 1));
+                        vab.dirty = true;
+                    }
+                    Err(e) => {
+                        vab.error = Some(e);
+                        vab.dirty = true;
+                    }
+                }
+            }
         }
     }
 
@@ -676,6 +780,18 @@ fn rebuild(
             vab.specs.len(),
             vab.build_page + 1,
             bpages
+        );
+    }
+
+    // Design library slot label (Phase 1 #1 commit B): which slot is
+    // selected and whether it holds a saved design.
+    if let Ok(mut t) = texts.get_mut(hud.design_label) {
+        let saved = design_lib::design_path(vab.design_slot).exists();
+        t.0 = format!(
+            "Design {}/{} {}",
+            vab.design_slot + 1,
+            design_lib::DESIGN_SLOTS,
+            if saved { "(saved)" } else { "(empty)" }
         );
     }
 

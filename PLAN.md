@@ -687,6 +687,25 @@ dev-log entry in this file (status updates below).
   interrupted by an iOS VM suspend (SSH dropped); recovered via watchdog.
   Gate green: **nksp-sim 121 + nksp-app 28 = 149 tests, 0 failures**
   (+2 persistence tests).
+- 2026-12-31 — **Phase 1 #1 (commit B): VAB design library — save/load
+  `.craft` designs.** New `nksp_sim::designs`: stock-layout `.craft`
+  serialization (loose `ship`/`version`/`description` headers + one
+  `PART {name, istg}` block per part — the layout stock KSP writes, read
+  by the existing `sfs` parser; verified against the reference craft
+  file). Part names resolve through the catalog on load — unknown parts
+  are errors, not silent drops. Documented deviation: no `pos`/`rot`
+  (the VAB is a linear stack; the 3D editor arrives in Phase 2). New
+  `nksp-app` `designs` module: 8 fixed slots under `Ships/VAB/`
+  (`design-N.craft`), atomic tmp+rename writes, `Ok(None)` for missing
+  slots — slots not free names (no text input in the app yet; named
+  libraries arrive with the SPH hangar, Phase 1 #4). VAB UI gains a
+  DESIGN LIBRARY section (slot ◀▶ + live saved/empty status + SAVE/LOAD
+  buttons; feedback via the error label). `VabPartSpec` gains
+  `PartialEq, Eq`. Gate #20 green first try: **nksp-app 32 + nksp-sim
+  128 = 160 tests, 0 failures** (+11: round-trips, stock-format
+  parsing, LF tolerance, unknown-part/name errors, missing-slot None,
+  dir creation, slot naming). ROADMAP.md item 1 ticked (facilities =
+  documented no-op — the app has no facility model).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

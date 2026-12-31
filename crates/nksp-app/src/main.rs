@@ -17,6 +17,7 @@
 //! f64->f32 crossing lives in `render_sync` (PLAN.md §5.2).
 
 mod contracts_ui;
+mod designs;
 mod persistence;
 mod rd_ui;
 mod tracking_ui;

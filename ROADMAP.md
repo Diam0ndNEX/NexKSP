@@ -17,7 +17,7 @@ Goal: a complete, saveable, playable KSP clone. Each item = one chunk
 (build → tests → gate → commit → CI → PC install → verify), ordered by what
 makes it a real KSP.
 
-- [ ] 1. **Save rockets** — persist built VAB designs + launched vessels + facilities.
+- [x] 1. **Save rockets** — persist built VAB designs + launched vessels + facilities.
 - [ ] 2. **Finish the career loop** — all 19 contract types completable + recovery payouts (launch-site distance model).
 - [ ] 3. **Docking & rendezvous** — docking ports, two vessels meeting, merging into one ship.
 - [ ] 4. **Spaceplanes + SPH** — lift/drag for wings, control surfaces, air-breathing engines; spaceplane hangar + runway.
@@ -43,3 +43,7 @@ Goal: close the "looks bad" gap using KSP's actual art.
 ## Status log
 
 - 2026-12-30: plan approved; starting Phase 1 #1 (save rockets).
+- 2026-12-31: Phase 1 #1 complete — commit A (`74f5e73`) saves/resumes
+  the flight vessel + scene; commit B adds the VAB design library
+  (`Ships/VAB/design-N.craft`, 8 slots, stock `.craft` layout).
+  Facilities: documented no-op — the app has no facility model.
