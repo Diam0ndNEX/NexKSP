@@ -706,6 +706,18 @@ dev-log entry in this file (status updates below).
   parsing, LF tolerance, unknown-part/name errors, missing-slot None,
   dir creation, slot naming). ROADMAP.md item 1 ticked (facilities =
   documented no-op — the app has no facility model).
+- 2026-12-31 — **DPI fix: the UI fills the window at any display
+  scaling.** PC verification of commit B exposed a pre-existing bug:
+  the user's PC runs 200% scaling (AppliedDPI=192), and Bevy multiplies
+  every `Val::Px` by the window scale factor — the 1280x720 design
+  space overflowed the 640x360-logical viewport, so everything right of
+  x=640 (the VAB right panel: BUILD SUMMARY, LAUNCH, R&D, DESIGN
+  LIBRARY) was laid out off-screen and invisible. Found by pixel-scanning
+  the captured window (pure-Python PNG decode; vision analysis alone is
+  unreliable on the dark UI). Fix: `sync_ui_scale` sets Bevy's `UiScale`
+  resource to `1 / window.scale_factor()` (write-only-on-change); Bevy
+  multiplies UiScale by the camera scale factor, so design px map 1:1 to
+  physical px on any display. Gate #21 green: 160 tests unchanged.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

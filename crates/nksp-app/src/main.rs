@@ -110,6 +110,29 @@ fn render_pos(s: &VesselState) -> Vec3 {
     )
 }
 
+/// Keep the fixed-pixel UI (laid out for a 1280x720 design space) filling
+/// the physical window at any display scale factor.
+///
+/// Bevy multiplies every `Val::Px` by the window scale factor (bevy_ui
+/// geometry), so on a 200%-scaling display the 1280x720 design overflows
+/// the 640x360-logical viewport and everything right of x=640 is laid out
+/// off-screen (found on the 200%-scaling PC: the VAB right panel — BUILD
+/// SUMMARY, LAUNCH, R&D, DESIGN LIBRARY — was invisible). Bevy's
+/// `UiScale` multiplies the camera scale factor, so setting it to
+/// `1 / scale_factor` makes design px map 1:1 to physical px again.
+fn sync_ui_scale(mut ui_scale: ResMut<UiScale>, windows: Query<&Window>) {
+    for w in windows.iter() {
+        let sf = w.scale_factor();
+        if sf > 0.0 {
+            let want = 1.0 / sf;
+            if (ui_scale.0 - want).abs() > f32::EPSILON {
+                ui_scale.0 = want;
+            }
+            break;
+        }
+    }
+}
+
 fn main() {
     // Phase 1 #1: stock KSP restores the career — and the vessel you were
     // flying — from persistent.sfs at startup, resuming into the saved
@@ -216,6 +239,7 @@ fn main() {
         .add_systems(
             Update,
             (
+                sync_ui_scale,
                 vab_ui::vab_ui_system,
                 rd_ui::rd_ui_system,
                 contracts_ui::contracts_ui_system,
