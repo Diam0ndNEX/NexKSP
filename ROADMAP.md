@@ -18,7 +18,12 @@ Goal: a complete, saveable, playable KSP clone. Each item = one chunk
 makes it a real KSP.
 
 - [x] 1. **Save rockets** — persist built VAB designs + launched vessels + facilities.
-- [ ] 2. **Finish the career loop** — all 19 contract types completable + recovery payouts (launch-site distance model).
+- [x] 2. **Finish the career loop** — all 19 contract types completable + recovery payouts (launch-site distance model).
+  Per-type objective rules (`6a71d3d`) + in-flight emitters (orbit /
+  touchdown / science / records / part tests / recovery) + stock-scaled
+  recovery funds. Limitation: the app flies a single Kerbin-centric
+  vessel, so only Kerbin-body contracts complete in game; Mun/Minmus/
+  Duna targets wait for interplanetary flight (item 6 / phase 1 #6).
 - [ ] 3. **Docking & rendezvous** — docking ports, two vessels meeting, merging into one ship.
 - [ ] 4. **Spaceplanes + SPH** — lift/drag for wings, control surfaces, air-breathing engines; spaceplane hangar + runway.
 - [ ] 5. **EVA** — kerbals spacewalking and returning.
@@ -47,3 +52,11 @@ Goal: close the "looks bad" gap using KSP's actual art.
   the flight vessel + scene; commit B adds the VAB design library
   (`Ships/VAB/design-N.craft`, 8 slots, stock `.craft` layout).
   Facilities: documented no-op — the app has no facility model.
+- 2026-12-31: Phase 1 #2 complete — per-type contract rules
+  (`6a71d3d`: the generic event-count model replaced by stock-style
+  per-type objectives for all 19 types) + the event-plumbing chunk
+  (flight-milestone emitters: orbit / touchdown / splashdown /
+  records / science runs / part tests / vessel recovery; tracking-
+  station RECOVER pays stock-scaled funds — part value × the
+  launch-site distance factor, verified against the decompiled
+  `VesselRecovery`). Kerbin-only limitation documented on the item.

@@ -12,6 +12,11 @@
 //!   Kerbin + [`snapshot`]) into the registry. Stock re-tracks a
 //!   vessel's state as it changes; the entry is keyed by its `pid`, so
 //!   re-tracking updates in place rather than duplicating.
+//! - **RECOVER VESSEL** (Phase 1 #2) removes the career's current
+//!   vessel: [`nksp_sim::recovery::recover_with`] pays the stock-scaled
+//!   funds (part value × the launch-site distance factor), the
+//!   [`ContractEvent::VesselRecovered`] milestone feeds Mission
+//!   Control, and the [`Sim`] resets to the placeholder vessel.
 //! - The list shows each tracked vessel's name, situation, dominant
 //!   body, mass and altitude.
 //!
@@ -33,12 +38,17 @@
 
 use bevy::prelude::*;
 use nksp_sim::bodies::KERBIN;
+use nksp_sim::career::CareerState;
+use nksp_sim::contracts::ContractEvent;
 use nksp_sim::flight::VesselState;
 use nksp_sim::rails::RailsFlight;
+use nksp_sim::recovery;
 use nksp_sim::tracking::{TrackedVessel, TrackingStation, snapshot};
 use nksp_sim::vessel::Vessel;
 
 use super::Sim;
+use super::contracts_ui::ContractManager;
+use super::placeholder_sim;
 use super::vab_ui::{GameMode, VabState, setup_vab};
 
 // ── Markers ────────────────────────────────────────────────────────────
@@ -56,6 +66,9 @@ pub struct TrackingRow;
 pub enum TrackingActionKind {
     /// Snapshot the career's current vessel into the registry.
     TrackActive,
+    /// Phase 1 #2: recover the career's current vessel (stock-scaled
+    /// funds + the VesselRecovered contract milestone).
+    Recover,
     /// Return to the VAB.
     Back,
 }
@@ -73,6 +86,9 @@ pub struct TrackingRegistry {
     pub station: TrackingStation,
     /// Set by any change; the UI rebuild consumes it.
     pub dirty: bool,
+    /// One-shot status message (recovery payout, …) shown on the
+    /// status line until the next action.
+    pub message: Option<String>,
 }
 
 impl Default for TrackingRegistry {
@@ -80,6 +96,7 @@ impl Default for TrackingRegistry {
         Self {
             station: TrackingStation::new(),
             dirty: true,
+            message: None,
         }
     }
 }
@@ -267,6 +284,15 @@ pub fn setup_tracking(commands: &mut Commands) {
         ACCENT,
     ));
     commands.spawn(button(
+        "RECOVER VESSEL",
+        TrackingActionKind::Recover,
+        300.0,
+        636.0,
+        220.0,
+        44.0,
+        ACCENT,
+    ));
+    commands.spawn(button(
         "◀ BACK",
         TrackingActionKind::Back,
         812.0,
@@ -285,7 +311,9 @@ pub fn tracking_ui_system(
     mut commands: Commands,
     mut mode: ResMut<GameMode>,
     mut reg: ResMut<TrackingRegistry>,
-    sim: Res<Sim>,
+    mut sim: ResMut<Sim>,
+    mut career: ResMut<CareerState>,
+    mut contracts: ResMut<ContractManager>,
     mut hud: ResMut<TrackingHud>,
     mut vab: ResMut<VabState>,
     clicks: Query<(Entity, &Interaction, &TrackingAction), Changed<Interaction>>,
@@ -302,7 +330,30 @@ pub fn tracking_ui_system(
             continue;
         }
         match action.0 {
-            TrackingActionKind::TrackActive => reg.track(&sim.vessel, sim.state),
+            TrackingActionKind::TrackActive => {
+                reg.message = None;
+                reg.track(&sim.vessel, sim.state);
+            }
+            TrackingActionKind::Recover => {
+                // Phase 1 #2: stock-scaled recovery. The payout is
+                // part value × the launch-site distance factor
+                // (nksp_sim::recovery::recover_with); the milestone
+                // feeds Mission Control; the Sim resets to the
+                // placeholder vessel (the career vessel is gone).
+                let pid = sim.vessel.pid.clone();
+                let name = sim.vessel.name.clone();
+                let rails = RailsFlight::new(sim.vessel.clone(), sim.state, &KERBIN);
+                let report = recovery::recover_with(&rails);
+                career.earn_funds(report.funds);
+                reg.station.remove(&pid);
+                contracts.apply_event(&ContractEvent::VesselRecovered { pid }, &mut career);
+                *sim = placeholder_sim();
+                reg.message = Some(format!(
+                    "Recovered {name} — paid {:.0} funds.",
+                    report.funds
+                ));
+                reg.dirty = true;
+            }
             TrackingActionKind::Back => {
                 for e in ui_entities.iter() {
                     commands.entity(e).despawn_children();
@@ -346,9 +397,13 @@ fn rebuild(
         spawn_row(commands, "No vessels tracked — TRACK ACTIVE VESSEL.", y);
     }
 
-    // In-place: status line.
+    // In-place: status line (with the last action's message, if any).
     if let Ok(mut t) = texts.get_mut(hud.status) {
-        t.0 = format!("{} vessel(s) tracked.", reg.station.count());
+        let msg = reg
+            .message
+            .as_deref()
+            .map_or(String::new(), |m| format!(" {m}"));
+        t.0 = format!("{} vessel(s) tracked.{msg}", reg.station.count());
     }
 }
 

@@ -718,6 +718,33 @@ dev-log entry in this file (status updates below).
   resource to `1 / window.scale_factor()` (write-only-on-change); Bevy
   multiplies UiScale by the camera scale factor, so design px map 1:1 to
   physical px on any display. Gate #21 green: 160 tests unchanged.
+- 2026-12-31 — **Phase 1 #2 complete: the career loop closes.** Two
+  commits. (a) `6a71d3d` — the generic "N events" contract model is
+  replaced by stock-style per-type objectives for all 19 types
+  (`ContractEvent` gains ReachedOrbit/Landed/SplashedDown/
+  ScienceCollected/VesselRecovered/PartsTested/RecordFlight +
+  `VesselInfo`; `apply_event` judges each type against its cfg
+  extras; `Launched` is demoted to a prerequisite). (b) This chunk —
+  the event plumbing: new `nksp-app::flight_events` module with a
+  per-flight `FlightWatch` (reset on launch; primes from the saved
+  state on resume so past milestones never re-fire) emitting
+  ReachedOrbit (bound orbit with periapsis above the surface),
+  Landed/SplashedDown (edge-triggered touchdowns), RecordFlight
+  (stock cfg thresholds: 2 500 m/s, 100 km downrange great-circle);
+  an `R`-key science run (`science::collect` on the situation mask,
+  first available experiment — part-bound experiments are a
+  follow-up); a VAB TEST PARTS button (aggregate PartsTested); and
+  a tracking-station RECOVER VESSEL button paying stock-scaled
+  funds — `nksp_sim::recovery` gains the distance model verified
+  against the decompiled `VesselRecovery` (part value × lerp
+  0.98→0.1 over the launch-site half-circumference, 1.0 within
+  100 m; part costs resolve by catalog name then title). Documented
+  approximations: Kerbin-only events (single-body app), name-based
+  flag/wheel detection (`PartDef` has no category), template-rocket
+  parts partially resolve against catalog titles. Gate #22 green:
+  **183 tests (sim 143 + app 40), 0 failures** (+12: recovery
+  economy ×5, flight-milestone logic ×7). ROADMAP.md item 2 ticked
+  with the interplanetary limitation noted.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

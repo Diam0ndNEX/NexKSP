@@ -11,6 +11,9 @@
 //! - `T`      toggle SAS
 //! - `G`      toggle landing gear/legs (app convenience — stock KSP
 //!   binds gear to action groups, not a fixed key)
+//! - `R`      run the first science experiment available for the
+//!   current situation (Phase 1 #2; stock gates this on experiment
+//!   parts aboard — part-bound experiments are a follow-up)
 //!
 //! Render mapping (M1 planar simplification): sim (downrange, radial,
 //! crossrange) -> render (X, Y, Z); altitude is `pos[0] - R`. The single
@@ -18,6 +21,7 @@
 
 mod contracts_ui;
 mod designs;
+mod flight_events;
 mod persistence;
 mod rd_ui;
 mod tracking_ui;
@@ -235,6 +239,10 @@ fn main() {
         .insert_resource(tracking_ui::TrackingHud {
             status: Entity::PLACEHOLDER,
         })
+        // Phase 1 #2: per-flight contract-milestone watch (orbit /
+        // touchdown / records). Reset on every launch; a resumed
+        // flight primes from its saved state instead of re-firing.
+        .insert_resource(flight_events::FlightWatch::default())
         .add_systems(Startup, (setup, load_default_font))
         .add_systems(
             Update,
@@ -245,6 +253,8 @@ fn main() {
                 contracts_ui::contracts_ui_system,
                 tracking_ui::tracking_ui_system,
                 simulate,
+                flight_events::flight_watch_system,
+                flight_events::science_run_system,
                 update_rocket_visuals,
                 render_sync,
                 follow_camera,
@@ -407,7 +417,7 @@ fn setup_flight(
     let hint = commands
         .spawn((
             FlightScene,
-            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS · G: gear · B: space center"),
+            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS · G: gear · R: experiment · B: space center"),
             TextFont {
                 font_size: FontSize::Px(14.0),
                 ..default()

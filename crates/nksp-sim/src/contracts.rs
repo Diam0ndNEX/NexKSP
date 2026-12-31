@@ -409,7 +409,7 @@ pub fn decode_objective(template: &ContractTypeDef, prestige: Prestige) -> Objec
         Prestige::Significant => "Significant",
         Prestige::Exceptional => "Exceptional",
     };
-    /// Look up a prestige-tiered extra ("<Type>.<Tier><Suffix>").
+    // Look up a prestige-tiered extra ("<Type>.<Tier><Suffix>").
     let tiered = |suffix: &str| -> f64 {
         let key = format!("{tier}{suffix}");
         template
@@ -419,7 +419,7 @@ pub fn decode_objective(template: &ContractTypeDef, prestige: Prestige) -> Objec
             .map(|&(_, v)| v)
             .unwrap_or(0.0)
     };
-    /// Look up an exact extra key with a fallback default.
+    // Look up an exact extra key with a fallback default.
     let plain = |key: &str, default: f64| -> f64 {
         template
             .extra_numeric

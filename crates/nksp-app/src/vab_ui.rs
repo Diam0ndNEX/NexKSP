@@ -26,6 +26,7 @@ use nksp_sim::vab::{self, PASSIVE, VabPartSpec};
 
 use super::contracts_ui::{ContractManager, setup_contracts};
 use super::designs as design_lib;
+use super::flight_events::FlightWatch;
 use super::rd_ui::setup_rd;
 use super::tracking_ui::{TrackingRegistry, setup_tracking};
 use super::{Sim, setup_flight};
@@ -150,6 +151,10 @@ pub enum ActionKind {
     BuildPagePrev,
     BuildPageNext,
     Clear,
+    /// Phase 1 #2: test every part of the current build (Test
+    /// contracts). Stock tests parts individually in the editor; this
+    /// aggregates the build into one [`ContractEvent::PartsTested`].
+    TestParts,
     Launch,
     /// M5 chunk 13: open the R&D / tech-tree screen.
     OpenRd,
@@ -382,6 +387,15 @@ pub fn setup_vab(commands: &mut Commands) {
         34.0,
         BUTTON,
     ));
+    commands.spawn(button(
+        "TEST PARTS",
+        ActionKind::TestParts,
+        544.0,
+        652.0,
+        130.0,
+        34.0,
+        BUTTON,
+    ));
 
     // Summary panel.
     commands.spawn(panel(878.0, 386.0));
@@ -495,6 +509,7 @@ pub fn vab_ui_system(
     mut contracts: ResMut<ContractManager>,
     mut career: ResMut<CareerState>,
     mut reg: ResMut<TrackingRegistry>,
+    mut watch: ResMut<FlightWatch>,
     clicks: Query<(Entity, &Interaction, &VabAction), Changed<Interaction>>,
     vab_entities: Query<Entity, With<VabUi>>,
     rows: Query<Entity, Or<(With<CatalogRow>, With<BuildRow>)>>,
@@ -588,6 +603,20 @@ pub fn vab_ui_system(
                 vab.build_page = 0;
                 vab.dirty = true;
             }
+            ActionKind::TestParts => {
+                // Phase 1 #2: Test contracts complete on any
+                // PartsTested event; the build's parts are tested as
+                // one aggregate (documented in contracts.rs).
+                if vab.specs.is_empty() {
+                    vab.error = Some("Add at least one part before testing.".into());
+                    vab.dirty = true;
+                    continue;
+                }
+                let n = vab.specs.len();
+                contracts.apply_event(&ContractEvent::PartsTested { count: n }, &mut career);
+                vab.error = Some(format!("Tested {n} part(s) — Mission Control notified."));
+                vab.dirty = true;
+            }
             ActionKind::Launch => {
                 if vab.specs.is_empty() {
                     vab.error = Some("Add at least one part before launching.".into());
@@ -613,6 +642,9 @@ pub fn vab_ui_system(
                         }
                         // M5 chunk 14: launching advances active contracts.
                         contracts.apply_event(&ContractEvent::Launched, &mut career);
+                        // Phase 1 #2: a fresh flight starts a fresh
+                        // milestone watch (orbit / touchdown / records).
+                        *watch = FlightWatch::default();
                         *mode = GameMode::Flight;
                         return;
                     }
