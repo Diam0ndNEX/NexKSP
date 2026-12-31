@@ -25,11 +25,13 @@
 //!   GetContractCounts(rep, avgContracts, …)`) needs the PC-only
 //!   `GameVariables` code; until then every prestige tier offers the
 //!   same pool (weights only).
-//! - Planet-specific *objective* parameters (waypoint counts, survey
-//!   ranges, …) live in the generated extras; **M5 chunk 10** wires a
-//!   generic event-count completion model (below) — the per-type
-//!   parameter decode (e.g. Survey's prestige-tier waypoint counts
-//!   1/2/3) is still a follow-up.
+//! - **Phase 1 #2** decodes the prestige-tiered objective parameters
+//!   from the generated extras into structured per-type [`Objective`]s
+//!   and evaluates stock-equivalent completion rules (below). Where a
+//!   stock objective needs a mechanic this build does not have yet
+//!   (asteroids, comets, construction, EVA, crew, damage), the rule
+//!   is the closest stock-equivalent, documented at its arm — every
+//!   type stays completable in the current game.
 //! - No `rand` dependency: stock passes a seed, and a seeded xorshift64*
 //!   keeps generation deterministic and testable.
 
@@ -124,8 +126,15 @@ pub struct ContractInstance {
     /// template's [expire_min, expire_max] range, seeded).
     pub expires_in_days: i64,
     pub state: ContractState,
-    /// Objective progress (M5 chunk 10 — generic event-count model).
+    /// Objective progress (phase 1 #2: multi-step objectives count
+    /// hits toward their target; single-shot objectives complete on
+    /// the first satisfying event and land on 1).
     pub progress: u32,
+    /// The decoded per-type objective (phase 1 #2). Stock fixes a
+    /// contract's parameters when it is created.
+    pub objective: Objective,
+    /// Bodies visited so far (`DistinctBodies` objectives — Grand).
+    pub visited: Vec<String>,
 }
 
 /// Seeded xorshift64* — deterministic stand-in for stock's seeded
@@ -181,7 +190,8 @@ impl Rng {
 }
 
 /// Generate one contract instance from a template. `rng` drives the
-/// offer-expiry draw; rewards are pure template × multipliers.
+/// offer-expiry draw; rewards are pure template × multipliers; the
+/// objective is decoded from the template + prestige (phase 1 #2).
 pub fn generate(
     template: &ContractTypeDef,
     prestige: Prestige,
@@ -206,6 +216,8 @@ pub fn generate(
         expires_in_days: rng.range(lo, hi),
         state: ContractState::Offered,
         progress: 0,
+        objective: decode_objective(template, prestige),
+        visited: Vec::new(),
     }
 }
 
@@ -271,32 +283,216 @@ impl WeightBook {
     }
 }
 
-// ── M5 chunk 10 — contract objectives and completion ───────────────────
+// ── Phase 1 #2 — per-type objectives and completion ────────────────────
 //
 // Stock: every contract type implements its own completion rules
-// (Survey = visit N waypoints, Satellite = reach orbit parameters
-// around a body, Science = run experiments at a body, …). The
-// generated extras carry the raw per-type cfg values; decoding them
-// into structured objectives is a follow-up. Until then this is a
-// documented **generic event-count model**: body-aware events advance
-// an active contract's progress; reaching the type's target completes
-// it and pays the (already-scaled) rewards.
+// (Survey = scan N waypoints, Satellite = reach orbit parameters around
+// a body, Base = deliver a base of N mass, …), driven by
+// `ContractParameter` states — a contract completes when all of its
+// parameters reach `ParameterState.Complete`. M5 chunk 10 wired a
+// generic event-count model as a placeholder; this chunk decodes the
+// prestige-tiered cfg parameters into structured per-type
+// [`Objective`]s and evaluates stock-equivalent rules. Where a stock
+// objective needs a mechanic this build does not have yet (asteroids,
+// comets, construction, EVA, crew, damage), the rule is the closest
+// stock-equivalent, documented at its arm — every type stays
+// completable in the current game.
+
+/// Vessel context attached to orbit/touchdown events. The app-side
+/// emitters fill this from the live vessel + catalog; the rules read
+/// it for cargo requirements (flag parts, wheel parts, delivered
+/// mass). [`Default`] gives an empty cargo profile (tests, and events
+/// emitted without vessel context).
+#[derive(Clone, Debug, Default)]
+pub struct VesselInfo {
+    pub pid: String,
+    pub name: String,
+    /// Wet mass at event time, kg.
+    pub mass_kg: f64,
+    /// Total part cost, funds (catalog `cost`).
+    pub cost_funds: f64,
+    /// Carrying a flag part (flagPart*).
+    pub has_flag: bool,
+    /// Carrying a wheel / landing-gear part.
+    pub has_wheels: bool,
+    pub part_count: usize,
+}
 
 /// A stock-style event that can advance an active contract.
 #[derive(Clone, Debug)]
 pub enum ContractEvent {
-    /// A vessel was launched (body-agnostic; advances any contract).
+    /// A vessel was launched. Phase 1 #2: a prerequisite, not an
+    /// objective — no per-type contract completes on a bare launch.
     Launched,
-    /// Reached orbit around `body`.
-    ReachedOrbit { body: String },
+    /// Reached a stable orbit around `body`.
+    ReachedOrbit {
+        body: String,
+        eccentricity: f64,
+        vessel: VesselInfo,
+    },
     /// Touched down on `body`.
-    Landed { body: String },
+    Landed { body: String, vessel: VesselInfo },
     /// Splashed down on `body`.
-    SplashedDown { body: String },
+    SplashedDown { body: String, vessel: VesselInfo },
     /// Collected `points` of science at `body`.
     ScienceCollected { body: String, points: f64 },
     /// Recovered a vessel (`pid`).
     VesselRecovered { pid: String },
+    /// Tested `count` parts in the VAB (Test contracts).
+    PartsTested { count: usize },
+    /// A flight beat a stock record threshold (Progression contracts).
+    RecordFlight { speed_ms: f64, distance_m: f64 },
+}
+
+/// What a contract's objective demands (decoded from the type
+/// template + prestige at generation — stock fixes a contract's
+/// parameters when it is created).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ObjectiveKind {
+    /// Reach orbit around the contract body.
+    Orbit,
+    /// Reach orbit around the contract body; vessel mass ≥ target.
+    OrbitWithMass,
+    /// Reach orbit around ANY body but Kerbin — the ARM deep-space
+    /// proxy (asteroid redirect itself lands with phase 1 #6).
+    DeepSpaceOrbit,
+    /// Reach an orbit at least [`COMET_ECCENTICITY`] eccentric — the
+    /// CometDetection proxy (comets themselves land with phase 1 #6).
+    EccentricOrbit,
+    /// Reach the contract body (orbit, touchdown or splashdown).
+    Reach,
+    /// Touch down on the contract body.
+    Landing,
+    /// Touch down on the contract body; vessel mass ≥ target.
+    LandingWithMass,
+    /// Touch down on the contract body carrying a flag part.
+    LandingWithFlag,
+    /// Touch down on the contract body carrying wheel parts — the
+    /// RoverConstruction delivery (driving itself is deferred).
+    LandingWithWheels,
+    /// Collect `target` science transmissions at the contract body
+    /// (Survey = the prestige tier's waypoint count 1/2/3 — each
+    /// waypoint scan proxies a science run; Science = 2).
+    ScienceOnBody,
+    /// Visit `target` distinct bodies (orbit / land / splash) — Grand.
+    DistinctBodies,
+    /// Recover a vessel.
+    Recovery,
+    /// Test parts in the VAB.
+    PartsTest,
+    /// Beat a stock record in one flight: speed ≥ target m/s OR
+    /// downrange ≥ aux m (Progression).
+    Record,
+}
+
+/// A decoded objective: [`ObjectiveKind`] + a prestige-tiered target
+/// (count, mass, threshold …) and an optional aux threshold.
+#[derive(Clone, Copy, Debug)]
+pub struct Objective {
+    pub kind: ObjectiveKind,
+    pub target: f64,
+    pub aux: f64,
+}
+
+/// Comet-like orbit threshold (documented design choice: comets
+/// themselves land with phase 1 #6; an orbit at least this eccentric
+/// counts as "comet-like" for CometDetection).
+pub const COMET_ECCENTICITY: f64 = 0.5;
+
+/// Decode a type template + prestige into the contract's objective.
+/// The prestige tier selects the cfg's per-tier values (Survey
+/// waypoints 1/2/3, Base/Station amounts 500/1000/2000, …); stock
+/// fixes these when the contract is created.
+pub fn decode_objective(template: &ContractTypeDef, prestige: Prestige) -> Objective {
+    let tier = match prestige {
+        Prestige::Trivial => "Trivial",
+        Prestige::Significant => "Significant",
+        Prestige::Exceptional => "Exceptional",
+    };
+    /// Look up a prestige-tiered extra ("<Type>.<Tier><Suffix>").
+    let tiered = |suffix: &str| -> f64 {
+        let key = format!("{tier}{suffix}");
+        template
+            .extra_numeric
+            .iter()
+            .find(|(k, _)| k.ends_with(key.as_str()))
+            .map(|&(_, v)| v)
+            .unwrap_or(0.0)
+    };
+    /// Look up an exact extra key with a fallback default.
+    let plain = |key: &str, default: f64| -> f64 {
+        template
+            .extra_numeric
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|&(_, v)| v)
+            .unwrap_or(default)
+    };
+    let obj = |kind: ObjectiveKind, target: f64, aux: f64| Objective { kind, target, aux };
+    match template.id {
+        // Asteroid redirect: no asteroids yet — orbit anything beyond
+        // Kerbin is the documented deep-space proxy.
+        "ARM" => obj(ObjectiveKind::DeepSpaceOrbit, 0.0, 0.0),
+        // Deliver a base of at least the tier's Amount (kg — documented
+        // unit assumption; stock checks the delivered base mass).
+        "Base" => obj(ObjectiveKind::LandingWithMass, tiered(".Amount"), 0.0),
+        // Plant the flag: touchdown carrying a flag part.
+        "Flag" => obj(ObjectiveKind::LandingWithFlag, 0.0, 0.0),
+        // Grand tour: visit three distinct bodies (Rarity is flavour).
+        "Grand" => obj(ObjectiveKind::DistinctBodies, 3.0, 0.0),
+        // Establish ISRU operations: touchdown (resource extraction
+        // itself is deferred with the resource model).
+        "ISRU" => obj(ObjectiveKind::Landing, 0.0, 0.0),
+        // Beat a stock record in one flight (cfg MaxSpeedRecord /
+        // MaxDistanceRecord; career-best tracking is deferred — the
+        // thresholds are absolute).
+        "Progression" => obj(
+            ObjectiveKind::Record,
+            plain("Progression.MaxSpeedRecord", 2500.0),
+            plain("Progression.MaxDistanceRecord", 100_000.0),
+        ),
+        // Recover a vessel (stock targets specific vessel classes; any
+        // recovery completes — documented).
+        "Recovery" => obj(ObjectiveKind::Recovery, 0.0, 0.0),
+        // Place a satellite in orbit around the body (stock's
+        // orbit-type variants scale rewards, not completion).
+        "Satellite" => obj(ObjectiveKind::Orbit, 0.0, 0.0),
+        // Collect science at the body (stock: per-site; 2 runs).
+        "Science" => obj(ObjectiveKind::ScienceOnBody, 2.0, 0.0),
+        // Sentinel: orbit (asteroid scans deferred to phase 1 #6).
+        "Sentinel" => obj(ObjectiveKind::Orbit, 0.0, 0.0),
+        // Confirm a comet-like orbit (comets themselves land with
+        // phase 1 #6).
+        "CometDetection" => obj(ObjectiveKind::EccentricOrbit, COMET_ECCENTICITY, 0.0),
+        // Station: orbit with a station of at least the tier's Amount.
+        "Station" => obj(ObjectiveKind::OrbitWithMass, tiered(".Amount"), 0.0),
+        // Survey the body's waypoints: the tier's waypoint count
+        // (1/2/3) — each waypoint scan proxies a science run.
+        "Survey" => obj(
+            ObjectiveKind::ScienceOnBody,
+            tiered("Waypoints").max(1.0),
+            0.0,
+        ),
+        // Test parts in the VAB (stock tests individual parts; the
+        // VAB aggregates the design's tests into one event).
+        "Test" => obj(ObjectiveKind::PartsTest, 0.0, 0.0),
+        // Tourist excursion: reach the body (the crew model is
+        // deferred — reaching counts for the tourists).
+        "Tour" => obj(ObjectiveKind::Reach, 0.0, 0.0),
+        // Comet sample: touchdown (comets themselves land with
+        // phase 1 #6).
+        "CometSample" => obj(ObjectiveKind::Landing, 0.0, 0.0),
+        // Deliver and roll out a rover: touchdown carrying wheels
+        // (driving the waypoints is deferred).
+        "RoverConstruction" => obj(ObjectiveKind::LandingWithWheels, 0.0, 0.0),
+        // Repair a vessel in orbit (the damage model is deferred —
+        // reaching the body's orbit is the proxy).
+        "VesselRepair" => obj(ObjectiveKind::Orbit, 0.0, 0.0),
+        // Orbital construction (construction mechanics deferred).
+        "OrbitalConstruction" => obj(ObjectiveKind::Orbit, 0.0, 0.0),
+        // Unknown type: the most generic stock-equivalent (documented).
+        _ => obj(ObjectiveKind::Reach, 0.0, 0.0),
+    }
 }
 
 impl ContractInstance {
@@ -311,42 +507,128 @@ impl ContractInstance {
         }
     }
 
-    /// Generic objective target per type (documented simplification:
-    /// stock's per-type parameters live in the generated extras —
-    /// e.g. Survey's prestige-tier waypoint counts 1/2/3 wire in a
-    /// follow-up; Survey defaults to the hardest tier's 3 here).
-    fn target(&self) -> u32 {
-        match self.type_id {
-            "Survey" => 3,
-            "Science" => 2,
-            _ => 1,
+    /// The body of a visit event (orbit / land / splash), if any.
+    fn visit_body(event: &ContractEvent) -> Option<&str> {
+        match event {
+            ContractEvent::ReachedOrbit { body, .. }
+            | ContractEvent::Landed { body, .. }
+            | ContractEvent::SplashedDown { body, .. } => Some(body),
+            _ => None,
         }
     }
 
-    /// Does this event advance this contract? Body-aware for
-    /// destination/science contracts; generic otherwise (documented).
-    fn matches(&self, event: &ContractEvent) -> bool {
-        match event {
-            ContractEvent::Launched | ContractEvent::VesselRecovered { .. } => true,
-            ContractEvent::ReachedOrbit { body }
-            | ContractEvent::Landed { body }
-            | ContractEvent::SplashedDown { body }
-            | ContractEvent::ScienceCollected { body, .. } => body == &self.body,
+    /// Does this single-shot event satisfy the objective? (The
+    /// multi-step kinds — ScienceOnBody, DistinctBodies — are handled
+    /// in [`Self::apply`] and never reach here.)
+    fn hit(&self, event: &ContractEvent) -> bool {
+        match self.objective.kind {
+            ObjectiveKind::Orbit => match event {
+                ContractEvent::ReachedOrbit { body, .. } => body == &self.body,
+                _ => false,
+            },
+            ObjectiveKind::OrbitWithMass => match event {
+                ContractEvent::ReachedOrbit { body, vessel, .. } => {
+                    body == &self.body && vessel.mass_kg >= self.objective.target
+                }
+                _ => false,
+            },
+            ObjectiveKind::DeepSpaceOrbit => match event {
+                ContractEvent::ReachedOrbit { body, .. } => body != "Kerbin",
+                _ => false,
+            },
+            ObjectiveKind::EccentricOrbit => match event {
+                ContractEvent::ReachedOrbit { eccentricity, .. } => {
+                    *eccentricity >= self.objective.target
+                }
+                _ => false,
+            },
+            ObjectiveKind::Reach => match Self::visit_body(event) {
+                Some(body) => body == self.body.as_str(),
+                None => false,
+            },
+            ObjectiveKind::Landing => match event {
+                ContractEvent::Landed { body, .. } => body == &self.body,
+                _ => false,
+            },
+            ObjectiveKind::LandingWithMass => match event {
+                ContractEvent::Landed { body, vessel, .. } => {
+                    body == &self.body && vessel.mass_kg >= self.objective.target
+                }
+                _ => false,
+            },
+            ObjectiveKind::LandingWithFlag => match event {
+                ContractEvent::Landed { body, vessel, .. } => body == &self.body && vessel.has_flag,
+                _ => false,
+            },
+            ObjectiveKind::LandingWithWheels => match event {
+                ContractEvent::Landed { body, vessel, .. } => {
+                    body == &self.body && vessel.has_wheels
+                }
+                _ => false,
+            },
+            ObjectiveKind::Recovery => matches!(event, ContractEvent::VesselRecovered { .. }),
+            ObjectiveKind::PartsTest => matches!(event, ContractEvent::PartsTested { .. }),
+            ObjectiveKind::Record => match event {
+                ContractEvent::RecordFlight {
+                    speed_ms,
+                    distance_m,
+                } => *speed_ms >= self.objective.target || *distance_m >= self.objective.aux,
+                _ => false,
+            },
+            ObjectiveKind::ScienceOnBody | ObjectiveKind::DistinctBodies => false,
         }
     }
 
     /// Apply an event to an ACTIVE contract. Returns true when the
     /// contract completed on this event (state → Completed).
     pub fn apply(&mut self, event: &ContractEvent) -> bool {
-        if self.state != ContractState::Active || !self.matches(event) {
+        if self.state != ContractState::Active {
             return false;
         }
-        self.progress += 1;
-        if self.progress >= self.target() {
-            self.state = ContractState::Completed;
-            return true;
+        match self.objective.kind {
+            // Multi-step: each satisfying hit advances progress toward
+            // the decoded target.
+            ObjectiveKind::ScienceOnBody => {
+                let body = match event {
+                    ContractEvent::ScienceCollected { body, .. } => body,
+                    _ => return false,
+                };
+                if body != &self.body {
+                    return false;
+                }
+                self.progress += 1;
+                if (self.progress as f64) >= self.objective.target {
+                    self.state = ContractState::Completed;
+                    return true;
+                }
+                false
+            }
+            ObjectiveKind::DistinctBodies => {
+                let body = match Self::visit_body(event) {
+                    Some(b) => b.to_string(),
+                    None => return false,
+                };
+                if self.visited.contains(&body) {
+                    return false;
+                }
+                self.visited.push(body);
+                self.progress = self.visited.len() as u32;
+                if self.progress >= self.objective.target as u32 {
+                    self.state = ContractState::Completed;
+                    return true;
+                }
+                false
+            }
+            // Single-shot: the first satisfying event completes it.
+            _ => {
+                if !self.hit(event) {
+                    return false;
+                }
+                self.progress = 1;
+                self.state = ContractState::Completed;
+                true
+            }
         }
-        false
     }
 
     /// Pay the completion rewards into the career. Stock scales funds
@@ -370,6 +652,51 @@ impl ContractInstance {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── Event builders (tests only) ────────────────────────────────────
+
+    fn vessel(mass_kg: f64, has_flag: bool, has_wheels: bool) -> VesselInfo {
+        VesselInfo {
+            mass_kg,
+            has_flag,
+            has_wheels,
+            ..Default::default()
+        }
+    }
+    fn orbited(body: &str, e: f64) -> ContractEvent {
+        ContractEvent::ReachedOrbit {
+            body: body.to_string(),
+            eccentricity: e,
+            vessel: VesselInfo::default(),
+        }
+    }
+    fn orbited_mass(body: &str, e: f64, mass_kg: f64) -> ContractEvent {
+        ContractEvent::ReachedOrbit {
+            body: body.to_string(),
+            eccentricity: e,
+            vessel: vessel(mass_kg, false, false),
+        }
+    }
+    fn landed(body: &str, has_flag: bool, mass_kg: f64) -> ContractEvent {
+        ContractEvent::Landed {
+            body: body.to_string(),
+            vessel: vessel(mass_kg, has_flag, false),
+        }
+    }
+    fn landed_wheels(body: &str) -> ContractEvent {
+        ContractEvent::Landed {
+            body: body.to_string(),
+            vessel: vessel(0.0, false, true),
+        }
+    }
+    fn science(body: &str) -> ContractEvent {
+        ContractEvent::ScienceCollected {
+            body: body.to_string(),
+            points: 5.0,
+        }
+    }
+
+    // ── Generation, weights, multipliers (unchanged behaviour) ─────────
 
     #[test]
     fn prestige_and_body_mults_match_the_stock_table() {
@@ -452,8 +779,133 @@ mod tests {
         assert_eq!(wb.get("Flag"), 10);
     }
 
+    // ── Phase 1 #2 — objective decoding ────────────────────────────────
+
     #[test]
-    fn accept_activates_and_matching_event_completes() {
+    fn decode_objective_reads_the_prestige_tier_values() {
+        // Base/Station amounts: Trivial 500, Significant 1000,
+        // Exceptional 2000 (cfg values).
+        let base = by_id("Base").unwrap();
+        assert_eq!(
+            decode_objective(base, Prestige::Trivial).kind,
+            ObjectiveKind::LandingWithMass
+        );
+        assert_eq!(decode_objective(base, Prestige::Trivial).target, 500.0);
+        assert_eq!(decode_objective(base, Prestige::Significant).target, 1000.0);
+        assert_eq!(decode_objective(base, Prestige::Exceptional).target, 2000.0);
+        let station = by_id("Station").unwrap();
+        assert_eq!(
+            decode_objective(station, Prestige::Trivial).kind,
+            ObjectiveKind::OrbitWithMass
+        );
+        assert_eq!(decode_objective(station, Prestige::Trivial).target, 500.0);
+        // Survey waypoints: 1/2/3 by tier.
+        let survey = by_id("Survey").unwrap();
+        assert_eq!(decode_objective(survey, Prestige::Trivial).target, 1.0);
+        assert_eq!(decode_objective(survey, Prestige::Significant).target, 2.0);
+        assert_eq!(decode_objective(survey, Prestige::Exceptional).target, 3.0);
+        // Progression records come from the cfg extras.
+        let prog = by_id("Progression").unwrap();
+        let o = decode_objective(prog, Prestige::Trivial);
+        assert_eq!(o.kind, ObjectiveKind::Record);
+        assert_eq!(o.target, 2500.0); // MaxSpeedRecord
+        assert_eq!(o.aux, 100_000.0); // MaxDistanceRecord
+        // Every type decodes to a concrete kind (no panics, no zeros
+        // where a target is required).
+        for t in crate::contract_defs::CONTRACT_TYPES {
+            let o = decode_objective(t, Prestige::Trivial);
+            match o.kind {
+                ObjectiveKind::ScienceOnBody | ObjectiveKind::DistinctBodies => {
+                    assert!(o.target >= 1.0, "{} target {}", t.id, o.target);
+                }
+                ObjectiveKind::LandingWithMass | ObjectiveKind::OrbitWithMass => {
+                    assert!(o.target > 0.0, "{} target {}", t.id, o.target);
+                }
+                ObjectiveKind::Record => {
+                    assert!(o.target > 0.0 && o.aux > 0.0, "{}", t.id);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    // ── Phase 1 #2 — per-type completion ───────────────────────────────
+
+    /// Drive one completion-appropriate event sequence per type; the
+    /// caller asserts the contract completed.
+    fn complete_with(c: &mut ContractInstance, type_id: &str) -> bool {
+        match type_id {
+            "ARM" => {
+                c.apply(&orbited("Mun", 0.1));
+            }
+            "Base" => {
+                c.apply(&landed("Mun", false, 600.0));
+            }
+            "Flag" => {
+                c.apply(&landed("Mun", true, 0.0));
+            }
+            "Grand" => {
+                c.apply(&orbited("Kerbin", 0.1));
+                c.apply(&orbited("Mun", 0.1));
+                c.apply(&orbited("Minmus", 0.1));
+            }
+            "ISRU" | "CometSample" => {
+                c.apply(&landed("Mun", false, 0.0));
+            }
+            "Progression" => {
+                c.apply(&ContractEvent::RecordFlight {
+                    speed_ms: 2600.0,
+                    distance_m: 0.0,
+                });
+            }
+            "Recovery" => {
+                c.apply(&ContractEvent::VesselRecovered { pid: "p".into() });
+            }
+            "Satellite" | "Sentinel" | "VesselRepair" | "OrbitalConstruction" => {
+                c.apply(&orbited("Mun", 0.1));
+            }
+            "Science" => {
+                c.apply(&science("Mun"));
+                c.apply(&science("Mun"));
+            }
+            "Station" => {
+                c.apply(&orbited_mass("Mun", 0.1, 600.0));
+            }
+            "Survey" => {
+                c.apply(&science("Mun")); // Trivial = 1 waypoint
+            }
+            "Test" => {
+                c.apply(&ContractEvent::PartsTested { count: 1 });
+            }
+            "Tour" => {
+                c.apply(&landed("Mun", false, 0.0)); // Reach: landing counts
+            }
+            "CometDetection" => {
+                c.apply(&orbited("Kerbin", 0.6)); // e ≥ 0.5
+            }
+            "RoverConstruction" => {
+                c.apply(&landed_wheels("Mun"));
+            }
+            other => panic!("no completion recipe for {other}"),
+        }
+        c.state == ContractState::Completed
+    }
+
+    #[test]
+    fn every_type_is_completable() {
+        // Phase 1 #2 acceptance: all 19 types complete through their
+        // stock-equivalent objective in the current game.
+        for t in crate::contract_defs::CONTRACT_TYPES {
+            let mut rng = Rng::new(99);
+            let mut c = generate(t, Prestige::Trivial, "Mun", &mut rng);
+            c.accept();
+            assert!(complete_with(&mut c, t.id), "{} did not complete", t.id);
+            assert_eq!(c.state, ContractState::Completed, "{}", t.id);
+        }
+    }
+
+    #[test]
+    fn accept_activates_and_objective_events_complete() {
         let flag = by_id("Flag").unwrap();
         let mut rng = Rng::new(1);
         let mut c = generate(flag, Prestige::Trivial, "Kerbin", &mut rng);
@@ -461,8 +913,12 @@ mod tests {
         assert!(!c.apply(&ContractEvent::Launched));
         assert!(c.accept());
         assert!(!c.accept()); // already active
-        // Flag's target is 1 (generic): the first matching event wins.
-        assert!(c.apply(&ContractEvent::Launched));
+        // Phase 1 #2: a bare launch is a prerequisite, not an
+        // objective — Flag needs a touchdown carrying a flag part.
+        assert!(!c.apply(&ContractEvent::Launched));
+        assert!(!c.apply(&landed("Kerbin", false, 0.0))); // no flag aboard
+        // Right body + flag aboard: completes.
+        assert!(c.apply(&landed("Kerbin", true, 0.0)));
         assert_eq!(c.state, ContractState::Completed);
         assert_eq!(c.progress, 1);
     }
@@ -474,32 +930,160 @@ mod tests {
         let mut c = generate(flag, Prestige::Trivial, "Mun", &mut rng);
         c.accept();
         // Wrong body: no progress.
-        assert!(!c.apply(&ContractEvent::Landed {
-            body: "Kerbin".into()
-        }));
+        assert!(!c.apply(&landed("Kerbin", true, 0.0)));
         assert_eq!(c.progress, 0);
         // Right body: completes.
-        assert!(c.apply(&ContractEvent::Landed { body: "Mun".into() }));
+        assert!(c.apply(&landed("Mun", true, 0.0)));
         assert_eq!(c.state, ContractState::Completed);
     }
 
     #[test]
-    fn survey_needs_three_events() {
-        let survey = by_id("Survey").unwrap();
-        let mut rng = Rng::new(3);
-        let mut c = generate(survey, Prestige::Trivial, "Kerbin", &mut rng);
+    fn survey_waypoint_counts_follow_the_prestige_tier() {
+        // Stock: Trivial 1, Significant 2, Exceptional 3 waypoints.
+        for (prestige, count) in [
+            (Prestige::Trivial, 1u32),
+            (Prestige::Significant, 2),
+            (Prestige::Exceptional, 3),
+        ] {
+            let survey = by_id("Survey").unwrap();
+            let mut rng = Rng::new(3);
+            let mut c = generate(survey, prestige, "Kerbin", &mut rng);
+            c.accept();
+            for i in 1..count {
+                assert!(!c.apply(&science("Kerbin")), "completed early");
+                assert_eq!(c.progress, i);
+            }
+            // Wrong body does not count.
+            assert!(!c.apply(&science("Mun")));
+            // The final transmission completes it.
+            assert!(c.apply(&science("Kerbin")));
+            assert_eq!(c.state, ContractState::Completed);
+        }
+    }
+
+    #[test]
+    fn cargo_requirements_are_enforced() {
+        // Base Trivial needs ≥ 500 kg delivered.
+        let base = by_id("Base").unwrap();
+        let mut rng = Rng::new(5);
+        let mut c = generate(base, Prestige::Trivial, "Mun", &mut rng);
         c.accept();
-        assert!(!c.apply(&ContractEvent::ReachedOrbit {
-            body: "Kerbin".into()
-        }));
-        assert!(!c.apply(&ContractEvent::Landed {
-            body: "Kerbin".into()
-        }));
-        assert_eq!(c.progress, 2);
-        assert!(c.apply(&ContractEvent::SplashedDown {
-            body: "Kerbin".into()
-        }));
+        assert!(!c.apply(&landed("Mun", false, 400.0))); // too light
+        assert_eq!(c.progress, 0);
+        assert!(c.apply(&landed("Mun", false, 500.0))); // exactly at target
         assert_eq!(c.state, ContractState::Completed);
+        // Station Trivial needs ≥ 500 kg in orbit.
+        let station = by_id("Station").unwrap();
+        let mut c2 = generate(station, Prestige::Trivial, "Mun", &mut rng);
+        c2.accept();
+        assert!(!c2.apply(&orbited_mass("Mun", 0.1, 400.0)));
+        assert!(c2.apply(&orbited_mass("Mun", 0.1, 500.0)));
+        assert_eq!(c2.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn flag_and_rover_cargo_are_enforced() {
+        let mut rng = Rng::new(6);
+        // Flag without a flag part does not complete.
+        let flag = by_id("Flag").unwrap();
+        let mut c = generate(flag, Prestige::Trivial, "Mun", &mut rng);
+        c.accept();
+        assert!(!c.apply(&landed("Mun", false, 0.0)));
+        // Rover without wheels does not complete.
+        let rover = by_id("RoverConstruction").unwrap();
+        let mut c2 = generate(rover, Prestige::Trivial, "Mun", &mut rng);
+        c2.accept();
+        assert!(!c2.apply(&landed("Mun", false, 0.0)));
+        assert!(c2.apply(&landed_wheels("Mun")));
+        assert_eq!(c2.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn eccentric_orbit_needs_a_comet_like_orbit() {
+        let cd = by_id("CometDetection").unwrap();
+        let mut rng = Rng::new(8);
+        let mut c = generate(cd, Prestige::Trivial, "Kerbin", &mut rng);
+        c.accept();
+        assert!(!c.apply(&orbited("Kerbin", 0.3)));
+        assert!(c.apply(&orbited("Kerbin", 0.5))); // at threshold
+        assert_eq!(c.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn deep_space_orbit_ignores_kerbin() {
+        let arm = by_id("ARM").unwrap();
+        let mut rng = Rng::new(9);
+        let mut c = generate(arm, Prestige::Significant, "Kerbin", &mut rng);
+        c.accept();
+        assert!(!c.apply(&orbited("Kerbin", 0.1)));
+        assert!(c.apply(&orbited("Duna", 0.2)));
+        assert_eq!(c.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn grand_tour_counts_distinct_bodies_only() {
+        let grand = by_id("Grand").unwrap();
+        let mut rng = Rng::new(10);
+        let mut c = generate(grand, Prestige::Trivial, "Kerbin", &mut rng);
+        c.accept();
+        assert!(!c.apply(&orbited("Kerbin", 0.1)));
+        assert!(!c.apply(&orbited("Kerbin", 0.1))); // repeat: no progress
+        assert_eq!(c.progress, 1);
+        assert!(!c.apply(&orbited("Mun", 0.1)));
+        assert_eq!(c.progress, 2);
+        assert!(c.apply(&orbited("Minmus", 0.1)));
+        assert_eq!(c.state, ContractState::Completed);
+        assert_eq!(c.progress, 3);
+    }
+
+    #[test]
+    fn progression_records_use_the_cfg_thresholds() {
+        let prog = by_id("Progression").unwrap();
+        let mut rng = Rng::new(11);
+        let mut c = generate(prog, Prestige::Trivial, "Kerbin", &mut rng);
+        c.accept();
+        assert!(!c.apply(&ContractEvent::RecordFlight {
+            speed_ms: 2400.0,
+            distance_m: 50_000.0,
+        }));
+        assert!(!c.apply(&ContractEvent::RecordFlight {
+            speed_ms: 0.0,
+            distance_m: 99_999.0,
+        }));
+        assert!(c.apply(&ContractEvent::RecordFlight {
+            speed_ms: 2500.0,
+            distance_m: 0.0,
+        })); // at the speed threshold
+        assert_eq!(c.state, ContractState::Completed);
+    }
+
+    #[test]
+    fn launch_is_a_prerequisite_not_an_objective() {
+        // Phase 1 #2: no type completes on a bare launch any more.
+        for t in crate::contract_defs::CONTRACT_TYPES {
+            let mut rng = Rng::new(12);
+            let mut c = generate(t, Prestige::Trivial, "Mun", &mut rng);
+            c.accept();
+            assert!(
+                !c.apply(&ContractEvent::Launched),
+                "{} completed on launch",
+                t.id
+            );
+        }
+    }
+
+    #[test]
+    fn recovery_and_part_test_events_complete_their_types() {
+        let rec = by_id("Recovery").unwrap();
+        let mut rng = Rng::new(13);
+        let mut c = generate(rec, Prestige::Trivial, "Kerbin", &mut rng);
+        c.accept();
+        assert!(c.apply(&ContractEvent::VesselRecovered { pid: "abc".into() }));
+
+        let test = by_id("Test").unwrap();
+        let mut c2 = generate(test, Prestige::Trivial, "Kerbin", &mut rng);
+        c2.accept();
+        assert!(c2.apply(&ContractEvent::PartsTested { count: 2 }));
     }
 
     #[test]
@@ -516,7 +1100,7 @@ mod tests {
         assert_eq!(career.funds, 48_000.0);
         // Complete + payout.
         c.accept();
-        assert!(c.apply(&ContractEvent::Launched));
+        assert!(c.apply(&landed("Kerbin", true, 0.0)));
         c.payout(&mut career);
         assert_eq!(career.funds, 48_000.0 + 58_000.0);
         assert_eq!(career.reputation, 14.0);

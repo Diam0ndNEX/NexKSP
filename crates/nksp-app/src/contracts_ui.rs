@@ -3,8 +3,8 @@
 //! Stock KSP's Mission Control offers, accepts, declines, tracks and
 //! completes contracts. This chunk wires the sim-side contract engine
 //! ([`nksp_sim::contracts`] — seeded generation, prestige × body
-//! multipliers, the weighted offer pool, the generic event-count
-//! completion model) into a working screen:
+//! multipliers, the weighted offer pool, per-type objective
+//! completion) into a working screen:
 //!
 //! - **OFFERED** contracts are listed with type, prestige, target body,
 //!   rewards and advance. ACCEPT activates one and pays the advance into
@@ -12,8 +12,11 @@
 //!   weight −8). [`ContractManager::generate_offers`] draws a fresh
 //!   batch from the weighted type pool.
 //! - **ACTIVE** contracts show type, body and objective progress.
-//! - Launching a vessel advances every active contract: the app's launch
-//!   flow emits [`ContractEvent::Launched`] (see `vab_ui`), and
+//! - Phase 1 #2: completion is per-type (stock-equivalent objectives —
+//!   see `nksp_sim::contracts`). The launch flow emits
+//!   [`ContractEvent::Launched`] (a prerequisite, not an objective);
+//!   the flight-milestone emitters (orbit / touchdown / science /
+//!   recovery) arrive with the phase 1 #2 plumbing chunk, and
 //!   [`ContractManager::apply_event`] pays completions into the career.
 //!
 //! Structure mirrors [`super::rd_ui`]: a [`GameMode::Contracts`] gate, a
@@ -24,7 +27,9 @@
 
 use bevy::prelude::*;
 use nksp_sim::career::CareerState;
-use nksp_sim::contracts::{ContractEvent, ContractInstance, Prestige, Rng, WeightBook, generate};
+use nksp_sim::contracts::{
+    ContractEvent, ContractInstance, Prestige, Rng, VesselInfo, WeightBook, generate,
+};
 
 use super::vab_ui::{GameMode, VabState, setup_vab};
 
@@ -611,24 +616,111 @@ mod tests {
     }
 
     #[test]
-    fn launch_event_advances_and_completes_contracts() {
+    fn launch_alone_advances_no_per_type_contract() {
+        // Phase 1 #2: objectives are per-type (stock-equivalent) — a
+        // bare launch is a prerequisite, not an objective.
         let mut mgr = ContractManager::default();
         let mut career = CareerState::new();
         mgr.generate_offers(1);
         mgr.accept(0, &mut career);
-        let target_type = mgr.active[0].type_id;
-        // A generic (target 1) contract completes on the first launch.
+        assert_eq!(mgr.active.len(), 1);
+        let funds_after_advance = career.funds;
         let completed = mgr.apply_event(&ContractEvent::Launched, &mut career);
-        if target_type == "Survey" || target_type == "Science" {
-            // Higher-target types need more events; not completed yet.
-            assert!(mgr.active.len() + mgr.completed >= 1);
-        } else {
-            assert_eq!(completed, 1);
-            assert_eq!(mgr.active.len(), 0);
-            assert_eq!(mgr.completed, 1);
-            // Completion paid the reward funds on top of the advance.
-            assert!(career.funds > 25_000.0);
+        assert_eq!(completed, 0);
+        assert_eq!(mgr.active.len(), 1);
+        assert_eq!(mgr.completed, 0);
+        assert_eq!(career.funds, funds_after_advance);
+    }
+
+    #[test]
+    fn completing_through_the_manager_pays_the_reward() {
+        // Whatever type the fixed seed draws, drive its stock-equivalent
+        // completion through the manager and verify the payout lands.
+        // The loop covers multi-step objectives (Survey tiers 1-3,
+        // Grand's three distinct bodies).
+        let mut mgr = ContractManager::default();
+        let mut career = CareerState::new();
+        mgr.generate_offers(1);
+        mgr.accept(0, &mut career);
+        let type_id = mgr.active[0].type_id;
+        let body = mgr.active[0].body.clone();
+        let reward = mgr.active[0].reward_funds;
+        let funds_before = career.funds;
+        let visit_bodies = ["Kerbin", "Mun", "Minmus", "Duna"];
+        let mut completed = 0;
+        for iter in 0..4 {
+            let b = if type_id == "Grand" {
+                visit_bodies[iter].to_string()
+            } else {
+                body.clone()
+            };
+            let vi = |mass: f64, flag: bool, wheels: bool| VesselInfo {
+                mass_kg: mass,
+                has_flag: flag,
+                has_wheels: wheels,
+                ..Default::default()
+            };
+            let event = match type_id {
+                "Survey" | "Science" => ContractEvent::ScienceCollected {
+                    body: b,
+                    points: 5.0,
+                },
+                "ARM" | "Satellite" | "Sentinel" | "VesselRepair" | "OrbitalConstruction" => {
+                    ContractEvent::ReachedOrbit {
+                        body: b,
+                        eccentricity: 0.1,
+                        vessel: vi(0.0, false, false),
+                    }
+                }
+                "CometDetection" => ContractEvent::ReachedOrbit {
+                    body: b,
+                    eccentricity: 0.6,
+                    vessel: vi(0.0, false, false),
+                },
+                "Station" => ContractEvent::ReachedOrbit {
+                    body: b,
+                    eccentricity: 0.1,
+                    vessel: vi(5000.0, false, false),
+                },
+                "Base" => ContractEvent::Landed {
+                    body: b,
+                    vessel: vi(5000.0, false, false),
+                },
+                "Flag" => ContractEvent::Landed {
+                    body: b,
+                    vessel: vi(0.0, true, false),
+                },
+                "RoverConstruction" => ContractEvent::Landed {
+                    body: b,
+                    vessel: vi(0.0, false, true),
+                },
+                "ISRU" | "CometSample" | "Tour" => ContractEvent::Landed {
+                    body: b,
+                    vessel: vi(0.0, false, false),
+                },
+                "Grand" => ContractEvent::ReachedOrbit {
+                    body: b,
+                    eccentricity: 0.1,
+                    vessel: vi(0.0, false, false),
+                },
+                "Recovery" => ContractEvent::VesselRecovered { pid: "p".into() },
+                "Test" => ContractEvent::PartsTested { count: 1 },
+                "Progression" => ContractEvent::RecordFlight {
+                    speed_ms: 3000.0,
+                    distance_m: 0.0,
+                },
+                other => panic!("unhandled {other}"),
+            };
+            completed += mgr.apply_event(&event, &mut career);
+            if completed > 0 {
+                break;
+            }
         }
+        assert_eq!(completed, 1, "{type_id} did not complete");
+        assert_eq!(mgr.active.len(), 0);
+        assert_eq!(mgr.completed, 1);
+        // Completion paid the reward on top of the advance.
+        assert!((career.funds - funds_before) >= reward - 1e-6);
     }
 
     #[test]
