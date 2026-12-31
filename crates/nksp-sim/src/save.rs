@@ -172,7 +172,12 @@ pub fn flight_to_sfs(f: &RailsFlight) -> String {
     sfs::to_sfs(&flight_to_nodes(f))
 }
 
-fn vessel_to_node(f: &RailsFlight) -> ConfigNode {
+/// Serialize one flight as a stock `VESSEL` node (no `GAME` wrapper).
+///
+/// Public since Phase 1 #1: the app's persistence layer writes the launched
+/// vessel into `persistent.sfs` alongside the career nodes, and needs the
+/// bare `VESSEL` node (it composes its own `GAME` node with the scene marker).
+pub fn vessel_to_node(f: &RailsFlight) -> ConfigNode {
     let v = &f.vessel;
     let mut n = ConfigNode::new("VESSEL");
     n.set("pid", &v.pid);

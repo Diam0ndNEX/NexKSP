@@ -1,0 +1,45 @@
+# NexKSP Roadmap
+
+> Approved by the user 2026-12-30 ("Yes"). This is the phase plan; the
+> technical status log lives in PLAN.md. Tick items as work lands.
+
+Ground rules (agreed):
+
+- Order: finish the functional game first (Phase 1), then the visual pass (Phase 2).
+- Rust stays the core (speed/sim). Other tools where Rust is weak: Python
+  (data/codegen), C#/.NET AssetRipper (extract KSP's Unity-bundle art).
+- Art comes from the real KSP files on the PC — extracted, not reinvented.
+- Every step verified: tests → gate → commit → CI → install on PC → screenshot.
+
+## Phase 1 — finish the functional game (~40% left)
+
+Goal: a complete, saveable, playable KSP clone. Each item = one chunk
+(build → tests → gate → commit → CI → PC install → verify), ordered by what
+makes it a real KSP.
+
+- [ ] 1. **Save rockets** — persist built VAB designs + launched vessels + facilities.
+- [ ] 2. **Finish the career loop** — all 19 contract types completable + recovery payouts (launch-site distance model).
+- [ ] 3. **Docking & rendezvous** — docking ports, two vessels meeting, merging into one ship.
+- [ ] 4. **Spaceplanes + SPH** — lift/drag for wings, control surfaces, air-breathing engines; spaceplane hangar + runway.
+- [ ] 5. **EVA** — kerbals spacewalking and returning.
+- [ ] 6. **Asteroids/comets + water** — special targets; ocean/terrain mask so splashdown works.
+- [ ] 7. **Sound & music** — engine/impact/UI audio + KSP-style music.
+
+*Done when:* you can build, save, launch, dock, fly a spaceplane, walk on the
+Mun, complete any contract, and reload it all — with sound.
+
+## Phase 2 — make it look like KSP (from the real game files)
+
+Goal: close the "looks bad" gap using KSP's actual art.
+
+- [ ] 0. **Prove extraction first** — AssetRipper over KSP's Unity bundles → one real part (Mk1 pod) model + texture → convert to glTF/PNG → render in Bevy. De-risks the whole approach.
+- [ ] 1. **Launch site** — rocket standing vertical on a real pad + launch tower/clamp; real terrain (not the flat plane); sky/atmosphere gradient; sun + shadows.
+- [ ] 2. **Real part models** — swap the colored primitives for extracted KSP meshes + textures.
+- [ ] 3. **UI closer to KSP** — restyle VAB/HUD; extract KSP fonts/sprites if possible.
+- [ ] 4. **Atmosphere polish** — clouds, stars, reentry glow, exhaust.
+
+*Done when:* the flight scene reads as KSP, not a prototype.
+
+## Status log
+
+- 2026-12-30: plan approved; starting Phase 1 #1 (save rockets).

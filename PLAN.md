@@ -673,6 +673,20 @@ dev-log entry in this file (status updates below).
   to — replacing the subset. Baked into the binary, so dev, CI, and
   the shipped Windows exe render identically. Gate green:
   **nksp-sim 121 + nksp-app 26 = 147 tests, 0 failures**.
+- 2026-12-31 — **Phase 1 #1 (commit A): save/resume the flight vessel + scene.**
+  First chunk of the approved ROADMAP.md. `persistence.rs` rewritten to
+  save/load the full game state: the career triple PLUS the current scene
+  (Vab/Flight) and — in flight — the whole vessel (parts, staging,
+  throttle, position/velocity) via the stock `save.rs` SFS machinery
+  (`flight_from_parts` → `RailsFlight` → `flight_to_nodes`). On boot the
+  game resumes into the saved flight (throttle/SAS restored) or opens the
+  VAB; a corrupt vessel degrades gracefully to the VAB instead of bricking
+  the career. New `B` key (`return_to_space_center`) despawns the flight
+  scene + rebuilds the VAB so the player is never stranded mid-flight.
+  `save.rs`: `vessel_to_node` made `pub`. ROADMAP.md added. Build was
+  interrupted by an iOS VM suspend (SSH dropped); recovered via watchdog.
+  Gate green: **nksp-sim 121 + nksp-app 28 = 149 tests, 0 failures**
+  (+2 persistence tests).
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

@@ -40,6 +40,16 @@ struct Sim {
     accumulator: f64,
 }
 
+/// The placeholder vessel the sim carries until LAUNCH builds a real one
+/// (or until a saved flight is restored at startup — Phase 1 #1).
+fn placeholder_sim() -> Sim {
+    Sim {
+        vessel: template_rocket("Nex-1"),
+        state: VesselState::on_pad(),
+        accumulator: 0.0,
+    }
+}
+
 #[derive(Resource)]
 struct FlightControl {
     throttle: f64,
@@ -52,6 +62,12 @@ struct RocketRoot;
 
 #[derive(Component)]
 struct PartVisual;
+
+/// Marker: every entity the flight scene spawns (ground, pad, sun, camera,
+/// HUD, rocket root). Despawned wholesale when the player returns to the
+/// space center — mirrors the VAB's `VabUi` marker.
+#[derive(Component)]
+struct FlightScene;
 
 #[derive(Resource, Default)]
 struct RenderedState {
@@ -94,34 +110,75 @@ fn render_pos(s: &VesselState) -> Vec3 {
 }
 
 fn main() {
-    // M5 chunk 12: stock KSP1 restores the career from persistent.sfs
-    // at startup. Load the saved career triple when a save exists;
-    // fall back to fresh stock defaults otherwise (a corrupt save warns
-    // on stderr but never bricks the app).
-    let (tech, career, science) = match persistence::load_career() {
-        Ok(Some(loaded)) => (loaded.tech, loaded.career, loaded.science),
-        Ok(None) => (TechState::new(), CareerState::new(), ScienceStore::new()),
+    // Phase 1 #1: stock KSP restores the career — and the vessel you were
+    // flying — from persistent.sfs at startup, resuming into the saved
+    // scene. A corrupt save warns on stderr but never bricks the app.
+    let (tech, career, science, mode, sim) = match persistence::load_game_default() {
+        Ok(Some(g)) if g.scene == "Flight" => {
+            if let (Some(vessel), Some(state)) = (g.vessel, g.vessel_state) {
+                (
+                    g.tech,
+                    g.career,
+                    g.science,
+                    GameMode::Flight,
+                    Sim {
+                        vessel,
+                        state,
+                        accumulator: 0.0,
+                    },
+                )
+            } else {
+                eprintln!("warning: saved scene is Flight but no vessel — opening the VAB");
+                (
+                    g.tech,
+                    g.career,
+                    g.science,
+                    GameMode::Vab,
+                    placeholder_sim(),
+                )
+            }
+        }
+        Ok(Some(g)) => (
+            g.tech,
+            g.career,
+            g.science,
+            GameMode::Vab,
+            placeholder_sim(),
+        ),
+        Ok(None) => (
+            TechState::new(),
+            CareerState::new(),
+            ScienceStore::new(),
+            GameMode::Vab,
+            placeholder_sim(),
+        ),
         Err(e) => {
             eprintln!("warning: {e} — starting a fresh career");
-            (TechState::new(), CareerState::new(), ScienceStore::new())
+            (
+                TechState::new(),
+                CareerState::new(),
+                ScienceStore::new(),
+                GameMode::Vab,
+                placeholder_sim(),
+            )
         }
     };
+    // Resume the saved throttle + attitude so a resumed flight continues
+    // exactly where it left off (flight::step drives the vessel throttle
+    // from FlightControl every tick).
+    let resume_throttle = sim.vessel.throttle;
+    let resume_sas_target = sim.state.pitch;
 
     let mut app = App::new();
     app.add_plugins(DefaultPlugins)
-        .insert_resource(Sim {
-            // Placeholder until LAUNCH replaces it with the built vessel.
-            vessel: template_rocket("Nex-1"),
-            state: VesselState::on_pad(),
-            accumulator: 0.0,
-        })
+        .insert_resource(sim)
         .insert_resource(FlightControl {
-            throttle: 1.0,
-            sas_target: 0.0,
+            throttle: resume_throttle,
+            sas_target: resume_sas_target,
             sas_on: true,
         })
         .insert_resource(RenderedState::default())
-        .insert_resource(GameMode::Vab)
+        .insert_resource(mode)
         .insert_resource(VabState::default())
         // M5 career state (M5 chunk 12: restored from the save file when
         // one exists — fresh career = stock defaults, 25 000 funds,
@@ -167,29 +224,56 @@ fn main() {
                 render_sync,
                 follow_camera,
                 update_hud,
+                return_to_space_center,
             )
                 .chain(),
         );
     app.run();
 
-    // M5 chunk 12: stock writes persistent.sfs on quit — do the same.
-    // Only the career triple persists for now (the flight vessel is a
-    // launch placeholder; vessel/facility saving is a later milestone).
-    let (Some(career), Some(tech), Some(science)) = (
+    // Phase 1 #1: stock KSP1 saves the career — and the vessel you were
+    // flying — to persistent.sfs on quit, resuming into the saved scene at
+    // startup. Persist the career triple, the current scene, and (in flight)
+    // the vessel + its state vector.
+    let (Some(career), Some(tech), Some(science), Some(mode)) = (
         app.world().get_resource::<CareerState>(),
         app.world().get_resource::<TechState>(),
         app.world().get_resource::<ScienceStore>(),
+        app.world().get_resource::<GameMode>(),
     ) else {
         return;
     };
-    if let Err(e) = persistence::save_career(career, tech, science) {
-        eprintln!("failed to save career: {e}");
+    let scene = match *mode {
+        GameMode::Flight => "Flight",
+        _ => "Vab",
+    };
+    // Only a live flight vessel is saved; the VAB placeholder (and any
+    // other non-flight mode) saves no vessel.
+    let vessel = if *mode == GameMode::Flight {
+        app.world()
+            .get_resource::<Sim>()
+            .map(|sim| persistence::flight_from_parts(&sim.vessel, &sim.state))
+    } else {
+        None
+    };
+    if let Err(e) = persistence::save_game_default(career, tech, science, scene, vessel.as_ref()) {
+        eprintln!("failed to save: {e}");
     }
 }
 
-fn setup(mut commands: Commands) {
+fn setup(
+    mut commands: Commands,
+    mode: Res<GameMode>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
     commands.insert_resource(ClearColor(Srgba::hex("#87b5e5").unwrap().into()));
-    vab_ui::setup_vab(&mut commands);
+    // Phase 1 #1: boot into the saved scene. A resumed flight spawns the
+    // flight scene; anything else opens the VAB (the space-center hub).
+    if *mode == GameMode::Flight {
+        setup_flight(commands, &mut meshes, &mut materials);
+    } else {
+        vab_ui::setup_vab(&mut commands);
+    }
 }
 
 /// M6: replace Bevy's bundled `FiraMono-subset` default font with DejaVu
@@ -220,6 +304,7 @@ fn setup_flight(
 ) {
     // Ground (top face at y = 0).
     commands.spawn((
+        FlightScene,
         Mesh3d(meshes.add(Cuboid::new(8000.0, 1.0, 8000.0))),
         MeshMaterial3d(materials.add(StandardMaterial {
             base_color: Srgba::hex("#5a7247").unwrap().into(),
@@ -231,6 +316,7 @@ fn setup_flight(
 
     // Launch pad mark.
     commands.spawn((
+        FlightScene,
         Mesh3d(meshes.add(Cuboid::new(6.0, 0.2, 6.0))),
         MeshMaterial3d(materials.add(StandardMaterial {
             base_color: Srgba::hex("#444444").unwrap().into(),
@@ -241,6 +327,7 @@ fn setup_flight(
 
     // Sun.
     commands.spawn((
+        FlightScene,
         DirectionalLight {
             illuminance: 4_000.0,
             ..default()
@@ -249,10 +336,11 @@ fn setup_flight(
     ));
 
     // Rocket root (part visuals are children, rebuilt on staging).
-    commands.spawn((RocketRoot, Transform::default()));
+    commands.spawn((FlightScene, RocketRoot, Transform::default()));
 
     // Camera.
     commands.spawn((
+        FlightScene,
         Camera3d::default(),
         Transform::from_xyz(60.0, 25.0, 90.0).looking_at(Vec3::Y * 8.0, Vec3::Y),
     ));
@@ -268,12 +356,15 @@ fn setup_flight(
         )
     };
     let hud = |top: f32| {
-        (Node {
-            position_type: PositionType::Absolute,
-            left: px(16.0),
-            top: px(top),
-            ..default()
-        },)
+        (
+            FlightScene,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(16.0),
+                top: px(top),
+                ..default()
+            },
+        )
     };
     let altitude = commands.spawn((mk("Altitude: 0 m"), hud(16.0))).id();
     let speed = commands.spawn((mk("Speed: 0 m/s"), hud(40.0))).id();
@@ -290,7 +381,8 @@ fn setup_flight(
     let reputation = commands.spawn((mk("Reputation: 0"), hud(256.0))).id();
     let hint = commands
         .spawn((
-            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS · G: gear"),
+            FlightScene,
+            Text::new("Space: stage · W/S: SAS pitch · Shift/Ctrl: throttle · T: SAS · G: gear · B: space center"),
             TextFont {
                 font_size: FontSize::Px(14.0),
                 ..default()
@@ -317,6 +409,36 @@ fn setup_flight(
         funds,
         reputation,
     });
+}
+
+/// Phase 1 #1: return to the space center from flight (the `B` key). Mirrors
+/// stock KSP's "return to space center" — the whole flight scene is despawned
+/// and the VAB (the hub) is rebuilt. The career/tech/science resources
+/// persist; only the transient flight scene is torn down.
+fn return_to_space_center(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut mode: ResMut<GameMode>,
+    mut rendered: ResMut<RenderedState>,
+    query: Query<Entity, Or<(With<FlightScene>, With<PartVisual>)>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    if *mode != GameMode::Flight {
+        return;
+    }
+    if !keys.just_pressed(KeyCode::KeyB) {
+        return;
+    }
+    for entity in &query {
+        commands.entity(entity).despawn_children();
+        commands.entity(entity).despawn();
+    }
+    rendered.visuals.clear();
+    rendered.part_count = 0;
+    rendered.ignition_sig = 0;
+    *mode = GameMode::Vab;
+    vab_ui::setup_vab(&mut commands);
 }
 
 fn simulate(
