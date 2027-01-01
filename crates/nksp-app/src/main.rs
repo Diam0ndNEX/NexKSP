@@ -1222,8 +1222,11 @@ fn update_audio(
     ctrl: Res<FlightControl>,
     keys: Res<ButtonInput<KeyCode>>,
     mut audio: ResMut<AudioAssets>,
-    mut engine_sink: Query<&mut AudioSink, With<EngineLoop>>,
-    mut music_sink: Query<&mut AudioSink, With<MusicLoop>>,
+    // B0001: With<A> + With<B> are NOT provably disjoint for Bevy's
+    // static state detection — the Without clauses make the two
+    // &mut AudioSink queries conflict-free.
+    mut engine_sink: Query<&mut AudioSink, (With<EngineLoop>, Without<MusicLoop>)>,
+    mut music_sink: Query<&mut AudioSink, (With<MusicLoop>, Without<EngineLoop>)>,
     mut commands: Commands,
 ) {
     if *mode != GameMode::Flight {
