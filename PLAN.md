@@ -745,6 +745,28 @@ dev-log entry in this file (status updates below).
   **183 tests (sim 143 + app 40), 0 failures** (+12: recovery
   economy ×5, flight-milestone logic ×7). ROADMAP.md item 2 ticked
   with the interplanetary limitation noted.
+- 2027-01-01 — **Phase 1 #3–#7: the functional game is complete.**
+  One batch (gate #24): **#3 docking & rendezvous** — `nksp_sim::docking`
+  (relative motion, gentle-contact dock 3 m / 2 m/s, momentum-
+  conserving merge with stage remapping) + tracking-station PLACE
+  TARGET (passive 120 km circular-orbit target, blue visuals, HUD
+  range/closing line). **#4 spaceplanes** — `PartDef.lift_area_m2`
+  + `VesselState::on_runway` (winged craft launch horizontally),
+  linear-AoA lift with stall clamp + CoP pitch torque in flight.rs,
+  R.A.P.I.E.R `air_breathing` thrust scaling with atmosphere, wing
+  lift-area table in vab.rs, `liftAreaM2`/`airBreathing` save fields
+  (optional, back-compatible). **#5 EVA** — `nksp_sim::eva` (E
+  launches/boards the kerbal from a command pod; MNSI-class jetpack
+  with fuel burn, W/S thrust tilt, Space toggle, ground contact +
+  drag; point-entity approximation of stock's KerbalEVA FSM).
+  **#6 asteroids/comets + water** — water was already live (ocean =
+  alt < 0, documented); `nksp_sim::asteroids` (vis-viva eccentric
+  orbits, energy-conserving propagation) + PLACE ASTEROID + 100 m
+  encounter notification. **#7 sound & music** — `tools/gen_audio.py`
+  generates the WAV assets (engine rumble loop throttle-driven,
+  impact/splash/stage one-shots on state edges, 32 s Am–F–C–G music
+  loop; M mutes). ROADMAP.md items 3–7 ticked with the documented
+  approximations.
 
 ## 7. Constants (Kerbin, KSP wiki values)
 

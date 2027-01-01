@@ -28,6 +28,13 @@ pub const CONTROL_TORQUE_MAX: f64 = 5.0e5;
 /// SAS attitude-hold PD gains. Kp = Kd = 4 gives critical damping (ζ = 1),
 /// ω_n = 2 rad/s.
 const SAS_KP: f64 = 4.0;
+
+/// Phase 1 #4: lift-curve slope, 1/rad — the linear angle-of-attack
+/// model's gain (stock derives CL from the .mu mesh; documented
+/// stand-in until the art stage).
+const LIFT_CL_SLOPE: f64 = 4.0;
+/// Phase 1 #4: maximum lift coefficient (stall clamp).
+const LIFT_CL_MAX: f64 = 1.4;
 const SAS_KD: f64 = 4.0;
 
 /// Kinematic state of a vessel.
@@ -50,6 +57,17 @@ impl VesselState {
             pos: [KERBIN.radius_m, 0.0, 0.0],
             vel: [0.0; 3],
             pitch: 0.0,
+            pitch_rate: 0.0,
+        }
+    }
+
+    /// Phase 1 #4: runway start — on the ground, nose along the
+    /// downrange direction (horizontal): spaceplane takeoffs.
+    pub fn on_runway() -> Self {
+        Self {
+            pos: [KERBIN.radius_m, 0.0, 0.0],
+            vel: [0.0; 3],
+            pitch: std::f64::consts::FRAC_PI_2,
             pitch_rate: 0.0,
         }
     }
@@ -86,6 +104,27 @@ pub struct ControlInput {
 }
 
 /// Advance the simulation by one fixed tick (1/50 s) around `body`.
+/// Phase 1 #4: total wing lift (N) at the current state — 0 when
+/// airless, stationary or wingless. Used for the liftoff test and
+/// the aero force block.
+///
+/// Model: CL = clamp(LIFT_CL_SLOPE·sin(α), ±LIFT_CL_MAX) with α the
+/// signed angle of attack (body axis vs velocity) in the launch
+/// plane; L = ½ρv²·A·CL. Documented stand-in for stock's
+/// mesh-derived aero (the art stage supplies real bounds).
+fn wing_lift_n(v: &crate::vessel::Vessel, s: &VesselState, rho: f64) -> f64 {
+    let lift_area: f64 = v.parts.iter().map(|p| p.def.lift_area_m2).sum();
+    let v_len = norm3(s.vel);
+    if rho <= 0.0 || v_len <= 1e-6 || lift_area <= 0.0 {
+        return 0.0;
+    }
+    let body_up = [s.pitch.cos(), s.pitch.sin(), 0.0];
+    let v_hat = [s.vel[0] / v_len, s.vel[1] / v_len, s.vel[2] / v_len];
+    let sin_aoa = body_up[0] * v_hat[1] - body_up[1] * v_hat[0];
+    let cl = (LIFT_CL_SLOPE * sin_aoa).clamp(-LIFT_CL_MAX, LIFT_CL_MAX);
+    0.5 * rho * v_len * v_len * lift_area * cl
+}
+
 pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Body) {
     v.throttle = input.throttle.clamp(0.0, 1.0);
 
@@ -123,7 +162,10 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
         crate::landing::step_legs(v, DT);
         if v.landed {
             let weight = m * body.mu / (r_len * r_len);
-            if v.thrust_n() * v.throttle <= weight {
+            // Phase 1 #4: wing lift counts toward liftoff — a
+            // spaceplane lifts off the runway before its thrust
+            // alone exceeds weight.
+            if v.thrust_n() * v.throttle + wing_lift_n(v, s, rho) <= weight {
                 return;
             }
             v.landed = false; // liftoff
@@ -139,9 +181,10 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
     crate::landing::step_legs(v, DT);
     let cda = v.cda();
     let inertia = v.inertia_pitch();
-    if inertia <= 0.0 {
-        return;
-    }
+    // Phase 1 #4: a single point-mass vessel has zero pitch inertia —
+    // it cannot rotate, but it still flies (asteroids, gliders). The
+    // pitch dynamics are gated on inertia > 0 instead of returning
+    // early and killing the whole tick.
 
     let up_hat = [s.pos[0] / r_len, s.pos[1] / r_len, s.pos[2] / r_len];
 
@@ -155,9 +198,13 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
 
     // --- Drag: ½ρv²·CdA opposing the relative wind, applied at the CoP ---
     let v_len = norm3(s.vel);
+    let v_hat = if v_len > 1e-6 {
+        [s.vel[0] / v_len, s.vel[1] / v_len, s.vel[2] / v_len]
+    } else {
+        [0.0; 3]
+    };
     if rho > 0.0 && v_len > 1e-6 {
         let drag_mag = 0.5 * rho * v_len * v_len * cda;
-        let v_hat = [s.vel[0] / v_len, s.vel[1] / v_len, s.vel[2] / v_len];
         let f_drag = [
             -drag_mag * v_hat[0],
             -drag_mag * v_hat[1],
@@ -170,6 +217,36 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
         // along the body axis. Stable when CoP is aft of (below) CoM.
         let u_cross_f = body_up[0] * f_drag[1] - body_up[1] * f_drag[0];
         torque += (cop - com) * u_cross_f;
+    }
+
+    // --- Phase 1 #4: wing lift. Lift acts perpendicular to the
+    // velocity, in the body-axis/velocity plane, applied at the CoP
+    // (pitch torque like drag). The magnitude comes from
+    // `wing_lift_n` (linear AoA model, stall-clamped).
+    if rho > 0.0 && v_len > 1e-6 {
+        let lift_mag = wing_lift_n(v, s, rho);
+        if lift_mag != 0.0 {
+            let b_dot_v = dot3(body_up, v_hat);
+            let mut l_dir = [
+                body_up[0] - b_dot_v * v_hat[0],
+                body_up[1] - b_dot_v * v_hat[1],
+                body_up[2] - b_dot_v * v_hat[2],
+            ];
+            let l_len = norm3(l_dir);
+            if l_len > 1e-9 {
+                l_dir = [l_dir[0] / l_len, l_dir[1] / l_len, l_dir[2] / l_len];
+                let f_lift = [
+                    lift_mag * l_dir[0],
+                    lift_mag * l_dir[1],
+                    lift_mag * l_dir[2],
+                ];
+                force[0] += f_lift[0];
+                force[1] += f_lift[1];
+                force[2] += f_lift[2];
+                let u_cross_l = body_up[0] * f_lift[1] - body_up[1] * f_lift[0];
+                torque += (cop - com) * u_cross_l;
+            }
+        }
     }
 
     // --- M4 heating: convective/radiative part temperatures, heat-shield
@@ -216,9 +293,11 @@ pub fn step(v: &mut Vessel, s: &mut VesselState, input: &ControlInput, body: &Bo
         s.vel[i] += force[i] * inv_m * DT;
         s.pos[i] += s.vel[i] * DT;
     }
-    s.pitch_rate += torque / inertia * DT;
-    s.pitch = (s.pitch + s.pitch_rate * DT).clamp(-std::f64::consts::PI, std::f64::consts::PI);
-    s.pitch_rate = s.pitch_rate.clamp(-3.0, 3.0);
+    if inertia > 0.0 {
+        s.pitch_rate += torque / inertia * DT;
+        s.pitch = (s.pitch + s.pitch_rate * DT).clamp(-std::f64::consts::PI, std::f64::consts::PI);
+        s.pitch_rate = s.pitch_rate.clamp(-3.0, 3.0);
+    }
 
     // --- Ground constraints after integration ---
     let r_new = norm3(s.pos);
@@ -335,5 +414,105 @@ mod tests {
         eprintln!("apex = {max_alt:.0} m, flight time = {t:.0} s");
         assert!(max_alt >= 45_000.0, "apex only {max_alt:.0} m");
         assert!(t > 60.0);
+    }
+
+    // ── Phase 1 #4: wing lift ─────────────────────────────────────────
+
+    /// A 200 kg glider: one wing part with a 10 m² reference area.
+    fn winged_vessel() -> crate::vessel::Vessel {
+        crate::vessel::Vessel::new(
+            "glider",
+            vec![crate::vessel::part(
+                crate::vessel::PartDef {
+                    name: "Delta Wing",
+                    mass_dry_kg: 200.0,
+                    fuel_kg: 0.0,
+                    length_m: 0.5,
+                    radius_m: 0.5,
+                    engine: None,
+                    drag_cd: 1.0,
+                    drag_area_m2: 1.0,
+                    lift_area_m2: 10.0,
+                },
+                None,
+                None,
+            )],
+        )
+    }
+
+    #[test]
+    fn wing_lift_curves_the_glider() {
+        let idle = ControlInput::default();
+        // Nose-up relative to the flight path (body axis radial,
+        // velocity downrange): positive AoA → lift pushes the
+        // radial velocity outward.
+        let mut v = winged_vessel();
+        let mut s = VesselState {
+            pos: [KERBIN.radius_m + 1000.0, 0.0, 0.0],
+            vel: [0.0, 200.0, 0.0],
+            pitch: 0.0,
+            pitch_rate: 0.0,
+        };
+        step(&mut v, &mut s, &idle, &KERBIN);
+        assert!(
+            s.vel[0] > 0.0,
+            "lift should raise the radial velocity, got {}",
+            s.vel[0]
+        );
+        // Nose along the flight path: zero AoA → zero lift; gravity
+        // alone pulls the radial velocity negative.
+        let mut v2 = winged_vessel();
+        let mut s2 = VesselState {
+            pos: [KERBIN.radius_m + 1000.0, 0.0, 0.0],
+            vel: [0.0, 200.0, 0.0],
+            pitch: std::f64::consts::FRAC_PI_2,
+            pitch_rate: 0.0,
+        };
+        step(&mut v2, &mut s2, &idle, &KERBIN);
+        assert!(
+            s2.vel[0] < 0.0,
+            "no AoA → no lift, got {}",
+            s2.vel[0]
+        );
+    }
+
+    #[test]
+    fn air_breathing_thrust_scales_with_atmosphere() {
+        use crate::vessel::{EngineDef, Vessel};
+        let mut v = Vessel::new(
+            "jet",
+            vec![crate::vessel::part(
+                crate::vessel::PartDef {
+                    name: "CR-7 R.A.P.I.E.R. Engine",
+                    mass_dry_kg: 3000.0,
+                    fuel_kg: 0.0,
+                    length_m: 1.2,
+                    radius_m: 0.5,
+                    engine: Some(EngineDef {
+                        thrust_n: 180_000.0,
+                        isp_s: 2100.0,
+                        vac_isp_s: 2600.0,
+                        air_breathing: true,
+                    }),
+                    drag_cd: 1.0,
+                    drag_area_m2: 0.5,
+                    lift_area_m2: 0.0,
+                },
+                None,
+                Some(1),
+            )],
+        );
+        v.parts[0].ignited = true;
+        // Jets breathe: thrust scales with the pressure ratio.
+        v.atm_ratio = 1.0;
+        assert!((v.thrust_n() - 180_000.0).abs() < 1e-6);
+        v.atm_ratio = 0.5;
+        assert!((v.thrust_n() - 90_000.0).abs() < 1e-6);
+        v.atm_ratio = 0.0;
+        assert!(v.thrust_n().abs() < 1e-9);
+        // Rockets are atmosphere-independent.
+        v.parts[0].def.engine.as_mut().unwrap().air_breathing = false;
+        v.atm_ratio = 0.0;
+        assert!((v.thrust_n() - 180_000.0).abs() < 1e-6);
     }
 }

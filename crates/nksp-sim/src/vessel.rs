@@ -30,6 +30,10 @@ pub struct PartDef {
     pub drag_cd: f64,
     /// Drag cross-section area, m².
     pub drag_area_m2: f64,
+    /// Phase 1 #4: wing reference (planform) area, m² — 0 for
+    /// non-wing parts. Lift = ½ρv²·CL(α)·A perpendicular to the
+    /// velocity (see flight.rs `wing_lift_n`).
+    pub lift_area_m2: f64,
 }
 
 /// Engine characteristics from the stock GameData (see part_stats).
@@ -49,6 +53,10 @@ pub struct EngineDef {
     pub isp_s: f64,
     /// Vacuum specific impulse, s (atmosphereCurve key 0).
     pub vac_isp_s: f64,
+    /// Phase 1 #4: air-breathing (jet) engine — thrust scales with
+    /// the local atmosphere (stock R.A.P.I.E.R jet mode); rockets
+    /// are false.
+    pub air_breathing: bool,
 }
 
 /// Runtime instance of a part.
@@ -215,7 +223,17 @@ impl Vessel {
             .iter()
             .filter(|p| p.ignited)
             .filter_map(|p| p.def.engine.as_ref())
-            .map(|e| e.thrust_n)
+            // Phase 1 #4: air-breathing engines breathe the local
+            // atmosphere — their thrust scales with the pressure
+            // ratio (stock R.A.P.I.E.R jet mode); rockets are
+            // atmosphere-independent.
+            .map(|e| {
+                if e.air_breathing {
+                    e.thrust_n * self.atm_ratio
+                } else {
+                    e.thrust_n
+                }
+            })
             .sum()
     }
 
@@ -346,9 +364,11 @@ fn engine_part(
             thrust_n: s.max_thrust_n,
             isp_s: s.sl_isp_s,
             vac_isp_s: s.vac_isp_s,
+            air_breathing: false,
         }),
         drag_cd: 0.8,
         drag_area_m2: std::f64::consts::PI * radius_m * radius_m,
+        lift_area_m2: 0.0,
     }
 }
 
@@ -369,6 +389,7 @@ fn tank_part(
         engine: None,
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * radius_m * radius_m,
+        lift_area_m2: 0.0,
     }
 }
 
@@ -418,6 +439,7 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         engine: None,
         drag_cd: 1.0,
         drag_area_m2: 2.0,
+        lift_area_m2: 0.0,
     };
     let tank_1 = tank_part(
         "Kerbodyne S3-14400 Fuel Tank",
@@ -434,6 +456,7 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
+        lift_area_m2: 0.0,
     };
     // Stage 2: clustered Wolfhounds (2x RE-J10). See the design note
     // above — a single Wolfhound lofts this stack.
@@ -447,9 +470,11 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
             thrust_n: part_stats::WOLFHOUND.max_thrust_n * 2.0,
             isp_s: part_stats::WOLFHOUND.sl_isp_s,
             vac_isp_s: part_stats::WOLFHOUND.vac_isp_s,
+            air_breathing: false,
         }),
         drag_cd: 0.8,
         drag_area_m2: std::f64::consts::PI * 0.55 * 0.55,
+        lift_area_m2: 0.0,
     };
     let tank_2 = tank_part(
         "Kerbodyne S3-14400 Fuel Tank (2)",
@@ -466,6 +491,7 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
+        lift_area_m2: 0.0,
     };
     // Stage 3: ascent orbital stage. Dropped at stage 4.
     let engine_3 = engine_part("RE-J10 \"Wolfhound\"", part_stats::WOLFHOUND, 1.6, 0.55);
@@ -484,6 +510,7 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * 1.875 * 1.875,
+        lift_area_m2: 0.0,
     };
     // Stage 4: circularization stage — a light, high-mass-ratio stack
     // (Cheetah + S3-3600) so the ~0.6 km/s apoapsis round-out keeps a
@@ -504,6 +531,7 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.8,
         drag_area_m2: 1.13,
+        lift_area_m2: 0.0,
     };
     let chute = PartDef {
         name: "Mk16 Parachute",
@@ -514,6 +542,7 @@ pub fn template_rocket_orbital(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.8,
         drag_area_m2: 0.66,
+        lift_area_m2: 0.0,
     };
 
     Vessel::new(
@@ -556,6 +585,7 @@ pub fn template_rocket(name: &str) -> Vessel {
         engine: None,
         drag_cd: 1.0,
         drag_area_m2: 2.0,
+        lift_area_m2: 0.0,
     };
     let tank_1 = tank_part("Rockomax Jumbo-64", part_stats::JUMBO_64, 4.0, 1.25);
     let decoupler_1 = PartDef {
@@ -567,6 +597,7 @@ pub fn template_rocket(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * 1.25 * 1.25,
+        lift_area_m2: 0.0,
     };
     let engine_2 = engine_part("LV-T30 \"Reliant\"", part_stats::RELIANT, 1.2, 0.5);
     let tank_2 = tank_part("Rockomax X200-32", part_stats::X200_32, 3.0, 0.625);
@@ -579,6 +610,7 @@ pub fn template_rocket(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.5,
         drag_area_m2: std::f64::consts::PI * 0.625 * 0.625,
+        lift_area_m2: 0.0,
     };
     let pod = PartDef {
         name: "Mk1 Command Pod",
@@ -589,6 +621,7 @@ pub fn template_rocket(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.8,
         drag_area_m2: 1.13,
+        lift_area_m2: 0.0,
     };
     let chute = PartDef {
         name: "Mk16 Parachute",
@@ -599,6 +632,7 @@ pub fn template_rocket(name: &str) -> Vessel {
         engine: None,
         drag_cd: 0.8,
         drag_area_m2: 0.66,
+        lift_area_m2: 0.0,
     };
 
     Vessel::new(

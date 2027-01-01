@@ -107,6 +107,32 @@ fn dimensions_for(cp: &CatalogPart) -> (f64, f64, f64, f64) {
     }
 }
 
+/// Phase 1 #4: wing reference area, m² — name-based (documented
+/// approximation; stock derives lift from the .mu mesh, and the art
+/// stage will replace this table with real bounds). Any part whose
+/// title contains "Wing" lifts; the table sizes the stock families.
+fn lift_area_for(cp: &CatalogPart) -> f64 {
+    match cp.name {
+        "airlinerMainWing" => 30.0,
+        "deltaWing" => 10.0,
+        "delta_small" => 4.0,
+        _ => {
+            let t = cp.title.to_lowercase();
+            if t.contains("wing") {
+                // Winglets and connectors are small; everything else
+                // (structural/swept wings) gets a generic planform.
+                if t.contains("winglet") || t.contains("connector") {
+                    1.5
+                } else {
+                    6.0
+                }
+            } else {
+                0.0
+            }
+        }
+    }
+}
+
 /// Build a vessel from catalog parts.
 ///
 /// `specs` is in **VAB placement order: root (top) first**, then each
@@ -179,9 +205,11 @@ pub fn build_vessel(vessel_name: &str, specs: &[VabPartSpec]) -> Result<Vessel, 
                 thrust_n: e.thrust_n,
                 isp_s: e.sl_isp_s,
                 vac_isp_s: e.vac_isp_s,
+                air_breathing: e.air_breathing,
             }),
             drag_cd: cd,
             drag_area_m2: area,
+            lift_area_m2: lift_area_for(cp),
         };
 
         // Staging (KSP inverseStage -> internal 1-based press numbers).

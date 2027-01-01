@@ -17,6 +17,10 @@
 //!   funds (part value × the launch-site distance factor), the
 //!   [`ContractEvent::VesselRecovered`] milestone feeds Mission
 //!   Control, and the [`Sim`] resets to the placeholder vessel.
+//! - **PLACE TARGET** (Phase 1 #3) places the passive rendezvous
+//!   target: [`nksp_sim::docking::rendezvous_target`] — a pod +
+//!   Clamp-O-Tron in a circular orbit downrange of the pad. The
+//!   flight HUD shows the relative motion; gentle contact docks.
 //! - The list shows each tracked vessel's name, situation, dominant
 //!   body, mass and altitude.
 //!
@@ -46,9 +50,10 @@ use nksp_sim::recovery;
 use nksp_sim::tracking::{TrackedVessel, TrackingStation, snapshot};
 use nksp_sim::vessel::Vessel;
 
-use super::Sim;
 use super::contracts_ui::ContractManager;
+use super::RendezvousTarget;
 use super::placeholder_sim;
+use super::Sim;
 use super::vab_ui::{GameMode, VabState, setup_vab};
 
 // ── Markers ────────────────────────────────────────────────────────────
@@ -69,6 +74,11 @@ pub enum TrackingActionKind {
     /// Phase 1 #2: recover the career's current vessel (stock-scaled
     /// funds + the VesselRecovered contract milestone).
     Recover,
+    /// Phase 1 #3: place the passive rendezvous target.
+    PlaceTarget,
+    /// Phase 1 #6: place an asteroid (eccentric orbit) as the
+    /// rendezvous target.
+    PlaceAsteroid,
     /// Return to the VAB.
     Back,
 }
@@ -275,20 +285,41 @@ pub fn setup_tracking(commands: &mut Commands) {
         .id();
 
     commands.spawn(button(
-        "TRACK ACTIVE VESSEL",
+        "TRACK ACTIVE",
         TrackingActionKind::TrackActive,
         28.0,
         636.0,
-        260.0,
+        186.0,
         44.0,
         ACCENT,
     ));
     commands.spawn(button(
-        "RECOVER VESSEL",
+        "RECOVER",
         TrackingActionKind::Recover,
-        300.0,
+        226.0,
         636.0,
-        220.0,
+        160.0,
+        44.0,
+        ACCENT,
+    ));
+    // Phase 1 #3: place the passive rendezvous target (circular
+    // orbit, downrange of the pad).
+    commands.spawn(button(
+        "PLACE TARGET",
+        TrackingActionKind::PlaceTarget,
+        398.0,
+        636.0,
+        210.0,
+        44.0,
+        ACCENT,
+    ));
+    // Phase 1 #6: place an asteroid (eccentric orbit) as the target.
+    commands.spawn(button(
+        "PLACE ASTEROID",
+        TrackingActionKind::PlaceAsteroid,
+        620.0,
+        636.0,
+        190.0,
         44.0,
         ACCENT,
     ));
@@ -312,6 +343,7 @@ pub fn tracking_ui_system(
     mut mode: ResMut<GameMode>,
     mut reg: ResMut<TrackingRegistry>,
     mut sim: ResMut<Sim>,
+    mut target: ResMut<RendezvousTarget>,
     mut career: ResMut<CareerState>,
     mut contracts: ResMut<ContractManager>,
     mut hud: ResMut<TrackingHud>,
@@ -352,6 +384,44 @@ pub fn tracking_ui_system(
                     "Recovered {name} — paid {:.0} funds.",
                     report.funds
                 ));
+                reg.dirty = true;
+            }
+            TrackingActionKind::PlaceTarget => {
+                // Phase 1 #3: place the passive rendezvous target —
+                // a pod + Clamp-O-Tron in a circular orbit, downrange
+                // of the pad. Replaces any existing target.
+                let (vessel, state) = nksp_sim::docking::rendezvous_target(
+                    nksp_sim::docking::TARGET_ALTITUDE_M,
+                    nksp_sim::docking::TARGET_DOWNRANGE_M,
+                );
+                target.vessel = Some(vessel);
+                target.state = Some(state);
+                target.notice = None;
+                target.asteroid_encountered = false;
+                reg.message = Some(format!(
+                    "Rendezvous target placed: {:.0} km circular orbit, {:.0} km downrange. Launch and match its orbit to dock.",
+                    nksp_sim::docking::TARGET_ALTITUDE_M / 1000.0,
+                    nksp_sim::docking::TARGET_DOWNRANGE_M / 1000.0
+                ));
+                reg.dirty = true;
+            }
+            TrackingActionKind::PlaceAsteroid => {
+                // Phase 1 #6: place an asteroid — an eccentric
+                // orbit (150 km periapsis, e = 0.25) as the
+                // rendezvous target. Replaces any existing target.
+                // v1 asteroids are rendezvous/encounter targets
+                // (no docking port aboard — see nksp_sim::asteroids).
+                let (vessel, state) =
+                    nksp_sim::asteroids::asteroid_target(150_000.0, 0.25);
+                target.vessel = Some(vessel);
+                target.state = Some(state);
+                target.notice = None;
+                target.asteroid_encountered = false;
+                reg.message = Some(
+                    "Asteroid placed: 150 km periapsis, e = 0.25. Launch and \
+                     rendezvous — fly within 100 m for an encounter."
+                        .to_string(),
+                );
                 reg.dirty = true;
             }
             TrackingActionKind::Back => {

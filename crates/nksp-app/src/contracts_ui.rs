@@ -665,7 +665,12 @@ mod tests {
                     body: b,
                     points: 5.0,
                 },
-                "ARM" | "Satellite" | "Sentinel" | "VesselRepair" | "OrbitalConstruction" => {
+                "ARM" => ContractEvent::AsteroidEncounter {
+                    // Phase 1 #6: the redirect completes on an
+                    // asteroid encounter, not a bare orbit.
+                    vessel: vi(0.0, false, false),
+                },
+                "Satellite" | "Sentinel" | "VesselRepair" | "OrbitalConstruction" => {
                     ContractEvent::ReachedOrbit {
                         body: b,
                         eccentricity: 0.1,

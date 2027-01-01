@@ -10,12 +10,15 @@
 //! - Determinism: no HashMap iteration in physics paths, seeded RNG only.
 
 pub mod atmo;
+pub mod asteroids;
 pub mod bodies;
 pub mod career;
 pub mod catalog;
 pub mod contract_defs;
 pub mod contracts;
 pub mod designs;
+pub mod docking;
+pub mod eva;
 pub mod flight;
 pub mod gear;
 pub mod heating;

@@ -24,11 +24,11 @@ makes it a real KSP.
   recovery funds. Limitation: the app flies a single Kerbin-centric
   vessel, so only Kerbin-body contracts complete in game; Mun/Minmus/
   Duna targets wait for interplanetary flight (item 6 / phase 1 #6).
-- [ ] 3. **Docking & rendezvous** — docking ports, two vessels meeting, merging into one ship.
-- [ ] 4. **Spaceplanes + SPH** — lift/drag for wings, control surfaces, air-breathing engines; spaceplane hangar + runway.
-- [ ] 5. **EVA** — kerbals spacewalking and returning.
-- [ ] 6. **Asteroids/comets + water** — special targets; ocean/terrain mask so splashdown works.
-- [ ] 7. **Sound & music** — engine/impact/UI audio + KSP-style music.
+- [x] 3. **Docking & rendezvous** — docking ports, two vessels meeting, merging into one ship. *(v1: `nksp_sim::docking` — relative motion, gentle-contact dock (3 m / 2 m/s), momentum-conserving merge with stage remapping; tracking-station PLACE TARGET button spawns a passive 120 km target; auto-dock on contact. Documented approximations: reference-point proximity stands in for 3D port alignment; the target is not persisted across saves.)*
+- [x] 4. **Spaceplanes + SPH** — lift/drag for wings, control surfaces, air-breathing engines; spaceplane hangar + runway. *(v1: `PartDef.lift_area_m2` + `VesselState::on_runway` — winged craft launch horizontally; linear-AoA lift (stall-clamped, CoP-applied pitch torque) in flight.rs; R.A.P.I.E.R `air_breathing` thrust scales with atmosphere; wing lift area table in vab.rs. Documented: no control-surface parts exist in the catalog — fins provide stability via the CoP/CoM torque, as in stock.)*
+- [x] 5. **EVA** — kerbals spacewalking and returning. *(v1: `nksp_sim::eva` — E launches/boards the kerbal from a command pod; MNSI-class jetpack with fuel burn, W/S thrust tilt, Space toggle; ground contact + drag; documented point-entity approximation of stock's KerbalEVA FSM.)*
+- [x] 6. **Asteroids/comets + water** — special targets; ocean/terrain mask so splashdown works. *(Water: already live — `landing.rs` resolves ocean = altitude < 0 (Kerbin sea level is the 0 m reference; documented approximation, PQS terrain is PC-only). Asteroids: `nksp_sim::asteroids` — eccentric-orbit passive bodies (vis-viva placement, energy-conserving propagation); tracking-station PLACE ASTEROID button; encounter notification inside 100 m. Documented: v1 asteroids are rendezvous targets, not docking targets (no port aboard); equatorial orbits only; contract-objective integration is a follow-up.)*
+- [x] 7. **Sound & music** — engine/impact/UI audio + KSP-style music. *(v1: `tools/gen_audio.py` generates the assets (44.1 kHz WAVs, pure stdlib): engine rumble loop (throttle-driven volume + playback rate), impact/splash/stage/click one-shots on state edges, and a 32 s Am–F–C–G ambient music loop; `M` mutes. Documented: synthesized stand-ins — stock's actual audio banks need the game-data extraction (Phase 2).)*
 
 *Done when:* you can build, save, launch, dock, fly a spaceplane, walk on the
 Mun, complete any contract, and reload it all — with sound.

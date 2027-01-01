@@ -143,6 +143,7 @@ mod tests {
             engine: None,
             drag_cd: 0.5,
             drag_area_m2: 1.0,
+            lift_area_m2: 0.0,
         };
         crate::vessel::part(def, None, None)
     }

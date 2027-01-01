@@ -38,7 +38,8 @@
 //!   (`lat`/`lon`/`alt`/`nrm`/`rot`/ORBIT) are written alongside for
 //!   fidelity. A loaded flight resumes bit-identically.
 //! - `NEXPART` sub-block: part-definition stats (`fuelCapacity`,
-//!   `lengthM`, `radiusM`, `dragCd`, `dragAreaM2`, `ignited`, `ENGINE`).
+//!   `lengthM`, `radiusM`, `dragCd`, `dragAreaM2`, `liftAreaM2`,
+//!   `ignited`, `ENGINE` (+ `airBreathing`).
 //!   KSP rebuilds parts from its catalog by name; NexKSP has no catalog
 //!   yet (M3), so defs are stored inline. The `name` field already
 //!   follows the catalog-id convention for a later migration.
@@ -355,6 +356,7 @@ fn part_to_node(p: &Part, index: usize, vessel_name: &str, base_y: f64) -> Confi
     np.set_f64("radiusM", p.def.radius_m);
     np.set_f64("dragCd", p.def.drag_cd);
     np.set_f64("dragAreaM2", p.def.drag_area_m2);
+    np.set_f64("liftAreaM2", p.def.lift_area_m2);
     np.set_bool("ignited", p.ignited);
     if let Some(ls) = p.leg_state {
         np.set_i64(
@@ -372,6 +374,7 @@ fn part_to_node(p: &Part, index: usize, vessel_name: &str, base_y: f64) -> Confi
         en.set_f64("thrustN", e.thrust_n);
         en.set_f64("ispSl", e.isp_s);
         en.set_f64("ispVac", e.vac_isp_s);
+        en.set_bool("airBreathing", e.air_breathing);
         np.add(en);
     }
     n.add(np);
@@ -526,6 +529,9 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
     let drag_area = np
         .get_f64("dragAreaM2")
         .ok_or_else(|| SfsError("NEXPART missing dragAreaM2".to_string()))?;
+    // Phase 1 #4: wing lift area — absent in pre-#4 saves (the wing
+    // then carries no lift on resume; re-launch to rebuild the part).
+    let lift_area = np.get_f64("liftAreaM2").unwrap_or(0.0);
     let ignited = np.get_bool("ignited").unwrap_or(false);
     let engine = match np.node("ENGINE") {
         Some(e) => Some(EngineDef {
@@ -538,6 +544,7 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
             vac_isp_s: e
                 .get_f64("ispVac")
                 .ok_or_else(|| SfsError("ENGINE missing ispVac".to_string()))?,
+            air_breathing: e.get_bool("airBreathing").unwrap_or(false),
         }),
         None => None,
     };
@@ -581,6 +588,7 @@ fn part_from_node(n: &ConfigNode) -> Result<Part, SfsError> {
             engine,
             drag_cd,
             drag_area_m2: drag_area,
+            lift_area_m2: lift_area,
         },
         fuel_kg: fuel,
         ignited,
@@ -993,6 +1001,7 @@ mod tests {
                 engine: None,
                 drag_cd: 0.8,
                 drag_area_m2: 1.13,
+                lift_area_m2: 0.0,
             },
             None,
             None,
@@ -1007,6 +1016,7 @@ mod tests {
                 engine: None,
                 drag_cd: 0.8,
                 drag_area_m2: 0.3,
+                lift_area_m2: 0.0,
             },
             None,
             None,

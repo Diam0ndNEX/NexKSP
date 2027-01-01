@@ -342,6 +342,10 @@ pub enum ContractEvent {
     PartsTested { count: usize },
     /// A flight beat a stock record threshold (Progression contracts).
     RecordFlight { speed_ms: f64, distance_m: f64 },
+    /// Rendezvoused with a placed asteroid within encounter range
+    /// (Phase 1 #6 — the ARM objective; stock redirects to a
+    /// specific asteroid, v1 any placed asteroid counts).
+    AsteroidEncounter { vessel: VesselInfo },
 }
 
 /// What a contract's objective demands (decoded from the type
@@ -353,11 +357,17 @@ pub enum ObjectiveKind {
     Orbit,
     /// Reach orbit around the contract body; vessel mass ≥ target.
     OrbitWithMass,
-    /// Reach orbit around ANY body but Kerbin — the ARM deep-space
-    /// proxy (asteroid redirect itself lands with phase 1 #6).
+    /// Reach orbit around ANY body but Kerbin — the legacy ARM
+    /// deep-space proxy (pre-#6 active contracts keep it; new ARM
+    /// contracts decode to [`ObjectiveKind::AsteroidRendezvous`]).
     DeepSpaceOrbit,
+    /// Rendezvous with a placed asteroid within encounter range —
+    /// the ARM objective (Phase 1 #6 replaced the deep-space proxy).
+    AsteroidRendezvous,
     /// Reach an orbit at least [`COMET_ECCENTICITY`] eccentric — the
-    /// CometDetection proxy (comets themselves land with phase 1 #6).
+    /// CometDetection proxy (comets exist as placeable eccentric
+    /// asteroids since phase 1 #6; the objective stays orbit-based —
+    /// documented).
     EccentricOrbit,
     /// Reach the contract body (orbit, touchdown or splashdown).
     Reach,
@@ -430,9 +440,9 @@ pub fn decode_objective(template: &ContractTypeDef, prestige: Prestige) -> Objec
     };
     let obj = |kind: ObjectiveKind, target: f64, aux: f64| Objective { kind, target, aux };
     match template.id {
-        // Asteroid redirect: no asteroids yet — orbit anything beyond
-        // Kerbin is the documented deep-space proxy.
-        "ARM" => obj(ObjectiveKind::DeepSpaceOrbit, 0.0, 0.0),
+        // Asteroid redirect (Phase 1 #6): rendezvous with a placed
+        // asteroid — the encounter event completes it.
+        "ARM" => obj(ObjectiveKind::AsteroidRendezvous, 0.0, 0.0),
         // Deliver a base of at least the tier's Amount (kg — documented
         // unit assumption; stock checks the delivered base mass).
         "Base" => obj(ObjectiveKind::LandingWithMass, tiered(".Amount"), 0.0),
@@ -468,11 +478,7 @@ pub fn decode_objective(template: &ContractTypeDef, prestige: Prestige) -> Objec
         "Station" => obj(ObjectiveKind::OrbitWithMass, tiered(".Amount"), 0.0),
         // Survey the body's waypoints: the tier's waypoint count
         // (1/2/3) — each waypoint scan proxies a science run.
-        "Survey" => obj(
-            ObjectiveKind::ScienceOnBody,
-            tiered("Waypoints").max(1.0),
-            0.0,
-        ),
+        "Survey" => obj(ObjectiveKind::ScienceOnBody, tiered("Waypoints").max(1.0), 0.0),
         // Test parts in the VAB (stock tests individual parts; the
         // VAB aggregates the design's tests into one event).
         "Test" => obj(ObjectiveKind::PartsTest, 0.0, 0.0),
@@ -557,7 +563,9 @@ impl ContractInstance {
                 _ => false,
             },
             ObjectiveKind::LandingWithFlag => match event {
-                ContractEvent::Landed { body, vessel, .. } => body == &self.body && vessel.has_flag,
+                ContractEvent::Landed { body, vessel, .. } => {
+                    body == &self.body && vessel.has_flag
+                }
                 _ => false,
             },
             ObjectiveKind::LandingWithWheels => match event {
@@ -568,6 +576,9 @@ impl ContractInstance {
             },
             ObjectiveKind::Recovery => matches!(event, ContractEvent::VesselRecovered { .. }),
             ObjectiveKind::PartsTest => matches!(event, ContractEvent::PartsTested { .. }),
+            ObjectiveKind::AsteroidRendezvous => {
+                matches!(event, ContractEvent::AsteroidEncounter { .. })
+            }
             ObjectiveKind::Record => match event {
                 ContractEvent::RecordFlight {
                     speed_ms,
@@ -831,12 +842,18 @@ mod tests {
 
     // ── Phase 1 #2 — per-type completion ───────────────────────────────
 
+    fn encountered() -> ContractEvent {
+        ContractEvent::AsteroidEncounter {
+            vessel: VesselInfo::default(),
+        }
+    }
+
     /// Drive one completion-appropriate event sequence per type; the
     /// caller asserts the contract completed.
     fn complete_with(c: &mut ContractInstance, type_id: &str) -> bool {
         match type_id {
             "ARM" => {
-                c.apply(&orbited("Mun", 0.1));
+                c.apply(&encountered());
             }
             "Base" => {
                 c.apply(&landed("Mun", false, 600.0));
@@ -1010,13 +1027,14 @@ mod tests {
     }
 
     #[test]
-    fn deep_space_orbit_ignores_kerbin() {
+    fn asteroid_rendezvous_completes_arm() {
         let arm = by_id("ARM").unwrap();
         let mut rng = Rng::new(9);
         let mut c = generate(arm, Prestige::Significant, "Kerbin", &mut rng);
         c.accept();
-        assert!(!c.apply(&orbited("Kerbin", 0.1)));
-        assert!(c.apply(&orbited("Duna", 0.2)));
+        // Phase 1 #6: an orbit alone no longer completes the redirect.
+        assert!(!c.apply(&orbited("Duna", 0.2)));
+        assert!(c.apply(&encountered()));
         assert_eq!(c.state, ContractState::Completed);
     }
 
@@ -1078,7 +1096,9 @@ mod tests {
         let mut rng = Rng::new(13);
         let mut c = generate(rec, Prestige::Trivial, "Kerbin", &mut rng);
         c.accept();
-        assert!(c.apply(&ContractEvent::VesselRecovered { pid: "abc".into() }));
+        assert!(c.apply(&ContractEvent::VesselRecovered {
+            pid: "abc".into()
+        }));
 
         let test = by_id("Test").unwrap();
         let mut c2 = generate(test, Prestige::Trivial, "Kerbin", &mut rng);

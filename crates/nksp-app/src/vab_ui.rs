@@ -29,7 +29,7 @@ use super::designs as design_lib;
 use super::flight_events::FlightWatch;
 use super::rd_ui::setup_rd;
 use super::tracking_ui::{TrackingRegistry, setup_tracking};
-use super::{Sim, setup_flight};
+use super::{RendezvousTarget, Sim, setup_flight};
 use nksp_sim::career::CareerState;
 use nksp_sim::contracts::ContractEvent;
 use nksp_sim::flight::VesselState;
@@ -509,7 +509,7 @@ pub fn vab_ui_system(
     mut contracts: ResMut<ContractManager>,
     mut career: ResMut<CareerState>,
     mut reg: ResMut<TrackingRegistry>,
-    mut watch: ResMut<FlightWatch>,
+    mut target: ResMut<RendezvousTarget>,
     clicks: Query<(Entity, &Interaction, &VabAction), Changed<Interaction>>,
     vab_entities: Query<Entity, With<VabUi>>,
     rows: Query<Entity, Or<(With<CatalogRow>, With<BuildRow>)>>,
@@ -630,9 +630,20 @@ pub fn vab_ui_system(
                     }
                     Ok(vessel) => {
                         vab.error = None;
+                        // Phase 1 #4: spaceplanes launch from a
+                        // runway (horizontal, nose downrange);
+                        // everything else from the pad (vertical).
+                        let has_wings = vessel
+                            .parts
+                            .iter()
+                            .any(|p| p.def.lift_area_m2 > 0.0);
                         *sim = Sim {
                             vessel,
-                            state: VesselState::on_pad(),
+                            state: if has_wings {
+                                VesselState::on_runway()
+                            } else {
+                                VesselState::on_pad()
+                            },
                             accumulator: 0.0,
                         };
                         setup_flight(commands.reborrow(), meshes.as_mut(), materials.as_mut());
@@ -644,7 +655,12 @@ pub fn vab_ui_system(
                         contracts.apply_event(&ContractEvent::Launched, &mut career);
                         // Phase 1 #2: a fresh flight starts a fresh
                         // milestone watch (orbit / touchdown / records).
-                        *watch = FlightWatch::default();
+                        // Bevy 0.20 caps function systems at 16 params; the
+                        // milestone-watch reset goes through Commands instead.
+                        commands.insert_resource(FlightWatch::default());
+                        // Phase 1 #3: clear any previous dock notice
+                        // (the rendezvous target itself persists).
+                        target.notice = None;
                         *mode = GameMode::Flight;
                         return;
                     }
