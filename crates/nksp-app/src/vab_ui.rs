@@ -633,10 +633,7 @@ pub fn vab_ui_system(
                         // Phase 1 #4: spaceplanes launch from a
                         // runway (horizontal, nose downrange);
                         // everything else from the pad (vertical).
-                        let has_wings = vessel
-                            .parts
-                            .iter()
-                            .any(|p| p.def.lift_area_m2 > 0.0);
+                        let has_wings = vessel.parts.iter().any(|p| p.def.lift_area_m2 > 0.0);
                         *sim = Sim {
                             vessel,
                             state: if has_wings {

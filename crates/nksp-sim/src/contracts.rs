@@ -478,7 +478,11 @@ pub fn decode_objective(template: &ContractTypeDef, prestige: Prestige) -> Objec
         "Station" => obj(ObjectiveKind::OrbitWithMass, tiered(".Amount"), 0.0),
         // Survey the body's waypoints: the tier's waypoint count
         // (1/2/3) — each waypoint scan proxies a science run.
-        "Survey" => obj(ObjectiveKind::ScienceOnBody, tiered("Waypoints").max(1.0), 0.0),
+        "Survey" => obj(
+            ObjectiveKind::ScienceOnBody,
+            tiered("Waypoints").max(1.0),
+            0.0,
+        ),
         // Test parts in the VAB (stock tests individual parts; the
         // VAB aggregates the design's tests into one event).
         "Test" => obj(ObjectiveKind::PartsTest, 0.0, 0.0),
@@ -563,9 +567,7 @@ impl ContractInstance {
                 _ => false,
             },
             ObjectiveKind::LandingWithFlag => match event {
-                ContractEvent::Landed { body, vessel, .. } => {
-                    body == &self.body && vessel.has_flag
-                }
+                ContractEvent::Landed { body, vessel, .. } => body == &self.body && vessel.has_flag,
                 _ => false,
             },
             ObjectiveKind::LandingWithWheels => match event {
@@ -1096,9 +1098,7 @@ mod tests {
         let mut rng = Rng::new(13);
         let mut c = generate(rec, Prestige::Trivial, "Kerbin", &mut rng);
         c.accept();
-        assert!(c.apply(&ContractEvent::VesselRecovered {
-            pid: "abc".into()
-        }));
+        assert!(c.apply(&ContractEvent::VesselRecovered { pid: "abc".into() }));
 
         let test = by_id("Test").unwrap();
         let mut c2 = generate(test, Prestige::Trivial, "Kerbin", &mut rng);

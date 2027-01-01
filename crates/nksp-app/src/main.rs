@@ -1139,10 +1139,7 @@ fn update_hud(
     // kerbal is out.
     if let Some(k) = eva.kerbal.as_ref() {
         if let Ok(mut t) = q.get_mut(hud.rendezvous) {
-            t.0 = format!(
-                "EVA: {:.1} kg fuel · Space: jetpack · E: board",
-                k.fuel_kg
-            );
+            t.0 = format!("EVA: {:.1} kg fuel · Space: jetpack · E: board", k.fuel_kg);
         }
     }
 }
@@ -1242,13 +1239,11 @@ fn update_audio(
     // Engine loop: volume + rate follow the throttle.
     let on = sim.vessel.thrust_n() * ctrl.throttle > 0.0 && !sim.vessel.destroyed;
     if let Ok(mut sink) = engine_sink.get_mut(audio.engine_ent) {
-        sink.set_volume(Volume::Linear(
-            if on {
-                (0.25 + 0.55 * ctrl.throttle as f32).min(0.8)
-            } else {
-                0.0
-            },
-        ));
+        sink.set_volume(Volume::Linear(if on {
+            (0.25 + 0.55 * ctrl.throttle as f32).min(0.8)
+        } else {
+            0.0
+        }));
         sink.set_speed(0.8 + 0.5 * ctrl.throttle as f32);
     }
     // One-shots on state edges.

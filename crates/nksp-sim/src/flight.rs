@@ -469,11 +469,7 @@ mod tests {
             pitch_rate: 0.0,
         };
         step(&mut v2, &mut s2, &idle, &KERBIN);
-        assert!(
-            s2.vel[0] < 0.0,
-            "no AoA → no lift, got {}",
-            s2.vel[0]
-        );
+        assert!(s2.vel[0] < 0.0, "no AoA → no lift, got {}", s2.vel[0]);
     }
 
     #[test]

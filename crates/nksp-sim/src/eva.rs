@@ -190,7 +190,11 @@ pub fn eva_step(
         k.pos[0] *= s;
         k.pos[1] *= s;
         k.pos[2] *= s;
-        let up2 = [k.pos[0] / body.radius_m, k.pos[1] / body.radius_m, k.pos[2] / body.radius_m];
+        let up2 = [
+            k.pos[0] / body.radius_m,
+            k.pos[1] / body.radius_m,
+            k.pos[2] / body.radius_m,
+        ];
         let vr = dot3(k.vel, up2);
         if vr < 0.0 {
             k.vel[0] -= vr * up2[0];
@@ -320,7 +324,11 @@ mod tests {
         for _ in 0..100 {
             eva_step(&mut up, 0.0, true, &KERBIN, dt);
         }
-        assert!(up.vel[0] > 0.0, "the jetpack climbs from rest: {}", up.vel[0]);
+        assert!(
+            up.vel[0] > 0.0,
+            "the jetpack climbs from rest: {}",
+            up.vel[0]
+        );
     }
 
     #[test]
@@ -338,7 +346,11 @@ mod tests {
         }
         let alt = norm3(k.pos) - KERBIN.radius_m;
         assert!(alt.abs() < 0.5, "rests on the surface, alt = {alt}");
-        assert!(norm3(k.vel) < 1.0, "comes to a stand, |v| = {}", norm3(k.vel));
+        assert!(
+            norm3(k.vel) < 1.0,
+            "comes to a stand, |v| = {}",
+            norm3(k.vel)
+        );
     }
 
     #[test]

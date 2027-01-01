@@ -50,10 +50,10 @@ use nksp_sim::recovery;
 use nksp_sim::tracking::{TrackedVessel, TrackingStation, snapshot};
 use nksp_sim::vessel::Vessel;
 
-use super::contracts_ui::ContractManager;
 use super::RendezvousTarget;
-use super::placeholder_sim;
 use super::Sim;
+use super::contracts_ui::ContractManager;
+use super::placeholder_sim;
 use super::vab_ui::{GameMode, VabState, setup_vab};
 
 // ── Markers ────────────────────────────────────────────────────────────
@@ -411,8 +411,7 @@ pub fn tracking_ui_system(
                 // rendezvous target. Replaces any existing target.
                 // v1 asteroids are rendezvous/encounter targets
                 // (no docking port aboard — see nksp_sim::asteroids).
-                let (vessel, state) =
-                    nksp_sim::asteroids::asteroid_target(150_000.0, 0.25);
+                let (vessel, state) = nksp_sim::asteroids::asteroid_target(150_000.0, 0.25);
                 target.vessel = Some(vessel);
                 target.state = Some(state);
                 target.notice = None;

@@ -47,9 +47,9 @@ use nksp_sim::orbit;
 use nksp_sim::science::{self, ScienceStore};
 use nksp_sim::vessel::Vessel;
 
+use super::Sim;
 use super::contracts_ui::ContractManager;
 use super::vab_ui::GameMode;
-use super::Sim;
 
 /// Stock record thresholds, m/s and m — the cfg `Progression`
 /// defaults (`MaxSpeedRecord` / `MaxDistanceRecord`), which is what
@@ -93,10 +93,7 @@ pub fn vessel_info(v: &Vessel) -> VesselInfo {
         mass_kg: v.mass_kg(),
         cost_funds: nksp_sim::recovery::part_value_funds(v),
         has_flag: v.parts.iter().any(|p| is_flag_part(&p.def.name)),
-        has_wheels: v
-            .parts
-            .iter()
-            .any(|p| is_wheel_part(&p.def.name)),
+        has_wheels: v.parts.iter().any(|p| is_wheel_part(&p.def.name)),
         part_count: v.parts.len(),
     }
 }
@@ -452,9 +449,11 @@ mod tests {
         ));
         // Still fast → no new records (once per flight).
         let events = tick_watch(&mut w, &v, &fast);
-        assert!(events
-            .iter()
-            .all(|e| !matches!(e, ContractEvent::RecordFlight { .. })));
+        assert!(
+            events
+                .iter()
+                .all(|e| !matches!(e, ContractEvent::RecordFlight { .. }))
+        );
         // Slow but far: distance record fires.
         let far = VesselState {
             pos: [0.0, r, 0.0],
@@ -469,9 +468,11 @@ mod tests {
             .collect();
         assert_eq!(records.len(), 1, "distance record fires once");
         let events = tick_watch(&mut w, &v, &far);
-        assert!(events
-            .iter()
-            .all(|e| !matches!(e, ContractEvent::RecordFlight { .. })));
+        assert!(
+            events
+                .iter()
+                .all(|e| !matches!(e, ContractEvent::RecordFlight { .. }))
+        );
     }
 
     #[test]

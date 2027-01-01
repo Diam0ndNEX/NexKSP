@@ -9,8 +9,8 @@
 //! - Fixed-timestep integration; no frame-rate dependence.
 //! - Determinism: no HashMap iteration in physics paths, seeded RNG only.
 
-pub mod atmo;
 pub mod asteroids;
+pub mod atmo;
 pub mod bodies;
 pub mod career;
 pub mod catalog;

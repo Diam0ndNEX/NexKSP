@@ -110,10 +110,7 @@ pub fn relative_motion(chaser: &VesselState, target: &VesselState) -> RelativeMo
 #[derive(Clone, Debug)]
 pub enum DockOutcome {
     /// Contact made: the merged vessel + its state vector.
-    Docked {
-        merged: Vessel,
-        state: VesselState,
-    },
+    Docked { merged: Vessel, state: VesselState },
     /// One of the vessels carries no docking port.
     NoPort,
     /// Outside [`DOCK_RANGE_M`].
@@ -264,7 +261,10 @@ mod tests {
 
     /// Pod + docking port, 150 kg, port on top.
     fn docked_vessel(name: &str) -> Vessel {
-        Vessel::new(name, vec![part("Mk1 Command Pod", 100.0), part("dockingPort2", 50.0)])
+        Vessel::new(
+            name,
+            vec![part("Mk1 Command Pod", 100.0), part("dockingPort2", 50.0)],
+        )
     }
 
     #[test]
@@ -401,7 +401,10 @@ mod tests {
     fn rendezvous_target_is_a_stable_circular_orbit() {
         let (v, s) = rendezvous_target(120_000.0, 25_000.0);
         assert_eq!(v.name, "Nex-Target");
-        assert!(docking_port_index(&v).is_some(), "the target carries a port");
+        assert!(
+            docking_port_index(&v).is_some(),
+            "the target carries a port"
+        );
         let el = crate::orbit::elements_from_state(s.pos, s.vel, KERBIN.mu);
         assert!(el.e < 0.01, "circular orbit, e = {}", el.e);
         let peri = crate::orbit::periapsis_alt_m(&el, &KERBIN);
